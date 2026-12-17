@@ -1,6 +1,6 @@
 // C1 · 큰 글씨 보여 주기 (피그마 확정) — 한 마디를 화면 가득. 닫기 · 상대 쪽으로 돌리기
 // 글자판: 왼쪽·오른쪽 화살표로 자주 쓰는 말을 넘기고, F 로 돌리고, Esc 로 닫는다.
-import { nButton, esc } from '../nd.js';
+import { nButton, nCorner, esc } from '../nd.js';
 import { QUICK_CARDS } from '../data.js';
 import { haptic } from '../motion.js';
 import { showHref } from './dc3-extra.js';
@@ -16,6 +16,7 @@ export function render(ctx) {
   const text = textOf(ctx);
   return `<div class="nc-full">
     <h1 class="sr-only">큰 글씨 보여 주기</h1>
+    <div class="nc-full__top">${nCorner({ kind: 'quit', href: editing(ctx) ? `#/cards/edit?${ui.edit}` : '#/cards', plain: editing(ctx) })}</div>
     <div class="nc-full__text" id="nc-stage" role="region" aria-label="상대에게 보여 주는 글"><p class="nc-big" id="nc-text">${esc(text)}</p></div>
     <div class="nc-full__acts">${nButton({ label: '닫기', kind: 'white', href: editing(ctx) ? `#/cards/edit?${ui.edit}` : '#/cards', id: 'nc-close', attrs: editing(ctx) ? {} : { 'data-nav-back': true } })}${nButton({ label: '상대 쪽으로 돌리기', kind: 'white', id: 'nc-flip', cls: 'nc-full__flip', attrs: { 'aria-pressed': 'false' } })}</div>
   </div>`;

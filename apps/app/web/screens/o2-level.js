@@ -11,7 +11,7 @@ const NEXT = '#/onboarding/sound-check';
 export function render() {
   const saved = PRACTICES.some((p) => p.value === get('lvGoal', '')) ? get('lvGoal', '') : '';
   return firstFrame({
-    label: '먼저 할 연습', skip: { label: '건너뛰기', href: NEXT },
+    label: '먼저 할 연습', back: '#/onboarding/welcome', skip: { label: '건너뛰기', href: NEXT },
     body: `${question({ step: 2, title: ['무엇부터', '연습하고 싶어요?'], text: ['고른 것이 첫 연습으로 나와요.', '나중에 다른 연습도 할 수 있어요.'] })}
       ${pictureCells({ options: PRACTICES, value: saved, label: '먼저 할 연습' })}
       <div class="nf-foot"><div class="nf-foot__btns">${nButton({ label: '이전', href: '#/onboarding/welcome', cls: 'is-prev' })}${nButton({ label: '다음으로', kind: 'main', id: 'o2-next', disabled: !saved })}</div></div>`,

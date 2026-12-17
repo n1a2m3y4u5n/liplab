@@ -1,5 +1,5 @@
 // 프로필·설정·문의 화면이 같이 쓰는 작은 부품 (모양은 nd-settings.css 의 ns-)
-import { esc, at, nIcon, nPick, nSwitch, openAsk } from '../nd.js';
+import { esc, at, nIcon, nPick, nSwitch, openAsk, nBack } from '../nd.js';
 import { prefs, setPref, TEXT_SIZES } from './dc1-extra.js';
 import { USER } from '../data.js';
 import { haptic } from '../motion.js';
@@ -7,7 +7,7 @@ import authClient from '../auth-client.js';
 
 /** 뒤로 + 제목. plainBack 이면 온 곳을 기억하지 않고 href 로만 간다(같은 주소 안에서 보기만 바뀔 때) */
 export function nsHead({ title = '', back = '#/settings', plainBack = false, line = false } = {}) {
-  return `<header class="ns-head"><a class="ns-back"${at({ href: back, 'aria-label': '뒤로', 'data-nav-back': !plainBack })}>${nIcon('back')}</a>${title ? `<h1 class="ns-head__title n-t-title${line ? ' is-line' : ''}">${esc(title)}</h1>` : ''}</header>`;
+  return `<header class="ns-head">${nBack({ href: back, plain: plainBack })}${title ? `<h1 class="ns-head__title n-t-title${line ? ' is-line' : ''}">${esc(title)}</h1>` : ''}</header>`;
 }
 
 const MORE = nIcon('more', { cls: 'ns-row__more' });

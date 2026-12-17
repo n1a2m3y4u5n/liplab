@@ -59,7 +59,7 @@ export const nBest = ({ label, value, id }) => `<div class="npl-best"><span clas
 /** parts: 오른쪽(아래)에 차례로 놓는 묶음. 사이는 남는 만큼 벌어진다 */
 export function playStart({ title, exit, art, h, ht, parts, cls = '', topSide = '', under = '' }) {
   return `<div class="n-focus npl npl-start${cls ? ` ${cls}` : ''}" data-phase="start" style="--npl-h:${h};--npl-ht:${ht}">
-    <section class="n-stage"><div class="n-topbar">${nQuit({ href: exit })}${topSide}</div><h1 class="n-stage__q n-t-title">${esc(title)}</h1>${under}<div class="npl-start__art">${art}</div></section>
+    <section class="n-stage"><div class="n-topbar">${nQuit({ href: exit })}<h1 class="n-stage__q n-t-title">${esc(title)}</h1>${topSide}</div>${under}<div class="npl-start__art">${art}</div></section>
     <section class="n-choose npl-start__side">${parts.filter(Boolean).join('')}</section>
   </div>`;
 }

@@ -404,7 +404,7 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 
 /* ---------- 순위표 ---------- */
 .npl-board .n-stage { flex: 0 0 auto; }
-.npl-board .n-topbar { margin: -4px 0; }
+.npl-board .n-topbar { margin: calc(var(--n-corner-top) - var(--n-top)) 0 -4px; align-items: flex-start; }
 .npl-board__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin-top: 10px; }
 .npl-board__sub { color: var(--n-ink-sub); }
 .npl-board__up { margin-top: 16px; }

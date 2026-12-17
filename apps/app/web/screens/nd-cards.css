@@ -75,16 +75,16 @@
 }
 
 /* ---------- C1 큰 글씨 보여 주기 ---------- */
-.nc-full { display: flex; flex-direction: column; gap: 12px; height: 100vh; height: 100dvh; padding: calc(env(safe-area-inset-top, 0px) + 20px) var(--n-pad-x) calc(var(--n-safe-b) + 32px); background: var(--n-card); color: var(--n-ink); }
+.nc-full { display: flex; flex-direction: column; gap: 12px; height: 100vh; height: 100dvh; padding: var(--n-corner-top) var(--n-pad-x) calc(var(--n-safe-b) + 32px); background: var(--n-card); color: var(--n-ink); }
 .nc-full__text { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 .nc-full__text.is-flipped { transform: rotate(180deg); }
 .nc-full__acts { display: flex; gap: 12px; }
 .nc-full__flip { flex: 1; }
-@media (min-width: 600px) { .nc-full { padding-top: calc(env(safe-area-inset-top, 0px) + 56px); padding-bottom: calc(var(--n-safe-b) + 40px); } }
+@media (min-width: 600px) { .nc-full { padding-bottom: calc(var(--n-safe-b) + 40px); } }
 @media (min-width: 600px) and (orientation: landscape) { .nc-full__acts { justify-content: space-between; } .nc-full__flip { flex: 0 0 auto; } }
-@media (max-height: 599.98px) and (orientation: landscape) { .nc-full { padding-top: 20px; padding-bottom: calc(var(--n-safe-b) + 20px); } }
+@media (max-height: 599.98px) and (orientation: landscape) { .nc-full { padding-bottom: calc(var(--n-safe-b) + 20px); } }
 @media (min-width: 1024px) and (orientation: landscape) and (hover: hover), (min-width: 1367px) and (hover: hover) {
-  .nc-full { padding: 56px 112px; }
+  .nc-full { padding: var(--n-corner-top) 112px 56px; }
   .nc-full__flip { display: none; }
 }
 
@@ -92,8 +92,8 @@
 .app[data-screen="C2"] .n-tabs, .app[data-screen="C4"] .n-tabs { display: none; }
 .nc-edit { height: var(--nc-vh, 100dvh); transform: translateY(var(--nc-vt, 0)); }
 .nc-edit__left { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; }
-.nc-edit__top { display: flex; flex-direction: column; gap: 12px; flex: 0 0 clamp(236px, 37.7dvh, 318px); padding: var(--n-top) var(--n-pad-x) 20px; background: var(--n-card); border-radius: 0 0 var(--n-r-card) var(--n-r-card); }
-.is-kb .nc-edit__top { flex-basis: 250px; }
+.nc-edit__top { display: flex; flex-direction: column; gap: 12px; flex: 0 0 calc(clamp(236px, 37.7dvh, 318px) + 60px); padding: var(--n-corner-top) var(--n-pad-x) 20px; background: var(--n-card); border-radius: 0 0 var(--n-r-card) var(--n-r-card); }
+.is-kb .nc-edit__top { flex-basis: 310px; }
 .nc-field { flex: 1; min-height: 0; display: flex; align-items: center; padding: 12px 16px; border-radius: var(--n-r-answer); background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue); cursor: text; }
 .nc-field.is-error { box-shadow: inset 0 0 0 3px var(--n-point); }
 .nc-field textarea { display: block; width: 100%; padding: 0; border: 0; background: none; resize: none; overflow: auto; scrollbar-width: none; color: var(--n-ink); caret-color: var(--n-blue); font-size: var(--n-fs-practice); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
@@ -106,13 +106,13 @@
 .nc-edit__acts { display: flex; gap: 12px; padding: 8px var(--n-pad-x) 0; }
 .nc-edit__acts.nc-mob > *, .is-line-acts > * { flex: 1; }
 @media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
-  .nc-edit__top { flex: 1 0 320px; padding-bottom: 24px; }
+  .nc-edit__top { flex: 1 0 380px; padding-bottom: 24px; }
   .nc-field { padding: 20px 32px; }
   .nc-edit__where .nc-places { padding-top: 12px; }
 }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .nc-edit { height: 100dvh; transform: none; }
-  .nc-edit__left { padding: 56px; gap: 32px; background: var(--n-card); }
+  .nc-edit__left { padding: var(--n-corner-top) 56px 56px; gap: 32px; background: var(--n-card); }
   .nc-edit__top { flex: 1 1 0; min-height: 220px; padding: 0; }
   .nc-field { padding: 32px; }
   .nc-edit__where { padding: 0; }
@@ -224,7 +224,8 @@
 }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .nc-tg { height: 100dvh; min-height: 640px; transform: none; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 38.26%, 456px); }
-  .nc-tg__card { border-radius: 0; padding: 56px; gap: 12px; }
+  .nc-tg__card { border-radius: 0; padding: var(--n-corner-top) 56px 56px; gap: 12px; }
+  .nc-tg__card > .nc-corner { padding: 0; }
   .nc-tg__body { padding: 0; gap: 12px; margin: 0 -8px; padding: 0 8px; }
   .nc-tg__body::before, .nc-tg__body::after { content: none; }
   .nc-tg__row { position: relative; }
@@ -285,3 +286,18 @@
 @media (hover: hover) { .nc-place:not([aria-pressed="true"]):not(:disabled):hover { transform: translateY(-2px); } }
 .nc-place:not([aria-pressed="true"]):not(:disabled):active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
 @media (prefers-reduced-motion: reduce) { .nc-place, .nc-place:hover, .nc-place:active { transform: none !important; } }
+
+/* ---------- 왼쪽 위 X (BACKBTN) ---------- */
+.nc-corner { display: flex; align-items: center; min-height: 48px; flex-shrink: 0; }
+.nc-tg__card > .nc-corner, .nc-tg__more > .nc-corner { padding: 0 var(--n-pad-x); margin-top: var(--n-corner-top); }
+.nc-tg__card > .nc-corner { margin-top: 0; padding-top: var(--n-corner-top); }
+.nc-corner.is-abs { position: absolute; left: var(--n-pad-x); top: var(--n-corner-top); z-index: 6; }
+.nc-x { position: relative; }
+.nc-full__top { display: flex; flex-shrink: 0; }
+/* 위 절반(상대 쪽)은 거꾸로 서 있어서 아래 여백이 화면의 위쪽이 된다: X 자리를 비운다 */
+.nc-x__half.is-other { padding-bottom: calc(var(--n-corner-top) + 60px); }
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .nc-x__half.is-other { padding-bottom: calc(var(--n-corner-top) + 60px); } }
+@media (max-width: 1023.98px) and (max-height: 599.98px) { .nc-x__half.is-other { padding-bottom: calc(var(--n-corner-top) + 60px); } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nc-x__half.is-other { padding-bottom: 56px; } .nc-x__half.is-other, .nc-x__half.is-me { padding-top: calc(var(--n-corner-top) + 60px); } .nc-x .nc-corner.is-abs { left: 56px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nc-tg__card > .nc-corner { padding-top: 0; } }
+.nc-tg__card > .nc-corner { margin-bottom: 12px; }

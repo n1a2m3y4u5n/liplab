@@ -1,6 +1,6 @@
 // 처음 만나는 화면 · 같이 쓰는 틀 (로그인 쪽 au-*.js / 시작 질문 쪽 o1~o5)
 // 모양은 nd-first.css(nf-), 공통 부품은 ../nd.js(n-). 그림은 nd-first-art.js, 파도 장면은 nd-voyage.js.
-import { nIcon, nProgress, esc, at } from '../nd.js';
+import { nIcon, nProgress, esc, at, nBack } from '../nd.js';
 import { USER } from '../data.js';
 import authClient from '../auth-client.js';
 import { haptic } from '../motion.js';
@@ -27,7 +27,7 @@ const COPY = '<p class="nf-wave__copy">입모양이 보이기 <br class="nf-br-p
 /** hideTitle: 제목은 화면 읽기에만(로그인 첫 화면은 로고 아래 바로 단추) */
 export function authFrame({ band = 'tall', start = false, back, title, hideTitle = false, text = '', body, id }) {
   return `<div class="nf-auth is-${band}${start ? ' is-start' : ''}"${at({ id })}>${voyageHtml({ copy: COPY })}<section class="nf-auth__side"><div class="nf-auth__body">
-    <div class="nf-auth__top">${back ? `<div class="nf-auth__bar"><a class="nf-link is-back"${at({ href: back.href, id: back.id })}>${nIcon('back')}<span>${esc(back.label)}</span></a>${logo}</div>` : logo}
+    <div class="nf-auth__top">${back ? `<div class="nf-auth__bar">${nBack({ href: back.href, id: back.id, plain: true })}${logo}</div>` : logo}
     <h1 class="${hideTitle ? 'sr-only' : 'n-t-title'}">${esc(title)}</h1>${text ? `<p class="n-t-body n-c-sub nf-pre">${esc(text)}</p>` : ''}</div>
     ${body}
   </div></section></div>`;
@@ -84,9 +84,9 @@ export function bindFields(root) {
 }
 
 /* ───────── 시작 질문 쪽 ───────── */
-/** skip: 오른쪽 위 글자 단추 {label, href} */
-export function firstFrame({ skip, body, cls = '', label }) {
-  return `<div class="nf-first${cls ? ` ${cls}` : ''}"><header class="nf-first__top">${logo}${skip ? `<a class="nf-link is-strong"${at({ href: skip.href, id: skip.id })}>${esc(skip.label)}</a>` : ''}</header><section class="nf-first__body"${at({ 'aria-label': label })}>${body}</section></div>`;
+/** skip: 오른쪽 위 글자 단추 {label, href}. back: 왼쪽 위 ← 의 기억 없을 때 주소(처음 시작 2~5단계) */
+export function firstFrame({ skip, body, cls = '', label, back }) {
+  return `<div class="nf-first${cls ? ` ${cls}` : ''}"><header class="nf-first__top">${back ? `<div class="nf-first__lead">${nBack({ href: back })}${logo}</div>` : logo}${skip ? `<a class="nf-link is-strong"${at({ href: skip.href, id: skip.id })}>${esc(skip.label)}</a>` : ''}</header><section class="nf-first__body"${at({ 'aria-label': label })}>${body}</section></div>`;
 }
 /** 물음: 세 단계 진행 · 제목 · 설명. title 과 text 는 줄 나눔(휴대폰)이 있으면 배열로 */
 export const question = ({ step, title, text }) => `<div class="nf-ask">${step ? `<div class="nf-ask__step">${nProgress({ value: step, max: 3, label: '세 단계 진행' })}</div>` : ''}<h1 class="n-t-title" id="nf-title" tabindex="-1">${lines(title)}</h1><p class="n-t-body n-c-sub nf-pre">${lines(text)}</p></div>`;

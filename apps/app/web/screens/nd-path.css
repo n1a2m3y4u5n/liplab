@@ -69,9 +69,8 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-chips { grid-temp
 /* ---------- 내 길 지도 ---------- */
 .app .n-page.npm { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; max-width: none; }
 .npm-main { display: flex; flex-direction: column; }
-.npm-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: var(--n-top) var(--n-pad-x) 20px; background: var(--n-card); }
-.npm-head .n-sq { grid-column: 1 / -1; justify-self: start; }
-.npm-title { margin: 4px 0 0; font-size: var(--n-fs-title); font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
+.npm-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: var(--n-corner-top) var(--n-pad-x) 20px; background: var(--n-card); }
+.npm-title { margin: 0; font-size: var(--n-fs-title); font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
 .npm-count { display: none; margin: 0; color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; }
 .npm-sub { grid-column: 1 / -1; margin: 0; color: var(--n-blue-text); font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; word-break: keep-all; }
 .npm-board { padding: 16px var(--n-pad-x) 0; }
@@ -128,10 +127,8 @@ a.npm-cell:active { transform: translateY(1px); }
 /* PC: 왼쪽 연한 파란 판(표) + 오른쪽 흰 판(고른 칸 설명·시작) */
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app .n-page.npm { flex-direction: row; height: 100dvh; min-height: 0; overflow: hidden; }
-  .npm-main { flex: 1 1 62%; min-width: 0; padding: 32px 48px 32px; background: var(--n-card); }
-  .npm-head { grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; padding: 0; background: transparent; }
-  .npm-head .n-sq { grid-column: auto; }
-  .npm-title { margin: 0; }
+  .npm-main { flex: 1 1 62%; min-width: 0; padding: var(--n-corner-top) 48px 32px; background: var(--n-card); }
+  .npm-head { gap: 12px; padding: 0; background: transparent; }
   .npm-count { display: block; }
   .npm-sub { display: none; }
   .npm-board { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; padding: 24px 0 0; }

@@ -10,13 +10,13 @@ export const ROUTES = [
   // 0층 · 시작·정도 분류 (5)
   { id: 'O1', path: '/onboarding/welcome', title: '귀에 쓰는 기기', group: '0층 · 시작과 정도 분류', layout: 'onboard',
     summary: '서비스 한 줄 소개, 비의료 고지, 정도 분류 시작', load: () => import('./screens/o1-welcome.js') },
-  { id: 'O2', path: '/onboarding/level', title: '첫 연습 고르기', group: '0층 · 시작과 정도 분류', layout: 'onboard',
+  { id: 'O2', path: '/onboarding/level', title: '첫 연습 고르기', group: '0층 · 시작과 정도 분류', layout: 'onboard', back: '#/onboarding/welcome',
     summary: '무엇부터 연습할지 하나 고르기(고른 것이 첫 연습). 발병 시기·주 의사소통은 아직 묻지 않음', load: () => import('./screens/o2-level.js') },
-  { id: 'O3', path: '/onboarding/audiogram', title: '청력 검사표', group: '0층 · 시작과 정도 분류', layout: 'onboard',
+  { id: 'O3', path: '/onboarding/audiogram', title: '청력 검사표', group: '0층 · 시작과 정도 분류', layout: 'onboard', back: '#/onboarding/result',
     summary: '건강정보 별도 동의 후 주파수별 역치 입력(선택)', load: () => import('./screens/o3-audiogram.js') },
-  { id: 'O4', path: '/onboarding/sound-check', title: '소리 체크', group: '0층 · 시작과 정도 분류', layout: 'onboard',
+  { id: 'O4', path: '/onboarding/sound-check', title: '소리 체크', group: '0층 · 시작과 정도 분류', layout: 'onboard', back: '#/onboarding/level',
     summary: '준비 → Ling-6 알아차리기 → 구별 → 낱말 → 소음 숫자', load: () => import('./screens/o4-sound-check.js') },
-  { id: 'O5', path: '/onboarding/result', title: '내 시작점', group: '0층 · 시작과 정도 분류', layout: 'onboard',
+  { id: 'O5', path: '/onboarding/result', title: '내 시작점', group: '0층 · 시작과 정도 분류', layout: 'onboard', back: '#/onboarding/sound-check',
     summary: '접근 밴드(0~4) + 첫 20자모 소리 지도 + 첫 5분 연습 시작', load: () => import('./screens/o5-result.js') },
 
   // 1층 · 최상위 하단 5탭 + 헤더 설정 (5)
@@ -32,7 +32,7 @@ export const ROUTES = [
     summary: '내 정도 프로필, 접근성 빠른 조절, 숙제 연결, 요금제, 데이터', load: () => import('./screens/h1-settings.js') },
 
   // 2층 · 연습 실행 (8)
-  { id: 'P1', path: '/practice/listen', title: '듣기 문제', group: '2층 · 연습 실행', layout: 'focus', back: '#/today',
+  { id: 'P1', path: '/practice/listen', title: '듣기 문제', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice',
     summary: '① 소리만(2~4지) → 맞으면 다음, 틀리면 ② 입 모양 힌트(실시간 3D 얼굴과 함께 듣기, 앞서 틀린 보기 흐림) → ③ 소리만 다시(맞으면 재시험 기록에 남김·통과 계산은 첫 시도만, 또 틀리면 정답 보여 주고 다음). 생활 소리·소음 구별 문항은 힌트 없이 정답 표시 → 다음', load: () => import('./screens/p1-listen.js') },
   { id: 'T2M', path: '/practice/map', title: '내 길', group: '2층 · 연습 실행', layout: 'focus', tab: 'practice', back: '#/practice',
     summary: '6단계(소리·모음·자음·낱말·문장·대화) × 3칸(듣기 · 입 모양 · 말해 보기) 지도. 칸 누르면 바로 연습, PC는 오른쪽 판에 칸 설명·통과까지 숫자·헷갈린 짝', load: () => import('./screens/path-map.js') },
@@ -58,15 +58,15 @@ export const ROUTES = [
     summary: '맨 위 한 줄 입력으로 내 상황 만들기 + 대표 장소 대화 연습', load: () => import('./screens/p6-situation.js') },
   { id: 'P7', path: '/practice/review', title: '복습', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
     summary: '틀린 말·어려웠던 말을 한 곳에: 듣기 칸, 틀린 횟수, 다시 풀기', load: () => import('./screens/p7-review.js') },
-  { id: 'P8', path: '/practice/complete', title: '연습 완료', group: '2층 · 연습 실행', layout: 'full', back: '#/today',
+  { id: 'P8', path: '/practice/complete', title: '연습 완료', group: '2층 · 연습 실행', layout: 'full', back: '#/practice',
     summary: '새로 익숙해진 소리, 구체 칭찬, 5단계 힘듦 평정, 내일 복습 예약', load: () => import('./screens/p8-complete.js') },
-  { id: 'P9-1', path: '/practice/my-situation', title: '내 상황 만들기', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice/situation',
+  { id: 'P9-1', path: '/practice/my-situation', title: '내 상황 만들기', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
     summary: '왼쪽 상황·역할·난이도·길이 / 오른쪽 대화 미리 보기(휴대폰은 접기), 대화 연습 시작', load: () => import('./screens/p9-setup.js') },
   { id: 'P9-2', path: '/practice/my-situation/loading', title: '대화 만드는 중', group: '2층 · 연습 실행', layout: 'full', back: '#/practice/my-situation',
     summary: 'L1 물이 차오름 로딩 화면', load: () => import('./screens/p9-loading.js') },
-  { id: 'P9-4', path: '/practice/my-situation/play', title: '대화 연습', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice/my-situation?made=1',
+  { id: 'P9-4', path: '/practice/my-situation/play', title: '대화 연습', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice',
     summary: '상대 차례 3D 얼굴·자막 3단계·이해 확인, 내 차례 녹음·참고 높낮이 선·대화 카드', load: () => import('./screens/p9-play.js') },
-  { id: 'P9-5', path: '/practice/my-situation/done', title: '대화 마침', group: '2층 · 연습 실행', layout: 'full', back: '#/practice/my-situation',
+  { id: 'P9-5', path: '/practice/my-situation/done', title: '대화 마침', group: '2층 · 연습 실행', layout: 'full', back: '#/practice',
     summary: '다시 하기, 대화 카드로 저장, 복습, 기기 내 목록 저장', load: () => import('./screens/p9-done.js') },
 
   // 2층 · 카드 세부 (4)
@@ -142,9 +142,9 @@ export const ROUTES = [
     summary: '앞말을 듣거나 입모양으로 보고 뒷말 고르기(120문항)', load: () => import('./screens/play-riddle.js') },
   { id: 'RK1', path: '/rank', title: '랭킹전', group: '독화 랭킹전', layout: 'focus', tab: 'play', back: '#/play',
     summary: '입모양 랭킹의 유일한 곳 — 이번 주 시즌, 내 리그 배지, 참여 켜기(선택)', load: () => import('./screens/rank-entry.js') },
-  { id: 'RK2', face3d: true, path: '/rank/play', title: '랭킹전 경기', group: '독화 랭킹전', layout: 'focus', tab: 'play', back: '#/rank',
+  { id: 'RK2', face3d: true, path: '/rank/play', title: '랭킹전 경기', group: '독화 랭킹전', layout: 'focus', tab: 'play', back: '#/play',
     summary: '소리 꺼짐 3D 얼굴 60초 공정 경기', load: () => import('./screens/rank-play.js') },
-  { id: 'RK3', path: '/rank/result', title: '랭킹전 결과', group: '독화 랭킹전', layout: 'full', tab: 'play', back: '#/rank',
+  { id: 'RK3', path: '/rank/result', title: '랭킹전 결과', group: '독화 랭킹전', layout: 'full', tab: 'play', back: '#/play',
     summary: '내 점수와 최고 기록, 내 리그 위아래 몇 명과 승급 예상', load: () => import('./screens/rank-result.js') },
   { id: 'RK4', path: '/rank/board', title: '랭킹전 순위표', group: '독화 랭킹전', layout: 'focus', tab: 'play', back: '#/play',
     summary: '4종 놀이 30명 리그 순위표, 승급·유지 구역, 지난주, 명예의 전당', load: () => import('./screens/rank-board.js') },

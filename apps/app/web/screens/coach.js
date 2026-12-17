@@ -6,7 +6,7 @@
 // - 서버가 실패하거나 키가 없으면(source 'rule') 규칙 추천(todayPlan) 카드를 보여 준다. 화면은 깨지지 않는다.
 // - 서버로 보내는 것: 내가 쓴 말, 최근 대화 10개, 기록 요약(summaryFor), 지금 계획. 이름·이메일·녹음은 보내지 않는다.
 // - 처음 쓸 때 국외 이전 동의 카드(coach-consent.js). 동의 전에는 입력창 대신 카드만, 서버도 403 으로 막는다.
-import { esc, nIcon } from '../nd.js';
+import { esc, nIcon, nQuit } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { apiPost, requireLogin, getCachedSession } from '../auth-client.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
@@ -109,14 +109,14 @@ function gateHtml() {
 function html() {
   if (!st.agreed) {
     return `<div class="nco-main">
-      <header class="nco-head"><a class="n-sq is-quit" href="#/today" data-nav-back aria-label="닫기">${nIcon('close')}</a><h1 class="nco-title">코치</h1></header>
+      <header class="nco-head">${nQuit({ href: '#/today' })}<h1 class="nco-title">코치</h1></header>
       ${gateHtml()}
     </div>
     <aside class="nco-side" aria-label="오늘 계획">${sidePanel()}</aside>`;
   }
   const chips = st.chips.map((c, i) => `<button type="button" class="nco-chip${i === 2 ? ' is-pc' : ''}" data-chip="${esc(c)}"${st.busy ? ' disabled' : ''}>${esc(c)}</button>`).join('');
   return `<div class="nco-main">
-      <header class="nco-head"><a class="n-sq is-quit" href="#/today" data-nav-back aria-label="닫기">${nIcon('close')}</a><h1 class="nco-title">코치</h1></header>
+      <header class="nco-head">${nQuit({ href: '#/today' })}<h1 class="nco-title">코치</h1></header>
       <ol class="nco-log" id="nco-log" aria-live="polite" aria-label="코치와 나눈 대화"><li class="nco-msg is-note"><p class="nco-rule">${esc(RULE_LINE)}</p></li>${st.msgs.map(msgHtml).join('')}${st.busy ? '<li class="nco-msg is-coach is-wait"><p class="nco-bub">코치가 생각하고 있어요</p></li>' : ''}</ol>
       <div class="nco-foot">
         <div class="nco-chips" role="group" aria-label="빠른 질문">${chips}</div>

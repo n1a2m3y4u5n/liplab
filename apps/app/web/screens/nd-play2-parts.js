@@ -45,7 +45,7 @@ export function nCount({ n, unit = '개', say = '맞혔어요', marks = [], pin 
 }
 /** 문제 수와 맞은 기록으로 점을 만든다 */
 export const marksOf = (done, total, now = true) => Array.from({ length: total }, (_, i) => (i < done.length ? (done[i] ? 'on' : 'miss') : i === done.length && now ? 'now' : 'rest'));
-export const topbar = (right = '') => `<div class="n-topbar np2-top">${nQuit({ href: EXIT })}${right}</div>`;
+export const topbar = (right = '', title = '') => `<div class="n-topbar np2-top">${nQuit({ href: EXIT })}${title ? `<h1 class="n-stage__q n-t-title">${esc(title)}</h1>` : ''}${right}</div>`;
 
 /* ───────── 말하는 얼굴 + 아래쪽 글 칸 ───────── */
 /** bubble: 글 칸 HTML(없으면 빈 글자). left: 재생 줄 왼쪽에 둘 것, under: 얼굴과 시간 줄 사이 */
@@ -86,7 +86,7 @@ export function playFace(el, { text, sound, game, textLabel = '', textOn, onText
 /** groups: [{label, hideLabel, html}] 고르는 묶음, facts: [{text, pc:true(PC에서만)}] */
 export function startFrame({ title, art, record, groups = [], facts = [], start, links = '', cls = '' }) {
   return `<div class="n-focus np2 np2-start${cls ? ` ${cls}` : ''}" data-phase="start">
-    <section class="n-stage">${topbar()}<h1 class="n-stage__q n-t-title">${esc(title)}</h1><div class="np2-start__art">${art}</div></section>
+    <section class="n-stage">${topbar('', title)}<div class="np2-start__art">${art}</div></section>
     <section class="n-choose">
       <p class="np2-record"><span class="n-t-body-b n-c-sub">${esc(record.label)}</span><strong class="np2-record__v n-num">${esc(record.value)}</strong></p>
       <div class="np2-groups">${groups.map((g) => `<div class="np2-group">${g.label ? `<span class="np2-group__label n-t-body-b n-c-sub${g.pcLabel ? ' is-pc' : ''}">${esc(g.label)}</span>` : ''}${g.html}</div>`).join('')}</div>

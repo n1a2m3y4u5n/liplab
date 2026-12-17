@@ -1,7 +1,7 @@
 // C2 · 카드 편집 · 직접 쓰기 (피그마 확정 · 큰 글씨에 바로 고치기)
 // ?id=카드  그 카드를 고친다(저장 · 닫기 · 지우기) / ?new=1  새로 쓴다(화면 가득 보여 주기 · 저장 · 닫기)
 // 쓰다 만 글은 저장하거나 닫을 때까지 남아 있다. PC는 오른쪽에 카드 목록이 그대로 보인다.
-import { nButton, openAsk, esc } from '../nd.js';
+import { nButton, nCorner, openAsk, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
 import { showHref } from './dc3-extra.js';
@@ -19,19 +19,21 @@ const startOf = (card) => drafts.get(card?.id ?? 'new') ?? { text: card?.text ??
 export function render(ctx) {
   ensureCards();
   const card = target(ctx); const d = startOf(card);
+  const corner = () => `<div class="nc-corner">${nCorner({ kind: 'quit', href: '#/cards', attrs: { 'data-close-edit': true } })}</div>`;
   const close = (cls, kind) => nButton({ label: '닫기', kind, href: '#/cards', cls, attrs: { 'data-nav-back': true, 'data-close-edit': true } });
   const full = (cls, kind) => nButton({ label: '화면 가득 보여 주기', kind, cls, attrs: { 'data-full': true } });
   return `<div class="nc-menu nc-edit">
     <form class="nc-edit__left" aria-label="${card ? '카드 고치기' : '새 카드 만들기'}" novalidate>
       <h1 class="sr-only">${card ? '카드 편집' : '직접 쓰기'}</h1>
       <div class="nc-edit__top">
+        ${corner()}
         <label class="nc-field" data-box><span class="sr-only">보여 줄 말</span><textarea id="nc-text" rows="1" maxlength="120" enterkeyhint="enter" placeholder="보여 줄 말을&#10;적어 주세요">${esc(d.text)}</textarea></label>
         ${card ? nButton({ label: '저장', kind: 'main', cls: 'nc-mob', attrs: { 'data-save': true } }) : full('nc-mob', 'main')}
       </div>
       <div class="nc-edit__where">
         <h2 class="n-t-body-b">어디에 넣을까요?</h2>
         ${placeRow(d.places, { label: '어디에 넣을까요?', many: true })}
-        <div class="nc-edit__acts nc-mob">${close('', 'plain')}${card ? nButton({ label: '지우기', attrs: { 'data-del': true } }) : nButton({ label: '저장', attrs: { 'data-save': true } })}</div>
+        <div class="nc-edit__acts nc-mob">${close('', 'white')}${card ? nButton({ label: '지우기', attrs: { 'data-del': true } }) : nButton({ label: '저장', attrs: { 'data-save': true } })}</div>
         <div class="nc-edit__acts nc-pc">${close('', 'white')}${card ? nButton({ label: '지우기', kind: 'white', attrs: { 'data-del': true } }) : full('is-soft', 'white')}${nButton({ label: '저장', kind: 'main', cls: 'nc-edit__save', attrs: { 'data-save': true } })}</div>
       </div>
     </form>

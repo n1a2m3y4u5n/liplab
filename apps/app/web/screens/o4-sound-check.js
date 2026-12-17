@@ -51,7 +51,7 @@ const isFull = (ctx) => ctx.query.get('full') === '1' || !!ctx.query.get('step')
 const savedLevel = () => { const v = Number(get('soundLevel', 3)); return v >= 0 && v < VOLUME.length ? v : 3; };
 
 export function render() {
-  return firstFrame({ label: '소리 체크', skip: { label: '건너뛰기', href: RESULT }, body: loudBody(savedLevel()) });
+  return firstFrame({ label: '소리 체크', back: '#/onboarding/level', skip: { label: '건너뛰기', href: RESULT }, body: loudBody(savedLevel()) });
 }
 
 export function mount(root, ctx) {

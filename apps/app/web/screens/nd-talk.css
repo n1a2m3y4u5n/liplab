@@ -4,7 +4,7 @@
 /* ---------- 1. 두 사람 틀: 위쪽 줄 · 상대 칸 · 내 칸 ---------- */
 /* 들을 차례(listen)는 상대 칸이, 말할 차례(speak)는 내 칸이 하늘색으로 커진다 */
 .nk-talk { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--n-screen); color: var(--n-ink); word-break: keep-all; overflow-wrap: anywhere; }
-.nk-top { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: var(--n-top) var(--n-pad-x) 0; }
+.nk-top { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: var(--n-corner-top) var(--n-pad-x) 0; }
 .nk-top__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-top .n-progress { grid-column: 1 / -1; grid-row: 2; }
 .nk-past { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 48px; border-radius: var(--n-r-btn); color: var(--n-ink); white-space: nowrap; }
@@ -24,7 +24,7 @@
   .nk-talk { display: grid; grid-template-rows: 88px minmax(0, 1fr); }
   .nk-talk.is-listen { grid-template-columns: minmax(0, 920fr) minmax(0, 520fr); }
   .nk-talk.is-speak { grid-template-columns: minmax(0, 520fr) minmax(0, 920fr); }
-  .nk-top { grid-column: 1 / -1; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 480px) minmax(108px, 1fr) 48px; column-gap: 12px; padding: 0 56px; }
+  .nk-top { grid-column: 1 / -1; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 480px) minmax(108px, 1fr) 48px; column-gap: 12px; padding: var(--n-corner-top) 56px 0; align-content: start; }
   .nk-talk.is-listen .nk-top { background: none; }
   .nk-top .n-progress { grid-column: 3; grid-row: 1; }
   .nk-them, .nk-me { padding: 56px; }

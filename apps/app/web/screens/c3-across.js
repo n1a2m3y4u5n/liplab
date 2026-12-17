@@ -2,7 +2,7 @@
 // 휴대폰·태블릿: 위 절반이 상대 쪽(거꾸로)이라 내가 쓴 말이 크게 보이고, 아래 절반에는 상대가 한 말이 크게 보인다.
 // PC: 왼쪽은 상대가 한 말, 오른쪽은 내가 쓴 말. 나눈 말은 쌓지 않고, 닫으면 지워진다.
 // 상황: 처음 · 나누는 중(?state=talk 로 예시를 볼 수 있다) · 상대가 말하는 중 · 상대가 글로 쓰는 중 · 자주 쓰는 말 고르기 · 닫기 전에
-import { nButton, openAsk, appear, esc } from '../nd.js';
+import { nButton, nCorner, openAsk, appear, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { HOSPITAL_PHRASES, QUICK_CARDS } from '../data.js';
 import { haptic, reducedMotion } from '../motion.js';
@@ -24,6 +24,7 @@ const textBox = (side) => `<div class="nc-x__text" data-box="${side}"><p class="
 export function render() {
   return `<div class="nc-x" data-mode="idle">
     <h1 class="sr-only">마주 보고 글로</h1>
+    <div class="nc-corner is-abs">${nCorner({ kind: 'quit', attrs: { 'data-leave': true } })}</div>
     <section class="nc-x__half is-other" aria-label="상대 쪽">
       <p class="nc-pc n-t-card" data-who>상대</p>
       ${textBox('other')}
@@ -38,7 +39,7 @@ export function render() {
       <div class="nc-x__quick" data-quick><p class="n-t-sub n-c-sub">누르면 바로 상대에게 보여요</p><div class="nc-list" data-qlist></div>${nButton({ label: '목록 닫기', block: true, attrs: { 'data-quick-close': true } })}</div>
       ${compose('me', '내가 보낼 글')}
       <div class="nc-x__acts" data-acts="me">
-        ${nButton({ label: '닫기', attrs: { 'data-leave': true } })}${nButton({ label: '자주 쓰는 말', cls: 'nc-x__often', attrs: { 'data-quick-open': true } })}${nButton({ label: '돌리기', cls: 'nc-mob', attrs: { 'data-turn': true, 'aria-label': '상대 쪽 돌리기' } })}
+        ${nButton({ label: '닫기', kind: 'white', attrs: { 'data-leave': true } })}${nButton({ label: '자주 쓰는 말', cls: 'nc-x__often', attrs: { 'data-quick-open': true } })}${nButton({ label: '돌리기', cls: 'nc-mob', attrs: { 'data-turn': true, 'aria-label': '상대 쪽 돌리기' } })}
       </div>
     </section>
   </div>`;

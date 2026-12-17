@@ -10,6 +10,7 @@ import { BRAND_LOGO } from './brand-logos.js';
 import { reducedMotion } from './motion.js';
 import { keyOf } from './tts-play.js';
 import { doka } from './mascot.js';
+import { noteProgress } from './quit-state.js';
 // 진짜 소리 모양(313KB)은 시작 묶음에 넣지 않고 따로 받는다. 오는 동안(보통 로딩 화면 사이)은 옛 방식으로 그린다
 let SHAPES = {};
 export const shapesReady = import('./data/listen-shapes.json', { with: { type: 'json' } }).then((m) => { SHAPES = m.default; }).catch(() => {});
@@ -35,12 +36,21 @@ export function nButton({ label, kind = 'plain', icon = '', iconEnd = '', href, 
   if (href && !disabled) return `<a class="${c}"${at({ href, id, ...attrs })}>${inner}</a>`;
   return `<button type="${type}" class="${c}"${at({ id, disabled, ...attrs })}>${inner}</button>`;
 }
-/** 뒤로: 실제로 온 화면으로 돌아간다(nav-back.js). href 는 기억이 없을 때 갈 곳 */
-export const nBack = ({ href = '#/today', label = '뒤로', id } = {}) => `<a class="n-sq"${at({ href, id, 'aria-label': label, 'data-nav-back': true })}>${nIcon('back')}</a>`;
-/** 그만하기(X). 물어보는 창을 먼저 띄우려면 href 없이 id 만 준다 */
-export const nQuit = ({ href, label = '그만하기', id } = {}) => (href
-  ? `<a class="n-sq is-quit"${at({ href, id, 'aria-label': label, 'data-nav-back': true })}>${nIcon('close')}</a>`
-  : `<button type="button" class="n-sq is-quit"${at({ id, 'aria-label': label })}>${nIcon('close')}</button>`);
+/** 왼쪽 위 단추 하나(BACKBTN 통일 규칙): kind 'back' ← 뒤로 | 'quit' X 나가기. 같은 상자(48·14·흰 바탕·하늘색 링+3px 아래 입체), 아이콘 24px 선 2.5.
+ *  href 가 있으면 링크(실제로 온 화면으로 돌아간다: nav-back.js, href 는 기억이 없을 때 갈 곳). quit 에서 href 가 없으면 button(화면이 직접 묻는 창을 띄움).
+ *  읽는 이름은 ← "뒤로", X "나가기" 둘뿐이다. plain 이면 온 곳을 기억하지 않고 href 로만 간다(같은 주소 안에서 보기만 바뀔 때). */
+export function nCorner({ kind = 'back', href, id, plain = false, attrs = {} } = {}) {
+  const quit = kind === 'quit';
+  const label = quit ? '나가기' : '뒤로';
+  const icon = nIcon(quit ? 'corner-quit' : 'corner-back');
+  const cls = `n-sq${quit ? ' is-quit' : ''}`;
+  if (!href && quit) return `<button type="button" class="${cls}"${at({ id, 'aria-label': label, ...attrs })}>${icon}</button>`;
+  return `<a class="${cls}"${at({ href: href || '#/today', id, 'aria-label': label, 'data-nav-back': !plain, ...attrs })}>${icon}</a>`;
+}
+/** 뒤로 ←. href 는 기억이 없을 때 갈 곳 */
+export const nBack = ({ href = '#/today', id, plain = false } = {}) => nCorner({ kind: 'back', href, id, plain });
+/** 나가기 X. 물어보는 창을 먼저 띄우려면 href 없이 id 만 준다. 화면 읽기 이름은 늘 '나가기' */
+export const nQuit = ({ href, id } = {}) => nCorner({ kind: 'quit', href, id });
 /** 둥근 듣기 단추. 들려주는 동안 el.classList.add('is-playing') 이면 멈추기 그림이 된다 */
 export const nRound = ({ id, label = '듣기', icon = 'start', stop = 'stop', kind = '', attrs = {} } = {}) => `<button type="button" class="n-round${kind ? ` is-${kind}` : ''}"${at({ id, 'aria-label': label, ...attrs })}>${nIcon(icon, { cls: 'n-round__go' })}${nIcon(stop, { cls: 'n-round__stop' })}</button>`;
 /** 듣기·보기 설정 단추(톱니바퀴) */
@@ -99,6 +109,7 @@ export const nResult = (state, text) => `<span class="n-result is-${state}"><spa
 /** 답 칸에 결과 표시. state: 'right' 맞음 | 'wrong' 고른 것이 틀림 | 'reveal' 정답 알려 주기 | '' 지우기 */
 export function markAnswer(el, state, text) {
   if (!el) return;
+  if (state) noteProgress();
   el.classList.remove('is-picked', 'is-right', 'is-wrong', 'is-reveal');
   el.querySelector('.n-result')?.remove();
   el.querySelector(':scope > .n-ans-fx')?.remove();
