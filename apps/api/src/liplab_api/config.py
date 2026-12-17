@@ -328,7 +328,7 @@ class Settings(BaseSettings):
     job_retention_days: int = 90  # finished background jobs
     # 보안 카운터(security/seclog.py): 막힌·이상 요청 시간별 표. 하루 요약(tools/seclog.py)이 기준선을 넘으면 ALERT 줄을 남긴다.
     seclog_retention_days: int = 90  # security_counters 보관
-    seclog_flush_s: float = 3600.0  # 메모리 카운터를 DB 로 모으는 간격(정각에 맞춤)
+    seclog_flush_s: float = 300.0  # 메모리 카운터를 DB 표에 더해 쓰는 간격(5분 단위 경계에 맞춤, 강제 종료로 잃는 몫의 위)
     seclog_alert_rate_limited_per_hour: int = 500  # 한 시간에 429 가 이만큼이면 ALERT
     seclog_alert_ips_per_hour: int = 200  # 한 시간에 막힌·이상 요청을 낸 서로 다른 IP 가 이만큼이면 ALERT
     seclog_alert_probe_per_hour: int = 200  # 한 시간에 없는 경로 탐색이 이만큼이면 ALERT

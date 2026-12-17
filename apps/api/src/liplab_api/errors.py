@@ -166,7 +166,7 @@ def install_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         if exc.status_code == 404:  # 길이 없는 곳: 알려진 탐색 패턴이면 probe, 아니면 notfound
-            seclog.record_request(request, "probe" if seclog.probe_label(request.url.path) else "notfound")
+            seclog.record_request(request, seclog.miss_kind(request.url.path))
         elif exc.status_code == 413:
             seclog.record_request(request, "big")
         code = STATUS_CODES.get(exc.status_code, "BAD_REQUEST")

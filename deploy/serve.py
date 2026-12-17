@@ -45,6 +45,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from liplab_api.config import resolve_api_path
 from liplab_api.main import create_app
 from liplab_api.security.ratelimit import hit_ip
+from liplab_api.security.seclog import miss_kind
 
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("audio/mp4", ".m4a")
@@ -270,11 +271,28 @@ def build_app() -> ASGIApp:
         client = scope.get("client")
         return client[0] if client else "unknown"
 
+    seclog = api.state.seclog  # API 와 같은 프로세스·같은 카운터: 정적 쪽 404 도 같은 분류(probe·notfound)로 센다
+
+    def count_miss(scope: Scope, path: str) -> None:
+        try:
+            seclog.record(miss_kind(path), path, client_ip(scope))
+        except Exception:  # noqa: BLE001 - 세기가 응답을 막으면 안 된다
+            pass
+
+    def count_404(send: Send, scope: Scope, path: str) -> Send:
+        """정적 처리기가 404 를 내면 센다(없는 파일 · 이름 검사 탈락 · 열 수 없는 폴더). 200·304 처럼 정상 응답은 건드리지 않는다."""
+        async def counted(message: Message) -> None:
+            if message["type"] == "http.response.start" and message["status"] == 404:
+                count_miss(scope, path)
+            await send(message)
+        return counted
+
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "lifespan":  # 시작·종료는 API 앱(DB·콘텐츠 동기화)이 한다
             await api(scope, receive, send)
             return
         if scope["type"] != "http":
+            count_miss(scope, scope.get("path") or "")
             await PlainTextResponse("not found", status_code=404)(scope, receive, send)
             return
         path = scope["path"]
@@ -299,6 +317,10 @@ def build_app() -> ASGIApp:
         rule = "static.media" if path.startswith(("/dev-model/", "/dev-tts/", "/dev-sound/")) else "static.default"
         ok, retry = hit_ip(api.state, api.state.settings, rule, client_ip(scope))  # grows with accounts on this IP
         if not ok:
+            try:
+                seclog.record("rate_limited", path, client_ip(scope))  # 정적 한도 초과도 API 의 429 와 같은 표에
+            except Exception:  # noqa: BLE001
+                pass
             await PlainTextResponse("too many requests", status_code=429, headers={
                 "retry-after": str(max(1, math.ceil(retry))), "cache-control": "no-store",
                 **{k.decode(): v.decode() for k, v in STATIC_HEADERS}})(scope, receive, send)
@@ -330,9 +352,9 @@ def build_app() -> ASGIApp:
             return
         for prefix, handler in routes:
             if path.startswith(prefix):
-                await handler({**scope, "path": path[len(prefix) - 1:], "root_path": ""}, receive, send)
+                await handler({**scope, "path": path[len(prefix) - 1:], "root_path": ""}, receive, count_404(send, scope, path))
                 return
-        await web(scope, receive, send)
+        await web(scope, receive, count_404(send, scope, path))
 
     app.api = api  # type: ignore[attr-defined]  # the inner FastAPI app (load tests swap in a mock generator)
     return app
