@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import time
 import uuid
 from datetime import UTC, date, datetime, timedelta
@@ -345,6 +346,19 @@ def test_serve_py_stores_the_audit_hmac_never_the_raw_ip_and_survives_a_broken_c
     monkeypatch.setattr(api.state.seclog, "record", broken)
     assert served.get("/actuator").status_code == 404  # 세다가 터져도 응답은 그대로
     assert served.get("/").status_code == 200
+
+
+def test_serve_py_static_429_is_counted_as_rate_limited(served) -> None:  # noqa: ANN001
+    served.app.api.state.seclog.drain(final=True)
+    burst = int(sys.modules["liplab_api.config"].DEFAULT_RATE_RULES["static.media"].burst)
+    for _ in range(burst * 3):
+        if served.get("/dev-tts/0123456789abcdef.m4a", headers={"Range": "bytes=0-0"}).status_code == 429:
+            break
+    else:
+        raise AssertionError("한도에 안 걸렸다")
+    got = {(r.kind, r.path_group): r.count for r in _served_rows(served) if r.kind != ALL_KIND}
+    assert got.get(("rate_limited", "/dev-tts/0123456789abcdef.m4a"), 0) >= 1
+    assert not any(k in ("probe", "notfound") for k, _ in got)
 
 
 def test_csrf_origin_and_big_bodies_are_counted(h: Harness, user: User) -> None:

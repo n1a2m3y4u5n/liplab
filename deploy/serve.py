@@ -317,6 +317,10 @@ def build_app() -> ASGIApp:
         rule = "static.media" if path.startswith(("/dev-model/", "/dev-tts/", "/dev-sound/")) else "static.default"
         ok, retry = hit_ip(api.state, api.state.settings, rule, client_ip(scope))  # grows with accounts on this IP
         if not ok:
+            try:
+                seclog.record("rate_limited", path, client_ip(scope))  # 정적 한도 초과도 API 의 429 와 같은 표에
+            except Exception:  # noqa: BLE001
+                pass
             await PlainTextResponse("too many requests", status_code=429, headers={
                 "retry-after": str(max(1, math.ceil(retry))), "cache-control": "no-store",
                 **{k.decode(): v.decode() for k, v in STATIC_HEADERS}})(scope, receive, send)
