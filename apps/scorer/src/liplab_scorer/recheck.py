@@ -7,6 +7,10 @@
 문턱은 개발 문장에서 맞게 읽은 말 거짓 표시 2%로 정했다(정밀도 우선: 놓치는 것이 많아도 된다).
 
 합성 음성 시험(시험 문장·1차 세트) 수치는 위 문서. 사람·청각장애 화자에서는 재지 않았다. 켜기: LIPLAB_SCORER_RECHECK(기본 1, 0이면 끔).
+
+v1(SCORER, 2026-12-17, docs/03-eval/scorer-recall-2026-12-17.md): 문장별 합성 기준표(recheck_refs.json)에 있는 문장이면, 같은 문장을
+합성 목소리 여럿이 맞게 읽었을 때의 후보별 LLR 평균·표준편차로 표준화한 값 + 위 로지스틱 점수를 더하고, 발화 안 자리별 최댓값의
+중앙값을 빼서(소리 전체가 흐린 녹음 보정) 표 자체 문턱과 견준다. 표에 없는 문장은 위 v0 그대로다. 응답 모양은 같다.
 """
 from __future__ import annotations
 
@@ -21,6 +25,7 @@ import torch.nn.functional as Fn
 from . import jamo
 
 PARAMS_PATH = Path(__file__).with_name("recheck_params.json")
+REFS_PATH = Path(__file__).with_name("recheck_refs.json")
 MIN_SNR_DB = 25.0  # 소음 속에서는 거짓 표시가 늘어(합성 babble 20 dB에서 2~3배) 내지 않는다
 MAX_OUT = 1
 
@@ -43,6 +48,18 @@ _NEAR = {"o": ONSET_NEAR, "n": NUC_NEAR, "c": CODA_NEAR}
 
 
 @dataclass(frozen=True)
+class Refs:
+    """문장별 합성 기준표(v1). sentences: 토큰 열 키 → (mA, sA, mS, sS) 후보 순서 배열."""
+    version: str
+    tau: float
+    c: float
+    beta: float
+    lam: float
+    q: float
+    sentences: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]
+
+
+@dataclass(frozen=True)
 class Params:
     version: str
     tau: float
@@ -50,13 +67,29 @@ class Params:
     sd: np.ndarray
     p: np.ndarray
     null: dict[tuple[str, str], tuple[float, float, float, float]]
+    refs: Refs | None = None
 
 
-def load_params(path: Path | None = None) -> Params | None:
+def sentence_key(tokens: list[str]) -> str:
+    return " ".join(tokens)
+
+
+def load_refs(path: Path | None = None) -> Refs | None:
+    try:
+        d = json.loads((path or REFS_PATH).read_text(encoding="utf-8"))
+        sents = {k: tuple(np.array(v[f], np.float32) for f in ("mA", "sA", "mS", "sS")) for k, v in d["sentences"].items()}
+        return Refs(d["version"], float(d["tau"]), float(d["c"]), float(d["beta"]), float(d["lam"]), float(d["q"]), sents)
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def load_params(path: Path | None = None, refs_path: Path | None = None) -> Params | None:
     try:
         d = json.loads((path or PARAMS_PATH).read_text(encoding="utf-8"))
         null = {tuple(k.split("|", 1)): tuple(v) for k, v in d["null"].items()}
-        return Params(d["version"], float(d["tau"]), np.array(d["mu"], np.float32), np.array(d["sd"], np.float32), np.array(d["p"], np.float64), null)
+        refs = load_refs(refs_path)
+        version = d["version"] + (f"+{refs.version}" if refs else "")
+        return Params(version, float(d["tau"]), np.array(d["mu"], np.float32), np.array(d["sd"], np.float32), np.array(d["p"], np.float64), null, refs)
     except (OSError, ValueError, KeyError):
         return None
 
@@ -76,7 +109,12 @@ def _loglik(lp: torch.Tensor, seqs: list[list[int]]) -> np.ndarray:
 
 
 def candidate_scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], params: Params) -> tuple[np.ndarray, list[tuple[int, str]]]:
-    """→ (후보별 판정 점수(로짓), [(토큰 자리, 대안 토큰)])"""
+    """→ (후보별 판정 점수, [(토큰 자리, 대안 토큰)]). 문장 기준표가 있으면 v1 점수(문턱 refs.tau), 없으면 v0 로짓(문턱 params.tau)."""
+    z, cand, _ = _scores(aligner_lp, scorer_lp, tokens, params)
+    return z, cand
+
+
+def _scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], params: Params) -> tuple[np.ndarray, list[tuple[int, str]], float]:
     base = [jamo.VOCAB[t] for t in tokens]
     seqs = [base]
     meta: list[tuple[int, str, str, bool]] = []
@@ -93,7 +131,7 @@ def candidate_scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: 
             seqs.append(q)
             meta.append((i, tk, f"{kind}:{a}", a in near))
     if not meta:
-        return np.zeros(0), []
+        return np.zeros(0), [], params.tau
     la_all = _loglik(aligner_lp.float(), seqs)
     ls_all = _loglik(scorer_lp.float(), seqs)
     la = (la_all[1:] - la_all[0]).astype(np.float32)
@@ -119,15 +157,23 @@ def candidate_scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: 
     F[:, 12] = aligner_lp.shape[0] / 300
     F[:, 13] = len(set(pos.tolist())) / 30
     z = ((F - params.mu) / params.sd) @ params.p[:-1] + params.p[-1]
-    return z, [(m[0], m[2]) for m in meta]
+    cand = [(m[0], m[2]) for m in meta]
+    rf = params.refs
+    st = rf.sentences.get(sentence_key(tokens)) if rf else None
+    if st is None or len(st[0]) != n:
+        return z, cand, params.tau
+    mA, sA, mS, sS = st
+    z1 = (la - mA) / (sA + rf.c) + (ls - mS) / (sS + rf.c) + rf.beta * z
+    pm = np.array([z1[pos == p].max() for p in sorted(set(pos.tolist()))])
+    return z1 - rf.lam * float(np.quantile(pm, rf.q)), cand, rf.tau
 
 
 def recheck(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], text: str, phones: list[dict], params: Params) -> list[dict]:
     """점수 없이 '다시 들어 볼 소리' 후보(최대 MAX_OUT개): {"syllable": 글자 순서(0부터), "token": "o:ㅂ", "alt": "o:ㅁ", "t0", "t1"}.
     alt: 그 자리에서 목표 소리 대신 더 잘 맞은 소리(같은 종류). 화면은 '앱에는 ㅂ이 ㅁ처럼 들렸어요'로만 쓴다(점수·확률 없음).
     phones: score_log_probs 가 낸 소리별 구간(채점 가능한 토큰 순서). 문턱을 못 넘으면 빈 목록."""
-    z, cand = candidate_scores(aligner_lp, scorer_lp, tokens, params)
-    if not len(z) or float(z.max()) <= params.tau:
+    z, cand, tau = _scores(aligner_lp, scorer_lp, tokens, params)
+    if not len(z) or float(z.max()) <= tau:
         return []
     i, alt = cand[int(z.argmax())]
     syl = jamo.token_syllable_index(text)
@@ -144,4 +190,4 @@ def enabled() -> bool:
     return os.environ.get("LIPLAB_SCORER_RECHECK", "1").strip().lower() not in ("0", "false", "off", "no")
 
 
-__all__ = ["Params", "load_params", "recheck", "candidate_scores", "enabled", "MIN_SNR_DB"]
+__all__ = ["Params", "Refs", "load_params", "load_refs", "sentence_key", "recheck", "candidate_scores", "enabled", "MIN_SNR_DB"]

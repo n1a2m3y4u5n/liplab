@@ -38,9 +38,9 @@ def test_signal_is_empty_above_threshold_and_has_no_score_when_low():
     toks = jamo.text_to_tokens(text)
     a, s = _random_lp(toks, seed=1), _random_lp(toks, seed=2)
     phones = [{"t0": 0.1 * i, "t1": 0.1 * i + 0.1} for i in range(sum(1 for t in toks if jamo.is_scorable(t)))]
-    high = dataclasses.replace(p, tau=1e9)
+    high = dataclasses.replace(p, tau=1e9, refs=None)
     assert recheck.recheck(a, s, toks, text, phones, high) == []
-    low = dataclasses.replace(p, tau=-1e9)
+    low = dataclasses.replace(p, tau=-1e9, refs=None)
     out = recheck.recheck(a, s, toks, text, phones, low)
     assert len(out) == 1 and set(out[0]) == {"syllable", "token", "alt", "t0", "t1"}
     assert 0 <= out[0]["syllable"] < 7 and out[0]["token"] in toks
@@ -52,7 +52,7 @@ def test_signal_is_empty_above_threshold_and_has_no_score_when_low():
 def test_service_result_adds_recheck_only_when_scored_and_quiet_room():
     p = recheck.load_params()
     eng = FakeEngine(jamo.text_to_tokens("머리가 아파요."))
-    r = service.score_wav(eng, wav_bytes(speech_like()), "머리가 아파요.", recheck_params=dataclasses.replace(p, tau=-1e9))
+    r = service.score_wav(eng, wav_bytes(speech_like()), "머리가 아파요.", recheck_params=dataclasses.replace(p, tau=-1e9, refs=None))
     assert r["status"] == "scored" and isinstance(r["recheck"], list)
     r2 = service.score_wav(eng, wav_bytes(speech_like()), "머리가 아파요.")  # 꺼짐: 필드 없음
     assert "recheck" not in r2
@@ -64,3 +64,39 @@ def test_flag_default_on_and_off_values(monkeypatch):
     for v in ("0", "off", "False"):
         monkeypatch.setenv("LIPLAB_SCORER_RECHECK", v)
         assert not recheck.enabled()
+
+
+def _refs_for(toks, n, tau, m=0.0):
+    z = np.zeros(n, np.float32)
+    return recheck.Refs("t", tau, 3.0, 1.0, 1.0, 0.5, {recheck.sentence_key(toks): (z + m, z + 1, z + m, z + 1)})
+
+
+def test_v1_uses_sentence_reference_and_its_own_threshold():
+    """기준표에 있는 문장은 v1 점수·표 문턱을 쓰고, 없거나 후보 수가 다르면 v0 그대로(응답 모양 같음)."""
+    p = recheck.load_params()
+    text = "머리가 아파요."
+    toks = jamo.text_to_tokens(text)
+    a, s = _random_lp(toks, seed=1), _random_lp(toks, seed=2)
+    phones = [{"t0": 0.1 * i, "t1": 0.1 * i + 0.1} for i in range(sum(1 for t in toks if jamo.is_scorable(t)))]
+    z0, cand = recheck.candidate_scores(a, s, toks, dataclasses.replace(p, refs=None))
+    n = len(cand)
+    hi = dataclasses.replace(p, tau=-1e9, refs=_refs_for(toks, n, 1e9))
+    assert recheck.recheck(a, s, toks, text, phones, hi) == []  # 표 문턱이 v0 문턱보다 우선
+    lo = dataclasses.replace(p, tau=1e9, refs=_refs_for(toks, n, -1e9))
+    out = recheck.recheck(a, s, toks, text, phones, lo)
+    assert len(out) == 1 and set(out[0]) == {"syllable", "token", "alt", "t0", "t1"}
+    z1, _ = recheck.candidate_scores(a, s, toks, lo)
+    assert z1.shape == z0.shape and not np.allclose(z1, z0)
+    bad = dataclasses.replace(p, tau=1e9, refs=_refs_for(toks, n + 1, -1e9))  # 후보 수가 다르면 표를 안 씀
+    assert recheck.recheck(a, s, toks, text, phones, bad) == []
+
+
+def test_refs_file_matches_candidate_order_when_present():
+    rf = recheck.load_refs()
+    if rf is None:
+        pytest.skip("기준표 없음")
+    assert rf.tau > 0 and rf.c > 0 and len(rf.sentences) > 0
+    for key, st in list(rf.sentences.items())[:5]:
+        toks = key.split(" ")
+        n = sum(len(recheck._POOL[t.split(":")[0]]) - 1 for t in toks if jamo.is_scorable(t))
+        assert all(len(x) == n for x in st)

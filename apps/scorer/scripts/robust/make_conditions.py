@@ -76,7 +76,7 @@ if __name__ == '__main__':
         for t in texts:
             if t['id'] not in words[v]: continue
             others = [words[v2][k] for v2 in voices if v2 != v for k in words[v2] if ID_TARGET[k] != ID_TARGET[t['id']] and not ID_WRONG[k]]
-            rng = np.random.default_rng(zlib.crc32(f"{v}|{t['id']}".encode())); pick = rng.choice(len(others), 4, replace=False)
+            rng = np.random.default_rng(zlib.crc32(f"{v}|{t['id']}".encode())); pick = rng.choice(len(others), 4, replace=False) if len(others) >= 4 else []  # 문장이 적으면 babble 없이(clean·phone만 쓸 때)
             talkers = [others[i] for i in pick]
             for cond in ([c for c in (WRONG_CONDS if t['wrong'] else CORRECT_CONDS) if not ONLY or c in ONLY.split(',')]):
                 c = CODEC_BASE.get(cond, cond)
