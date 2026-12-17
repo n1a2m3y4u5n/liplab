@@ -15,8 +15,10 @@ IP 는 감사 기록(audit_log)과 같은 방식(``keyed_hash(ip_hmac_key, ip)``
 원래 IP 는 어디에도(메모리 포함) 남기지 않고, 표의 ip_top 에는 감사 기록의 ip_hmac 과 맞춰 볼 수 있는 값만 들어간다.
 
 메모리는 분 단위 버킷 ``{분: {(kind, 경로 묶음): 칸}}`` 이다. 칸이 겹쳐 쌓이는 양에는 위가 있다(경로 묶음 종류, 분당 서로 다른 IP).
-한 시간이 지난 버킷은 ``flush`` 가 DB 로 보낸다(시간·종류·경로 묶음마다 한 줄 + 그 시간 전체를 합친 'all' 한 줄).
-DB 에 못 쓰면 버킷을 그대로 두었다가 다음에 다시 보낸다(최대 ``KEEP_MINUTES`` 분, 그 뒤는 버림).
+``flush`` 는 5분마다(설정 seclog_flush_s) DB 로 보낸다. 시간·종류·경로 묶음마다 한 줄 + 그 시간 전체를 합친 'all' 한 줄이고,
+지금 시간 몫도 곧바로 쓴다(강제 종료로 잃는 양이 5분 안쪽). 같은 줄에 '더해' 쓰되 중복이 없게, 이 프로세스가 이미 더한 몫(``_written``)을
+기억해 두었다가 다음에는 그 뒤에 늘어난 만큼만 더한다. 시간이 끝나면 메모리에서 지운다.
+DB 에 못 쓰면 메모리를 그대로 두었다가 다음에 다시 보낸다(최대 ``KEEP_MINUTES`` 분, 그 뒤는 버림).
 """
 from __future__ import annotations
 
@@ -29,7 +31,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from sqlalchemy import Index, Integer, String
+from sqlalchemy import Index, Integer, String, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -79,6 +81,11 @@ def probe_label(path: str) -> str | None:
     return None
 
 
+def miss_kind(path: str) -> str:
+    """없는 경로(404) 한 건의 kind: 알려진 탐색 패턴이면 probe, 아니면 notfound. API 오류 처리기와 serve.py(정적 쪽 404)가 같이 쓴다."""
+    return "probe" if probe_label(path) else "notfound"
+
+
 def path_group(path: str) -> str:
     """경로를 센 표의 묶음 이름으로: 앞 5칸만, id 처럼 생긴 칸은 {id}. 쿼리 문자열은 없다."""
     parts = [("{id}" if _ID_SEGMENT.match(s) else s[:24]) for s in path.split("/") if s][:5]
@@ -122,6 +129,8 @@ class SecurityCounters:
         self._clock = clock
         self._minutes: dict[int, dict[tuple[str, str], _Cell]] = {}
         self._ip_entries: dict[int, int] = {}  # 분마다 추적 중인 (칸, IP) 수
+        self._written: dict[tuple[datetime, str, str], HourRow] = {}  # 이 프로세스가 이미 표에 더한 몫(시간·kind·묶음별)
+        self._flush_lock = asyncio.Lock()  # 5분 작업과 종료 때 마지막 쓰기가 겹쳐 같은 몫을 두 번 더하지 않게
         self.dropped = 0  # 한도를 넘어 IP 를 적지 못한 건수(참고)
 
     # -- 세기 ---------------------------------------------------------------------------------------------------
@@ -169,20 +178,6 @@ class SecurityCounters:
                 self._ip_entries.pop(m, None)
         return taken
 
-    def restore(self, taken: dict[int, dict[tuple[str, str], _Cell]]) -> None:
-        """DB 에 못 썼을 때 되돌린다(같은 분에 새로 쌓인 것이 있으면 합친다)."""
-        for m, cells in taken.items():
-            cur = self._minutes.setdefault(m, {})
-            self._ip_entries.setdefault(m, 0)
-            for key, cell in cells.items():
-                mine = cur.get(key)
-                if mine is None:
-                    cur[key] = cell
-                else:
-                    mine.n += cell.n
-                    mine.ips.update(cell.ips)
-            self._ip_entries[m] = sum(len(c.ips) for c in cur.values())
-
     @staticmethod
     def rows_for(taken: dict[int, dict[tuple[str, str], _Cell]]) -> list[HourRow]:
         """분 버킷을 시간 × kind × 경로 묶음으로 합친다(+ 시간마다 'all' 한 줄)."""
@@ -205,29 +200,49 @@ class SecurityCounters:
         return rows
 
     async def flush(self, sessionmaker: async_sessionmaker[AsyncSession], final: bool = False) -> int:
-        """끝난 시간을 DB 에 쓴다. 쓴 줄 수를 돌려준다. 실패하면 메모리에 되돌리고 예외를 올린다(final 이면 버린다)."""
-        taken = self.drain(final)
-        if not taken:
-            return 0
-        rows = self.rows_for(taken)
-        try:
-            async with sessionmaker() as db:
-                db.add_all(
-                    SecurityCounter(
-                        hour_start=r.hour_start, kind=r.kind, path_group=r.path_group, count=r.count,
-                        ip_count=r.ip_count, ip_top=r.ip_top,
-                    )
-                    for r in rows
-                )
-                await db.commit()
-        except BaseException:
-            if not final:
-                self.restore(taken)
-            raise
-        return len(rows)
+        """지금까지 센 것 중 아직 표에 안 더한 몫을 더해 쓴다(지금 시간 포함). 건드린 줄 수를 돌려준다.
 
-    async def run(self, sessionmaker: async_sessionmaker[AsyncSession], interval_s: float = 3600.0) -> None:
-        """서버가 떠 있는 동안: 매 정각(+5초)마다 끝난 시간을 DB 로. 실패해도 멈추지 않고 다음 정각에 다시."""
+        같은 (시간, kind, 묶음) 줄이 이미 있으면 그 줄에서 '내가 전에 더한 몫'을 빼고 지금까지의 합을 더한다(건수는 늘어난 만큼, 서로 다른
+        IP 수·상위 IP 는 내 몫을 갈아 끼움). 그래서 몇 번을 불러도 같은 건을 두 번 세지 않고, 재시작 전 프로세스가 쓴 몫도 지워지지 않는다.
+        실패하면 아무것도 바뀌지 않아 다음에 다시 한다(예외를 올린다). 끝난 시간(final 이면 전부)은 쓴 뒤 메모리에서 지운다."""
+        async with self._flush_lock:
+            now_hour = int(self._clock() // 3600)
+            todo: list[tuple[HourRow, HourRow | None]] = []
+            for row in self.rows_for(self._minutes):  # 동기: 그 사이 record 가 끼어들지 않는다
+                prev = self._written.get(_wkey(row))
+                if prev is None or row.count > prev.count:
+                    todo.append((row, prev))
+            if todo:
+                async with sessionmaker() as db:
+                    found = await db.execute(
+                        select(SecurityCounter)
+                        .where(SecurityCounter.hour_start.in_(sorted({r.hour_start for r, _ in todo})))
+                        .order_by(SecurityCounter.created_at)
+                    )
+                    existing: dict[tuple[datetime, str, str], SecurityCounter] = {}
+                    for line in found.scalars():
+                        existing.setdefault((line.hour_start, line.kind, line.path_group), line)
+                    for row, prev in todo:
+                        line = existing.get(_wkey(row))
+                        if line is None:
+                            db.add(SecurityCounter(
+                                hour_start=row.hour_start, kind=row.kind, path_group=row.path_group, count=row.count,
+                                ip_count=row.ip_count, ip_top=row.ip_top,
+                            ))
+                        else:
+                            line.count = line.count + row.count - (prev.count if prev else 0)
+                            line.ip_count = max(0, line.ip_count - (prev.ip_count if prev else 0) + row.ip_count)
+                            line.ip_top = _merge_top(line.ip_top, prev.ip_top if prev else [], row.ip_top)
+                    await db.commit()
+                    for row, _ in todo:  # 커밋이 된 바로 뒤(await 없이)에만 '더했다'고 적는다: 종료 때 취소돼도 두 번 더하지 않는다
+                        self._written[_wkey(row)] = row
+            self.drain(final)  # 끝난 시간(final 이면 전부)은 이미 썼으니 메모리에서 비운다
+            keep = {k: v for k, v in self._written.items() if not final and int(k[0].timestamp() // 3600) >= now_hour}
+            self._written = keep
+            return len(todo)
+
+    async def run(self, sessionmaker: async_sessionmaker[AsyncSession], interval_s: float = 300.0) -> None:
+        """서버가 떠 있는 동안: interval_s(기본 5분) 간격의 경계(+5초)마다 지금까지 센 것을 DB 로. 실패해도 멈추지 않고 다음에 다시."""
         while True:
             now = self._clock()
             await asyncio.sleep(max(5.0, interval_s - (now % interval_s) + 5.0))
@@ -237,6 +252,22 @@ class SecurityCounters:
                 raise
             except Exception as exc:  # noqa: BLE001
                 log.warning("seclog flush failed: %s", type(exc).__name__)
+
+
+def _wkey(row: HourRow) -> tuple[datetime, str, str]:
+    return (row.hour_start, row.kind, row.path_group)
+
+
+def _merge_top(existing: list[dict[str, int | str]] | None, mine_before: list[dict[str, int | str]], mine_now: list[dict[str, int | str]]):
+    """표에 있는 상위 IP 에서 내가 전에 더한 몫을 빼고(0 밑으로는 안 내려감) 지금까지의 내 몫을 더해 상위 5개."""
+    total: Counter[str] = Counter()
+    for e in existing or []:
+        total[str(e["ip"])] += int(e["n"])
+    for e in mine_before:
+        total[str(e["ip"])] = max(0, total[str(e["ip"])] - int(e["n"]))
+    for e in mine_now:
+        total[str(e["ip"])] += int(e["n"])
+    return [{"ip": ip, "n": n} for ip, n in total.most_common() if n > 0][:TOP_IPS]
 
 
 def _top(ips: Counter[str]) -> list[dict[str, int | str]]:

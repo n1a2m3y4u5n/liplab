@@ -43,6 +43,22 @@ function Rotate-Log([string]$Path, [int]$MaxMB = 5) {
   }
 }
 
+# Ask a console process to quit like Ctrl+C and wait up to $Seconds for it to be gone. Returns $true when it is gone.
+# uvicorn then runs the app shutdown (the API writes its in-memory security counters). When it returns $false the caller
+# falls back to Stop-Process -Force, which is what restarts always did before.
+function Stop-Graceful([int]$ProcessId, [int]$Seconds = 10) {
+  if (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) { return $true }
+  try {
+    Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -Wait -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'stop-graceful.ps1'), '-ProcessId', $ProcessId) | Out-Null
+  } catch { }
+  $until = (Get-Date).AddSeconds($Seconds)
+  while ((Get-Date) -lt $until) {
+    if (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) { return $true }
+    Start-Sleep -Milliseconds 250
+  }
+  return (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue))
+}
+
 # Run a program forever: restart it when it exits (or when it uses more than MaxMB of memory).
 # Standard output/error go to logs\<Name>.out.log / .err.log (rotated at start).
 function Start-Supervised([string]$Name, [string]$Exe, [string[]]$ArgList, [string]$WorkDir, [int]$MaxMB = 0, [scriptblock]$Before = $null) {

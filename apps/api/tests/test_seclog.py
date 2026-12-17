@@ -16,6 +16,7 @@ from liplab_api.security import seclog
 from liplab_api.security.crypto import keyed_hash
 from liplab_api.security.seclog import ALL_KIND, SecurityCounters
 from liplab_api.tools.seclog import default_day, day_bounds, load_rows, summarize
+from test_serve_assets import served  # noqa: F401 - 배포용 serve.py 를 띄우는 시험 도구
 
 KEY = b"k" * 32
 HOUR = 3600
@@ -155,6 +156,117 @@ def test_flush_writes_rows_and_failure_keeps_the_counts(h: Harness, monkeypatch)
     assert h.sql("SELECT sum(count) FROM security_counters WHERE kind = 'origin'")[0][0] == 5
 
 
+def _lines(h: Harness) -> dict[tuple[str, str], tuple[int, int, list]]:
+    """표의 줄들(가장 이른 시간만, (kind, 묶음) 기준). 같은 (시간, kind, 묶음) 줄이 둘이면 시험이 실패한다."""
+    rows = h.sql("SELECT hour_start, kind, path_group, count, ip_count, ip_top FROM security_counters ORDER BY hour_start")
+    seen: set[tuple] = set()
+    out = {}
+    for hour, kind, group, count, ips, top in rows:
+        assert (hour, kind, group) not in seen, f"같은 줄이 두 번 생겼다: {kind} {group}"
+        seen.add((hour, kind, group))
+        if hour == rows[0][0]:
+            out[(kind, group)] = (count, ips, json.loads(top) if isinstance(top, str) else top)
+    return out
+
+
+def test_partial_flush_adds_only_what_is_new_and_never_twice(h: Harness) -> None:
+    """5분마다 지금 시간 몫을 더해 쓴다: 몇 번을 써도 건수·IP 가 두 번 세어지지 않고, 줄도 하나뿐이다."""
+    app = h.client.app
+    clock = Clock(1_800_000_000 + 100)  # 어느 시간 한가운데
+    c = SecurityCounters(h.settings.ip_hmac_key_bytes, clock)
+    ka = lambda ip: keyed_hash(h.settings.ip_hmac_key_bytes, ip)  # noqa: E731
+
+    def flush(counters: SecurityCounters = c) -> int:
+        return h.call(counters.flush, app.state.sessionmaker, False)
+
+    for _ in range(3):
+        c.record("rate_limited", "/api/v1/learners", "198.51.100.1")
+    c.record("rate_limited", "/api/v1/learners", "198.51.100.2")
+    assert flush() == 2  # 끝나지 않은 시간인데도 바로 쓴다(rate_limited 한 줄 + all 한 줄)
+    assert _lines(h)[("rate_limited", "/api/v1/learners")][:2] == (4, 2)
+    assert flush() == 0  # 새로 센 것이 없으면 아무것도 안 한다
+    assert _lines(h)[("all", "*")][:2] == (4, 2)
+
+    clock.t += 300  # 5분 뒤
+    for _ in range(2):
+        c.record("rate_limited", "/api/v1/learners", "198.51.100.3")
+    c.record("rate_limited", "/api/v1/learners", "198.51.100.1")
+    assert flush() == 2
+    lines = _lines(h)
+    count, ips, top = lines[("rate_limited", "/api/v1/learners")]
+    assert (count, ips) == (7, 3)  # 4 + 3 건, 서로 다른 IP 3개(.1 은 두 번 나와도 하나)
+    assert top[0] == {"ip": ka("198.51.100.1"), "n": 4} and {e["ip"] for e in top} == {ka(f"198.51.100.{i}") for i in (1, 2, 3)}
+    assert lines[("all", "*")][:2] == (7, 3)
+    assert flush() == 0
+
+    # 시간이 바뀌면 지난 시간은 메모리에서 빠지고(더 쓸 게 없다) 새 시간 줄이 따로 생긴다
+    clock.t += 3600
+    c.record("probe", "/actuator", "198.51.100.9")
+    assert flush() == 2
+    assert not any(hour < (clock.t // 3600) for hour in {m // 60 for m in c._minutes})  # 지난 시간 메모리 없음
+    assert h.sql("SELECT count(*) FROM security_counters")[0][0] == 4
+
+    # 재시작: 새 프로세스(빈 메모리)가 같은 시간에 센 것은 기존 줄에 더해진다(덮어쓰지도, 줄을 늘리지도 않는다)
+    clock.t -= 3600
+    c2 = SecurityCounters(h.settings.ip_hmac_key_bytes, clock)
+    for _ in range(5):
+        c2.record("rate_limited", "/api/v1/learners", "198.51.100.1")
+    assert flush(c2) == 2
+    count, ips, top = _lines(h)[("rate_limited", "/api/v1/learners")]
+    assert count == 12 and top[0] == {"ip": ka("198.51.100.1"), "n": 9}
+    c2.record("rate_limited", "/api/v1/learners", "198.51.100.1")
+    assert flush(c2) == 2
+    assert _lines(h)[("rate_limited", "/api/v1/learners")][0] == 13  # 같은 프로세스의 두 번째 쓰기는 새 1건만 더한다
+    assert h.sql("SELECT count(*) FROM security_counters")[0][0] == 4
+
+
+def test_failed_write_changes_nothing_and_the_retry_adds_once(h: Harness) -> None:
+    app = h.client.app
+    clock = Clock(1_800_000_000 + 100)
+    c = SecurityCounters(h.settings.ip_hmac_key_bytes, clock)
+    c.record("csrf", "/api/v1/x", "198.51.100.1")
+    assert h.call(c.flush, app.state.sessionmaker, False) == 2
+    c.record("csrf", "/api/v1/x", "198.51.100.1")
+    try:
+        h.call(c.flush, lambda: (_ for _ in ()).throw(RuntimeError("db down")), False)
+        raise AssertionError("should raise")
+    except RuntimeError:
+        pass
+    assert h.call(c.flush, app.state.sessionmaker, False) == 2
+    assert _lines(h)[("csrf", "/api/v1/x")][0] == 2  # 실패한 사이에 센 1건은 한 번만 더해졌다
+
+
+def test_flush_runs_every_five_minutes_on_the_clock(monkeypatch) -> None:
+    """기본 간격 5분, 5분 경계 + 5초에 깨어난다(정각 모으기도 그 경계 중 하나)."""
+    import asyncio
+
+    assert Settings.model_fields["seclog_flush_s"].default == 300.0
+    delays: list[float] = []
+
+    async def fake_sleep(d: float) -> None:
+        delays.append(d)
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(seclog.asyncio, "sleep", fake_sleep)
+    c = SecurityCounters(KEY, Clock(1_800_000_000 - (1_800_000_000 % 300) + 120))  # 경계 뒤 120초
+    try:
+        asyncio.run(c.run(None, 300.0))  # type: ignore[arg-type]
+    except asyncio.CancelledError:
+        pass
+    assert delays == [300 - 120 + 5]
+
+
+def test_merge_top_swaps_my_share_and_keeps_the_other_processes() -> None:
+    before = [{"ip": "a", "n": 4}, {"ip": "z", "n": 10}]  # 표: 내가 전에 더한 a=4 + 다른 프로세스 z=10
+    mine_before = [{"ip": "a", "n": 4}]
+    mine_now = [{"ip": "a", "n": 6}, {"ip": "b", "n": 1}]
+    assert seclog._merge_top(before, mine_before, mine_now) == [
+        {"ip": "z", "n": 10}, {"ip": "a", "n": 6}, {"ip": "b", "n": 1}
+    ]
+    assert seclog._merge_top(None, [], []) == []
+    assert seclog._merge_top([{"ip": "a", "n": 1}], [{"ip": "gone", "n": 5}], []) == [{"ip": "a", "n": 1}]  # 0 밑으로 안 내려감
+
+
 # -- 요청 경로: 엣지·핸들러에서 실제로 세는지 -------------------------------------------------------------------------
 def _taken(h: Harness) -> dict[tuple[str, str], int]:
     c = h.client.app.state.seclog
@@ -180,6 +292,59 @@ def test_edge_and_handlers_count_blocked_and_odd_requests(harness_factory: Harne
     assert got[("notfound", "other")] == 1
     assert got[("rate_limited", "/api/v1/health")] == 1
     assert ("probe", "/api/v1/health") not in got and not any(k == "probe" and g == "other" for k, g in got)
+
+
+def _served_rows(served):  # noqa: ANN001
+    return SecurityCounters.rows_for(served.app.api.state.seclog.drain(final=True))
+
+
+def test_serve_py_404s_are_counted_like_the_api_ones(served) -> None:  # noqa: ANN001
+    """사이트 루트의 탐색(/actuator 등)은 serve.py 가 직접 답한다 → API 와 같은 카운터·같은 분류(probe·notfound)로 센다."""
+    served.app.api.state.seclog.drain(final=True)
+    for path in (
+        "/actuator", "/cgi-bin/test", "/xmlrpc.php", "/no-such-page",
+        "/dev-tts/ffffffffffffffff.m4a",  # 정적 폴더 안의 없는 파일
+        "/app-assets/other.json",  # 이름 검사에서 탈락
+        "/app-assets/admin.php",
+        "/api/v1/nothing-here",  # API 쪽 404: API 가 센다(두 곳에서 겹쳐 세지 않는다)
+        "/api/v1/actuator",
+    ):
+        assert served.get(path).status_code == 404, path
+    got = {(r.kind, r.path_group): r.count for r in _served_rows(served) if r.kind != ALL_KIND}
+    assert got == {
+        ("probe", "/actuator"): 2, ("probe", "/cgi-bin"): 1, ("probe", "/wp-*"): 1, ("probe", "/admin"): 1,
+        ("notfound", "other"): 4,
+    }
+
+
+def test_serve_py_counts_neither_pages_nor_static_files_nor_the_plain_404_twice(served, tmp_path) -> None:  # noqa: ANN001
+    served.app.api.state.seclog.drain(final=True)
+    (tmp_path / "web" / "app.js").write_text("export{};", encoding="utf-8")
+    assert served.get("/").status_code == 200  # 앱 첫 화면(index.html)
+    assert served.get("/app").status_code == 200
+    assert served.get("/app.js").status_code == 200  # 있는 정적 파일
+    assert served.head("/app.js").status_code == 200
+    assert served.get("/app-assets/manifest.json").status_code == 200
+    assert served.get("/api/v1/health").status_code == 200
+    assert served.post("/", content=b"").status_code == 405  # 허용하지 않는 방식은 탐색이 아니다
+    assert _served_rows(served) == []
+
+
+def test_serve_py_stores_the_audit_hmac_never_the_raw_ip_and_survives_a_broken_counter(served, monkeypatch) -> None:  # noqa: ANN001
+    api = served.app.api
+    api.state.seclog.drain(final=True)
+    for _ in range(3):
+        assert served.get("/actuator").status_code == 404
+    rows = {(r.kind, r.path_group): r for r in _served_rows(served)}
+    assert rows[("probe", "/actuator")].ip_top == [{"ip": keyed_hash(api.state.settings.ip_hmac_key_bytes, "testclient"), "n": 3}]
+    assert "testclient" not in json.dumps([r.ip_top for r in rows.values()])
+
+    def broken(*_a, **_k):
+        raise RuntimeError("no")
+
+    monkeypatch.setattr(api.state.seclog, "record", broken)
+    assert served.get("/actuator").status_code == 404  # 세다가 터져도 응답은 그대로
+    assert served.get("/").status_code == 200
 
 
 def test_csrf_origin_and_big_bodies_are_counted(h: Harness, user: User) -> None:
