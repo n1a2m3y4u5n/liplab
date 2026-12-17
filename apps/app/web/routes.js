@@ -36,6 +36,8 @@ export const ROUTES = [
     summary: '소리 재생·연속 파형·2~4지 보기 → 맞았어요/틀렸어요(틀리면 정답 칸 표시) → 다음 문제. 입 모양 힌트·소리만 재시험 단계는 아직 없음', load: () => import('./screens/p1-listen.js') },
   { id: 'T2M', path: '/practice/map', title: '내 길', group: '2층 · 연습 실행', layout: 'focus', tab: 'practice', back: '#/practice',
     summary: '6단계(소리·모음·자음·낱말·문장·대화) × 4칸(① 구별 ② 입 모양 ③ 소리만 ④ 말하기) 지도. 칸 누르면 바로 연습, PC는 오른쪽 판에 칸 설명·통과까지 숫자·헷갈린 짝', load: () => import('./screens/path-map.js') },
+  { id: 'COACH', path: '/coach', title: '코치', group: '2층 · 연습 실행', layout: 'focus', back: '#/today',
+    summary: 'AI 코치 대화: 기록으로 만든 첫 말, 빠른 질문 칩, 계획 카드(바뀐 수치 8→4, [그대로][적용]). 적용하면 오늘 탭 코치 추천이 바뀜. PC는 오른쪽 오늘 계획 판', load: () => import('./screens/coach.js') },
   { id: 'P2S', path: '/practice/stages', title: '단계 고르기', group: '2층 · 연습 실행', layout: 'focus', tab: 'practice', back: '#/practice',
     summary: '유형 하나의 1~6단계 목록(지금 여기·추천) + 고른 단계 시작(듣기는 소리 짝 자동 섞기)', load: () => import('./screens/stage-page.js') },
   { id: 'P2', path: '/practice/listen/units', title: '듣기', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',

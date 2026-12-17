@@ -14,7 +14,7 @@
     "build:android": "node tools/build-android.mjs",
     "test:learner": "node web/learner.test.mjs",
     "test:tts": "node web/native/tts-lines.test.mjs && node web/native/tts-fallback.test.mjs",
-    "test:curriculum": "node web/curriculum.test.mjs",
+    "test:curriculum": "node web/curriculum.test.mjs && node web/coach-plan.test.mjs",
     "test:review": "node web/review-store.test.mjs && node web/attempts-sync.test.mjs && node web/notices-store.test.mjs",
     "test:usage": "node web/usage-log.test.mjs && node web/attempt-work.test.mjs",
     "test:notify": "node web/notify-plan.test.mjs && node web/review-plan.test.mjs",
