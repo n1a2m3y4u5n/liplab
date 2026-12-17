@@ -1,9 +1,12 @@
 // G8 · 수수께끼·속담 (피그마 '놀이' 페이지, 나. 얼굴 크게)
 // 얼굴이 들려주는 말을 듣고 답 셋 가운데 하나를 고른다. 속담은 빈 곳에 들어갈 뒷말을 고르면 채워진다.
 // 연습 여섯 문제(점수는 맞힌 수) · 랭킹전 이번 주 같은 스무 문제 90초(소리 없이 입 모양과 글)
-import { nAnswer, markAnswer, appear } from '../nd.js';
+import { nAnswer, markAnswer, afterAnswer, appear } from '../nd.js';
+import { stageFor, logRound } from '../curriculum.js';
 import { getAutoplayEnabled } from '../components.js';
 import { haptic } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
+import { isGateOpen, whenGateClear } from '../loading.js';
 import { RIDDLE_ITEMS } from './play-gm2-data.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
@@ -17,8 +20,6 @@ export const nd = true;
 const PRACTICE_LEN = 6;
 const RANK_LEN = 20;
 const RANK_SEC = 90;
-const RIGHT_MS = 1400;
-const WRONG_MS = 2000;
 
 // 이번 주 같은 20문항 고정 세트 (수수께끼 10 + 속담 10 교차)
 const WEEKLY_RIDDLE_SET = (() => {
@@ -46,6 +47,8 @@ export function mount(view, ctx) {
   clearStaleToasts();
   const root = view.querySelector('#np2-riddle');
   const rank = ctx.query.get('mode') === 'rank';
+  // 단계(docs/app/curriculum-ui.md): 문항 band 1~4. 랭킹전은 그대로
+  const stage = stageFor(ctx, 'riddle');
   const demo = Number(ctx.query.get('sec'));
   const startSec = Number.isFinite(demo) && demo >= 5 && demo <= 90 ? demo : RANK_SEC;
   const total = rank ? RANK_LEN : PRACTICE_LEN;
@@ -54,10 +57,11 @@ export function mount(view, ctx) {
   let judged = false; let sec = startSec; let startedAt = 0;
   let face = null; let timer = 0; let tick = 0;
 
-  const pool = () => (filter === 'all' ? RIDDLE_ITEMS : RIDDLE_ITEMS.filter((x) => x.subType === filter));
+  const pool = () => { const xs = (filter === 'all' ? RIDDLE_ITEMS : RIDDLE_ITEMS.filter((x) => x.subType === filter)); const inStage = xs.filter((x) => x.band === stage); return inStage.length ? inStage : xs; };
   const silent = () => rank || mute;
   const textOn = () => rank || judged || textShown('riddle');
-  const clear = () => { clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
+  let hold = () => {}; let step = () => {};
+  const clear = () => { hold(); step(); clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
   const score = () => oks.filter(Boolean).length;
   const speech = () => {
     const it = items[idx];
@@ -104,7 +108,8 @@ export function mount(view, ctx) {
       game: 'riddle', text: speech, sound: () => !silent(), textLabel: rank ? '' : '문제 글 보기', onText: () => bubble(),
     });
     draw();
-    if (rank) tick = setInterval(() => { sec = Math.max(0, sec - 1); root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); if (!sec) done(); }, 1000);
+    const t0 = startedAt; whenGateClear().then(() => { if (startedAt === t0) startedAt = performance.now(); }); // 얼굴 로딩 화면이 걷힌 때부터 잰다
+    if (rank) tick = setInterval(() => { if (stepBusy() || isGateOpen()) return; sec = Math.max(0, sec - 1); root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); if (!sec) done(); }, 1000);
   };
   const note = () => `${idx + 1}/${total} · ${sec}초`;
   const bubble = () => {
@@ -143,13 +148,20 @@ export function mount(view, ctx) {
     haptic(ok ? 'ok' : 'err');
     root.querySelector('#np2-say').textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${answerOf(it)}`;
     count(); bubble();
-    timer = setTimeout(next, rank ? (ok ? 650 : 850) : ok ? RIGHT_MS : WRONG_MS);
+    if (rank) timer = setTimeout(next, ok ? 650 : 850); // 랭킹전은 빠르게
+    else hold = afterAnswer({ ok, host: root.querySelector('.n-choose'), next }); // 맞으면 1.6초, 틀리면 '다음 문제'까지 멈춤
   };
   const next = () => {
-    clearTimeout(timer);
-    if (idx + 1 >= total) { done(); return; }
-    idx += 1; judged = false; face.say(null, { play: false }); draw();
-    if (getAutoplayEnabled()) face.play();
+    clearTimeout(timer); hold();
+    if (stepBusy()) return;
+    // 문제 사이 전환 화면(nd-step.js). 덮는 동안 걸린 시간은 랭킹전 시간에 넣지 않는다
+    const last = idx + 1 >= total; const t = performance.now();
+    face?.stop();
+    step = stepTo({
+      n: idx + 2, total, last,
+      swap: () => { if (last) { startedAt += performance.now() - t; done(); return; } idx += 1; judged = false; face?.say(null, { play: false }); draw(); },
+      done: () => { if (last) return; startedAt += performance.now() - t; if (getAutoplayEnabled()) face?.play(); },
+    });
   };
 
   /* ── 끝 ── */
@@ -157,9 +169,10 @@ export function mount(view, ctx) {
     const used = Math.min(startSec, Math.max(1, (performance.now() - startedAt) / 1000));
     clear();
     const n = score(); const all = !rank && n === total;
+    if (!rank && oks.length) logRound({ k: 'riddle', s: stage, n: oks.length, ok: n });
     let o;
     if (rank) {
-      const saved = saveGameRankResult('riddle', n, used);
+      const saved = saveGameRankResult('riddle', n, used, { items: items.map((x) => x.id), server: startSec === RANK_SEC });
       o = { title: saved.isNewBest ? '새 최고 기록이에요!' : '랭킹전을 마쳤어요!', best: `내 최고 기록 ${RANK_GAMES.riddle.formatScore(saved.bestScore).replace('문제', '개')}`, links: `<div class="np2-done__link">${boardLink('riddle')}</div>` };
     } else {
       const old = getBest('riddle', 0); const { best, isNew } = saveBest('riddle', n);

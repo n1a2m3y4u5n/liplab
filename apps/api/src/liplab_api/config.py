@@ -4,6 +4,8 @@ Secrets come only from the environment or the gitignored ``apps/api/.env``. ``.e
 """
 from __future__ import annotations
 
+from datetime import datetime
+
 import base64
 import binascii
 import multiprocessing
@@ -30,15 +32,28 @@ class RateRule(BaseModel):
 
 # 05-architecture §6.3 (initial values). Keys are "scope"; the subject (ip / user) is chosen by the caller.
 DEFAULT_RATE_RULES: dict[str, RateRule] = {
-    "anon.default": RateRule(burst=300, per_sec=5),
+    "anon.default": RateRule(burst=300, per_sec=5),  # requests without credentials, per IP (EdgeMiddleware)
+    # Requests that carry a credential (Bearer token or session cookie), EdgeMiddleware: first per presented credential
+    # (one account's flood stops at its own bucket), then a per-IP ceiling that grows with the accounts using that IP.
+    "edge.cred": RateRule(burst=300, per_sec=5),
+    "edge.ip": RateRule(burst=600, per_sec=10),
     "auth.login": RateRule(burst=10, per_sec=1 / 6),
     "auth.signup": RateRule(burst=5, per_sec=1 / 720),
     "auth.oauth": RateRule(burst=20, per_sec=1 / 3),
     "auth.reset": RateRule(burst=5, per_sec=1 / 720),
     "api.read": RateRule(burst=120, per_sec=2),
+    "notices.read": RateRule(burst=60, per_sec=1),
     "api.write": RateRule(burst=60, per_sec=1),
     "speaking.score": RateRule(burst=10, per_sec=1 / 6),
     "speaking.score.day": RateRule(burst=300, per_sec=300 / 86400),
+    # IP 기준 그물(작업 SEC): 계정을 여러 개 만들어 계정당 한도를 피하는 것을 막는다. 한 집·한 기관이 IP 하나를 같이 써도
+    # 넉넉하게(말하기 채점 분당 약 20회, 대화 생성 분당 6회·하루 60회).
+    "speaking.score.ip": RateRule(burst=30, per_sec=1 / 3),
+    "gen.ip": RateRule(burst=6, per_sec=6 / 60),
+    "gen.ip.day": RateRule(burst=60, per_sec=60 / 86400),
+    # 정적 파일(deploy/serve.py): 화면·로고는 넉넉히, 3D 얼굴·음성(큰 파일)은 더 좁게. Cloudflare 캐시가 앞에서 대부분 받는다.
+    "static.default": RateRule(burst=600, per_sec=20),
+    "static.media": RateRule(burst=300, per_sec=3),
     "privacy.export": RateRule(burst=2, per_sec=2 / 86400),
     # Practice-log sync (decision 0006): requests per user, and sessions per user (cost = batch size) so a cold backlog
     # of ~1,000 sessions goes up at once but a client cannot grow storage faster than ~1,000 sessions a day.
@@ -51,10 +66,17 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "share.redeem.ip": RateRule(burst=20, per_sec=1 / 60),
     # Support inquiries: anonymous IP 5/hour, signed-in user 20/day
     "support.create.ip": RateRule(burst=5, per_sec=5 / 3600),
+    "support.create.email": RateRule(burst=3, per_sec=3 / 86400),  # 로그인 전 문의(/contact): 같은 주소로 하루 3건
     "support.create.user": RateRule(burst=20, per_sec=20 / 86400),
     "support.upload": RateRule(burst=15, per_sec=15 / 3600),
     "support.lookup": RateRule(burst=20, per_sec=1 / 3),
+    # 피드백(modules/feedback): 계정당 하루 30건 보내기, 30건 글 붙이기
+    "feedback.create": RateRule(burst=30, per_sec=30 / 86400),
+    "feedback.edit": RateRule(burst=30, per_sec=30 / 86400),
     # Claude 문장·대화 생성 (modules/gen): 새로 만들 때만 센다(24시간 캐시에서 나가는 건 공짜). 분당 3회, 하루 30회.
+    # 실시간 음성(modules/tts): 새로 만들 때만 센다(캐시는 공짜). 분당 20문장, 하루 400문장.
+    "tts.minute": RateRule(burst=20, per_sec=20 / 60),
+    "tts.day": RateRule(burst=400, per_sec=400 / 86400),
     "gen.minute": RateRule(burst=3, per_sec=3 / 60),
     "gen.day": RateRule(burst=30, per_sec=30 / 86400),
     "gen.minute.exhibit": RateRule(burst=20, per_sec=20 / 60),
@@ -65,16 +87,55 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "auth.token": RateRule(burst=20, per_sec=1 / 3),
     "auth.refresh": RateRule(burst=30, per_sec=1 / 2),
     "app.version": RateRule(burst=60, per_sec=1),
+    # 랭킹전(작업 RANK): 한 판은 빨라도 20초쯤, 순위표는 화면 열 때마다 1~2번
+    "rank.submit": RateRule(burst=10, per_sec=1 / 20),
+    "rank.read": RateRule(burst=40, per_sec=1 / 2),
     "auth.email": RateRule(burst=3, per_sec=3 / 3600),  # 확인 메일 다시 보내기: 계정당 시간당 3통
     "auth.email.confirm": RateRule(burst=20, per_sec=1 / 6),
-    # 웹 계정 삭제 요청(로그인 없이): IP당 시간당 5회, 같은 이메일은 하루 2회
+    # 웹 계정 삭제 화면 보내기: IP당 시간당 5회(로그인한 사람만 지울 수 있음)
     "account.delete_request": RateRule(burst=5, per_sec=1 / 720),
     "account.delete_request.email": RateRule(burst=2, per_sec=2 / 86400),
+    # 사용 기록(POST /usage/events): IP당 초당 1회(공용 와이파이 여럿), 기기당 10초에 1회(30초 묶음 + 백그라운드 전송), 기기당 하루 4,000건
+    "usage.ingest": RateRule(burst=120, per_sec=1),
+    "usage.device": RateRule(burst=10, per_sec=1 / 10),
+    "usage.device.day": RateRule(burst=4000, per_sec=4000 / 86400),
+    "usage.clear": RateRule(burst=5, per_sec=1 / 60),
+}
+
+# Per-IP limits that grow with the people behind one address (a school, a welfare centre, an office on one Wi-Fi):
+# effective = base x institution factor + n x share, where n = distinct accounts seen authenticated from that IP in the
+# last ``ip_activity_window_s`` (an account younger than ``ip_new_account_age_s`` counts ``ip_new_account_weight``, so
+# a burst of fresh sign-ups cannot buy a bigger limit), capped at ``ip_share_max_accounts``. Scopes not listed stay fixed.
+DEFAULT_IP_SHARES: dict[str, RateRule] = {
+    "anon.default": RateRule(burst=30, per_sec=0.5),
+    "edge.ip": RateRule(burst=60, per_sec=1),
+    "static.default": RateRule(burst=60, per_sec=2),
+    "static.media": RateRule(burst=30, per_sec=0.3),
+    "speaking.score.ip": RateRule(burst=10, per_sec=1 / 6),
+    "gen.ip": RateRule(burst=3, per_sec=3 / 60),
+    "gen.ip.day": RateRule(burst=30, per_sec=30 / 86400),
+    "auth.login": RateRule(burst=2, per_sec=1 / 30),
+    "auth.token": RateRule(burst=2, per_sec=1 / 30),
+    "auth.refresh": RateRule(burst=3, per_sec=1 / 20),
+    "auth.oauth": RateRule(burst=2, per_sec=1 / 30),
+    "auth.signup": RateRule(burst=0.5, per_sec=1 / 3600),
+    "auth.reset": RateRule(burst=0.5, per_sec=1 / 3600),
+    "share.redeem.ip": RateRule(burst=1, per_sec=1 / 300),
+    "support.create.ip": RateRule(burst=1, per_sec=1 / 3600),
+    "support.lookup": RateRule(burst=2, per_sec=1 / 30),
+    "notices.read": RateRule(burst=6, per_sec=0.1),
+    "app.version": RateRule(burst=6, per_sec=0.1),
 }
 
 
 def _default_db_url() -> str:
     return f"sqlite+aiosqlite:///{(API_ROOT / 'var' / 'dev.db').as_posix()}"
+
+
+def resolve_api_path(p: str) -> Path:
+    """Absolute paths as given; relative ones are taken from apps/api (not the current folder)."""
+    path = Path(p)
+    return path if path.is_absolute() else API_ROOT / path
 
 
 class Settings(BaseSettings):
@@ -105,6 +166,15 @@ class Settings(BaseSettings):
     same_origins: list[str] = ["http://127.0.0.1:8000", "http://localhost:8000"]
     trusted_ip_header: str | None = None  # e.g. "fly-client-ip" behind a trusted proxy; never X-Forwarded-For
     max_body_bytes: int = MAX_BODY_BYTES
+    # 느린 요청(slowloris) 방어(작업 SEC): 본문 조각 사이가 body_idle_s 넘게 비거나, 본문 전체가 body_total_s 안에 다 오지
+    # 않으면 408. 큰 업로드(문의 그림 5MB)를 느린 폰 회선으로 올려도 되는 값.
+    body_idle_s: float = 15.0
+    body_total_s: float = 60.0
+    # API 동시 처리 상한(프로세스 1개 기준): 넘으면 기다리게 두지 않고 503 SERVER_BUSY + Retry-After. 0이면 끔.
+    max_inflight: int = 128
+    # 사용 기록 기기 소유 증명(RED 2026-12-15, U1): 기기 키가 없는 옛 앱의 '내 기록 지우기'(기기 id만)는 이 시각까지만
+    # 받고 그 뒤 거부한다(그때쯤 앱이 업데이트됨). None이면 유예 무기한(배포 때 '지금+7일'로 설정). 키가 등록된 기기는 항상 키 일치 필요.
+    usage_keyless_clear_until: datetime | None = None
 
     # Sessions (§6.1)
     cookie_secure: bool = True
@@ -123,6 +193,16 @@ class Settings(BaseSettings):
 
     # Limits (§6.3)
     rate_limits: dict[str, RateRule] = Field(default_factory=lambda: dict(DEFAULT_RATE_RULES))
+    # Elastic per-IP limits (DEFAULT_IP_SHARES above) and the institution list (docs/ops/institution-ips.md).
+    ip_shares: dict[str, RateRule] = Field(default_factory=lambda: dict(DEFAULT_IP_SHARES))
+    ip_activity_window_s: float = 900.0
+    ip_share_max_accounts: int = 300
+    ip_new_account_age_s: float = 86400.0
+    ip_new_account_weight: float = 0.2
+    # A text file of "CIDR [factor] [# name]" lines (the owner keeps it; reloaded when it changes, no restart).
+    # Listed networks get every per-IP base limit multiplied by the factor (default ``institution_factor``).
+    institution_ips_file: str | None = None
+    institution_factor: float = 20.0
     scorer_workers: int = 2
     scorer_queue: int = 8
     # How many API processes this deployment runs (uvicorn/gunicorn workers). Limits, the scoring gate, the argon2
@@ -165,9 +245,10 @@ class Settings(BaseSettings):
     error_dsn: SecretStr | None = None
     error_sample_rate: float = 1.0
 
-    # PostgreSQL 연결 풀(요청이 연결을 못 얻으면 pool_timeout_s 뒤 503). 관리형 DB의 최대 연결 수보다 작게.
-    db_pool_size: int = 20
-    db_max_overflow: int = 20
+    # PostgreSQL 연결 풀(요청이 연결을 못 얻으면 pool_timeout_s 뒤 503). 합(풀+넘침)은 DB가 내줄 수 있는 연결보다
+    # 작게: 집 서버 max_connections 40 - 예약 3 = 37, 그중 이주·도구·백업 몫 7을 남겨 30(보안 점검 #22).
+    db_pool_size: int = 15
+    db_max_overflow: int = 15
     db_pool_timeout_s: float = 10.0
 
     # 메일: console(기본, 밖으로 안 나감) | smtp | ses | resend. 키가 없으면 console로 동작한다.
@@ -189,6 +270,17 @@ class Settings(BaseSettings):
     scorer_ready_wait_s: float = 4.0  # 채점기가 읽는 중이면 이만큼만 기다렸다가 "참고 점수 없음"으로 답한다
     scoring_wait_s: float = 6.0  # 채점 자리(동시 채점 수 제한)를 기다리는 최대 시간, 넘으면 503 + Retry-After
 
+    # 실시간 음성(작업 TTSFIX): 집 서버의 Ming TTS 서버 주소(LIPLAB_TTS_URL, 127.0.0.1). 없으면 POST /tts 는 503.
+    tts_url: str | None = None
+    tts_cache_dir: str = "var/tts-cache"
+    tts_cache_max_mb: int = 512
+    tts_timeout_s: float = 30.0
+    tts_wait_s: float = 8.0  # 앞사람 생성이 끝나길 기다리는 최대 시간
+
+    # 공지 사진 폴더(작업 NOTICE): 운영자 도구가 넣고 serve.py 가 /notice-img/ 로 내준다. 상대 경로는 apps/api 기준.
+    # desk 는 home.env 의 LIPLAB_NOTICE_IMAGES_DIR(C:\liplab-server\notice-img).
+    notice_images_dir: str = "var/notice-img"
+
     # 전시 모드(작업 EXH): true일 때만 POST /auth/demo가 열린다(꺼져 있으면 404). 배포 설정 LIPLAB_EXHIBIT_DEMO.
     exhibit_demo: bool = False
     # 데모 사용자만의 문장 생성(gen) 하루 한도. gen 모듈에서 읽어 쓴다(보고서 참고).
@@ -200,6 +292,9 @@ class Settings(BaseSettings):
     # OAuth 2.0 social login providers (secrets from env only; never printed or committed)
     oauth_kakao_client_id: str | None = None
     oauth_kakao_client_secret: SecretStr | None = None
+    # Kakao consent items. Default asks for the nickname only: an app that is not a Kakao Biz app has no account_email
+    # consent. Add it ("profile_nickname account_email") with LIPLAB_OAUTH_KAKAO_SCOPE once the app has the permission.
+    oauth_kakao_scope: str = "profile_nickname"
     oauth_naver_client_id: str | None = None
     oauth_naver_client_secret: SecretStr | None = None
     oauth_google_client_id: str | None = None
@@ -213,7 +308,14 @@ class Settings(BaseSettings):
     content_dir: Path = REPO_ROOT / "packages" / "content"
     deletion_grace_days: int = 7
     support_retention_days: int = 365 * 3  # 3 years default retention for support tickets
+    support_email: str = "namyunsu1001@naver.com"  # 운영자가 직접 회신하는 지원 메일(서버는 메일을 보내지 않아요). 운영 명령·/contact 안내에 써요. LIPLAB_SUPPORT_EMAIL
+    # Retention the privacy policy promises (jobs/retention.py, run hourly by the desk task LIPLAB-maintenance).
+    audit_retention_days: int = 365  # security audit log
+    deletion_request_retention_days: int = 365  # web "delete my account" requests
+    usage_keep_days: int = 395  # usage events (LOG): 13 months raw, then day totals without ids
+    job_retention_days: int = 90  # finished background jobs
     support_token_days: int = 30  # anonymous lookup link TTL
+    feedback_retention_days: int = 365  # 피드백(답이 필요 없는 의견) 보관 기간
     stale_session_hours: int = 2
     review_daily_cap: int = 20
 

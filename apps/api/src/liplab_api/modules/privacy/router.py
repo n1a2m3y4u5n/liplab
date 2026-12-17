@@ -12,7 +12,7 @@ from pydantic import Field, StrictBool, model_validator
 from ...deps import Ctx, get_ctx, user_limit, user_rate_limit
 from ...errors import AppError
 from ...schemas import ApiModel
-from ..auth.service import verify_credentials, user_email
+from ..auth.service import DELETE_CONFIRM_WORD, is_placeholder_email, verify_credentials, user_email
 from ..hearing.service import strip_health_fields
 from ..learners.models import LearnerProfile
 from .models import ACCOUNT_CONSENTS, CONSENT_KINDS, LEARNER_CONSENTS
@@ -66,6 +66,7 @@ async def consents_list(ctx: Ctx = Depends(get_ctx)) -> list[ConsentOut]:
 
 @router.post("/consents", response_model=ConsentOut, status_code=201)
 async def consents_record(body: ConsentIn, ctx: Ctx = Depends(get_ctx)) -> ConsentOut:
+    learner = None
     if body.learner_id is not None:
         learner = await ctx.db.get(LearnerProfile, body.learner_id)
         if learner is None or learner.owner_user_id != ctx.user.id:
@@ -74,6 +75,9 @@ async def consents_record(body: ConsentIn, ctx: Ctx = Depends(get_ctx)) -> Conse
     stripped = False
     if body.kind == "health_data" and not body.granted and body.learner_id is not None:
         stripped = await strip_health_fields(ctx, body.learner_id)
+        if learner is not None and learner.comm_mode_enc is not None:  # how they communicate goes with it
+            learner.comm_mode_enc = None
+            stripped = True
     await ctx.db.commit()
     await ctx.audit(
         "consent.change",
@@ -114,7 +118,11 @@ async def privacy_delete_account(body: DeleteIn, response: Response, ctx: Ctx = 
                 raise AppError(403, "REAUTH_FAILED") from exc
             raise
     else:
-        if not body.confirm_email or body.confirm_email.strip().lower() != email.strip().lower():
+        typed = (body.confirm_email or "").strip()
+        if is_placeholder_email(email):  # social sign-in without an email: nothing to retype, so the word 삭제
+            if typed != DELETE_CONFIRM_WORD:
+                raise AppError(403, "REAUTH_FAILED", f"'{DELETE_CONFIRM_WORD}'를 그대로 입력해 주세요.")
+        elif not typed or typed.lower() != email.strip().lower():
             raise AppError(403, "REAUTH_FAILED", "가입한 이메일을 그대로 입력해 주세요.")
     purge_after = await request_deletion(ctx.db, ctx.user, ctx.settings.deletion_grace_days)
     await ctx.db.commit()

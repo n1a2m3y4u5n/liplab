@@ -16,6 +16,6 @@ export function mount(root, ctx) {
     isLong: (it) => it.w.length >= 7 || it.k === '짧은 문장',
     best: top ? (n) => (n > top ? '최고 기록을 넘었어요!' : n === top ? '최고 기록과 같아요' : `최고 기록까지 ${top - n}개`) : undefined,
     settings: openRankSettings,
-    onDone: (round) => { saveLipRound(round); ctx.go('#/rank/result'); },
+    onDone: (round) => { saveLipRound(round, { server: startSec === 60 }); ctx.go('#/rank/result'); },
   });
 }

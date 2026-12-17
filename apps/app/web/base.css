@@ -281,6 +281,9 @@ ul, ol { list-style: none; }
 .nav-item.is-active .ico-fill { display: block; }
 .nav-divider { height: 1px; background: var(--c-line-soft); margin: var(--s-2) var(--s-3); }
 
+/* 본문 글꼴이 늦게 온 첫 화면: 기기 글꼴로 그대로 둔다(도착하자마자 바뀌면 글줄이 달라져 화면이 밀린다). 다음 화면부터 Pretendard (app.js fontSwapOnRoute) */
+html.font-wait { --font-sans: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif !important; }
+
 /* 화면 바뀜 등장 */
 .view.is-entering > * { animation: view-in var(--m-base) var(--ease-out) both; }
 @keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

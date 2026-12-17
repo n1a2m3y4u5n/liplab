@@ -12,13 +12,12 @@ export const EXIT = '#/play';
 export const overOpen = () => !!document.querySelector('#overlay-root .n-over, #overlay-root .scrim');
 
 /* ───────── 조사 ───────── */
-const tail = (w) => { const c = [...String(w || '').replace(/[^가-힣]+$/, '')].pop()?.charCodeAt(0) ?? 0; return c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; };
+import { tail, was } from './play-twenty-core.js';
+export { was };
 /** 수박 → 수박을, 사과 → 사과를 */
 export const eul = (w) => `${w}${tail(w) ? '을' : '를'}`;
 /** “연꽃”을, “사과”를 */
 export const eulQuote = (w) => `“${w}”${tail(w) ? '을' : '를'}`;
-/** 수박 → 수박이었어요, 사과 → 사과였어요 */
-export const was = (w) => `${w}${tail(w) ? '이었어요' : '였어요'}`;
 
 /* ───────── 글을 보일지 (설정 창의 '대답 글 보기' 들) ───────── */
 export function textShown(game) { try { return localStorage.getItem(`liplab.play2.text.${game}`) !== '0'; } catch { return true; } }
@@ -56,7 +55,7 @@ export function setBubble(root, html) {
   const b = root.querySelector('[data-np2-bubble]'); if (!b) return;
   b.innerHTML = html || ''; b.hidden = !html;
 }
-const guess = (text) => Math.max(1, (getKnownDuration(text) || Math.max(0.8, String(text || '').length * 0.22)) / (Number(faceSpeed()) || 1));
+const guess = (text) => Math.max(0.1, (getKnownDuration(text) || Math.max(0.8, String(text || '').length * 0.22)) / (Number(faceSpeed()) || 1));
 /** bindFace 에 놀이가 쓰는 설정 창(글 보기 스위치)을 붙인다. opts.textLabel 이 있으면 스위치 한 줄이 더 있다 */
 export function playFace(el, { text, sound, game, textLabel = '', textOn, onText, onSettingsOpen, onSettingsClose, onEnd, autoplay, ownGear = false }) {
   const val = (v) => (typeof v === 'function' ? v() : v);

@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...config import Settings
 from ...errors import AppError
+from ...security.device import clean
 from ...ids import utcnow, uuid7
 from ...security.crypto import b64e
 from .models import AppAuthCode, AuthSession, RefreshToken, User
@@ -80,7 +81,7 @@ def parse_access_token(settings: Settings, token: str) -> uuid.UUID | None:
 def promote_app_session(settings: Settings, session: AuthSession, device_name: str | None) -> None:
     """Turn a freshly created native session into a device session: longer absolute life, idle set by refresh use."""
     now = utcnow()
-    session.device_name = (device_name or "").strip()[:64] or None
+    session.device_name = clean(device_name, 64) or session.device_name  # the name the app typed, else the one read from the request
     session.expires_at = now + timedelta(days=settings.app_session_days)
     session.idle_expires_at = min(session.expires_at, now + timedelta(days=settings.refresh_idle_days))
 
@@ -123,7 +124,7 @@ async def rotate(db: AsyncSession, settings: Settings, refresh_token: str) -> tu
         session.revoked_at = now
         await db.commit()
         raise AppError(401, "UNAUTHENTICATED", extra={"reuse": True, "session": str(session.id)})
-    if row.expires_at <= now or session.expires_at <= now:
+    if row.expires_at <= now or session.expires_at <= now or session.idle_expires_at <= now:
         raise unauthenticated
     user = await db.get(User, session.user_id)
     if user is None or user.status != "active":
@@ -153,10 +154,16 @@ async def revoke_by_refresh(db: AsyncSession, refresh_token: str) -> uuid.UUID |
     ).scalar_one_or_none()
     if row is None:
         return None
+    now = utcnow()
+    # Only the device's *current* refresh token can log it out. A rotated-away (used) or expired token must not: an
+    # attacker who got hold of one stale token could otherwise force-log-out the live session (griefing). Reuse of a
+    # token to *authenticate* is still caught in rotate() (that path revokes, as it signals theft).
+    if row.used_at is not None or row.expires_at <= now:
+        return None
     session = await db.get(AuthSession, row.session_id)
     if session is None or session.revoked_at is not None:
         return None
-    session.revoked_at = utcnow()
+    session.revoked_at = now
     await db.commit()
     return session.id
 

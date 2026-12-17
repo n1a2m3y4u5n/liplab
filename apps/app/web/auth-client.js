@@ -12,6 +12,7 @@ const ERROR_TEXT = {
   ACCOUNT_LOCKED: '시도가 많았어요. 15분 뒤에 다시 해 주세요.',
   ACCOUNT_PENDING_DELETION: '삭제 예정 계정이에요. 계정 복구에서 되살릴 수 있어요.',
   REAUTH_FAILED: '입력한 정보가 맞지 않아요. 다시 확인해 주세요.',
+  SAME_PASSWORD: '지금 비밀번호와 다르게 적어 주세요.',
   CSRF_FAILED: '보안 확인에 실패했어요. 새로고침 뒤 다시 해 주세요.',
   RATE_LIMITED: '요청이 많아요. 잠시 뒤에 다시 해 주세요.',
   OAUTH_PROVIDER_UNAVAILABLE: '지금은 이 로그인 방식을 쓸 수 없어요.',
@@ -54,6 +55,8 @@ function setSignedIn(data) {
     serverDown: false,
     checkedAt: Date.now(),
   };
+  // 이메일·비밀번호 계정이면 이 기기에 기억해 둔다: 로그인 화면에 이메일 단추가 없어서, 로그아웃 뒤 다시 들어올 작은 링크를 보여 준다(au-start)
+  if (state.user?.hasPassword && state.user.email) { try { localStorage.setItem('liplab.auth.email.v1', '1'); } catch { /* 저장소 없음 */ } }
   notify();
 }
 
@@ -111,7 +114,7 @@ export function formatAccountLabel(user) {
   if (!user) return '로그인 안 함';
   const name = (user.displayName || '').trim();
   if (name && name !== '나') return name;
-  return maskEmail(user.email || '');
+  return '내 계정'; // 이름이 없으면 '내 계정'(가린 이메일을 제목으로 쓰면 줄이 끊긴다. 이메일은 계정 화면 카드 밑에 전체가 보인다)
 }
 
 export class AuthApiError extends Error {
@@ -126,8 +129,13 @@ export class AuthApiError extends Error {
   }
 }
 
+// 브라우저는 User-Agent 에 윈도 10/11 을 구분해 적지 않는다. 가능하면 운영체제 버전만 서버에 알려 '로그인한 기기' 이름에 쓰게 한다.
+let platformVersion = '';
+try { navigator.userAgentData?.getHighEntropyValues?.(['platformVersion']).then((v) => { platformVersion = String(v?.platformVersion || '').slice(0, 16); }, () => {}); } catch { /* 지원 안 함 */ }
+
 async function rawFetch(path, { method = 'GET', body, csrf = true, rawResponse = false } = {}) {
   const headers = { Accept: 'application/json' };
+  if (platformVersion) headers['X-Liplab-Platform-Version'] = platformVersion;
   const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase());
 
   if (body !== undefined) {
@@ -288,6 +296,13 @@ export async function revokeSession(sessionId) {
   return rawFetch(`/auth/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
 }
 
+// 로그인한 채로 비밀번호 바꾸기. 서버가 다른 기기를 모두 로그아웃시키고, 웹은 이 브라우저에 새 쿠키를 준다(CSRF 토큰도 새로).
+export async function changePassword({ currentPassword, newPassword }) {
+  const data = await rawFetch('/auth/password', { method: 'POST', body: { currentPassword, newPassword } });
+  if (data?.csrfToken) state.csrfToken = data.csrfToken;
+  return data;
+}
+
 export async function listIdentities() {
   return rawFetch('/auth/identities', { method: 'GET' });
 }
@@ -309,33 +324,12 @@ export async function startOAuth(provider, { mode = 'login', next = '/today' } =
   return data;
 }
 
-export async function requestPasswordReset(email) {
-  return rawFetch('/auth/password-reset/request', {
-    method: 'POST',
-    body: { email: email.trim() },
-    csrf: false,
-  });
-}
-
 export async function restoreAccount({ email, password }) {
   return rawFetch('/auth/restore', {
     method: 'POST',
     body: { email: email.trim(), password, client: 'web' },
     csrf: false,
   });
-}
-
-export async function exportData() {
-  const res = await rawFetch('/me/export', { method: 'POST', rawResponse: true });
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'liplab-export.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function deleteAccount({ password, confirmEmail }) {
@@ -376,12 +370,11 @@ export const authClient = {
   logoutAll,
   listSessions,
   revokeSession,
+  changePassword,
   listIdentities,
   unlinkIdentity,
   startOAuth,
-  requestPasswordReset,
   restoreAccount,
-  exportData,
   deleteAccount,
   requireLogin,
   errorMessage,

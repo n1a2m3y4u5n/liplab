@@ -8,10 +8,15 @@ import {
 import authClient from './auth-client.js';
 import { api, ensureLearner } from './api-client.js';
 import { isExhibit } from './exhibit.js';
+import { reviewStore } from './review-store.js';
+import { stepsForStart } from './real-data.js';
+import { usage } from './usage-log.js';
 
 const KEY = 'liplab.r5.learn.v1';
 const MAX_EVENTS = 400;
 const MAX_SESSIONS = 60;
+const MAX_ATTEMPTS = 5000; // 문항 기록(docs/app/attempt-record.md): 최근 90일, 최대 5,000건
+const ATTEMPT_DAYS = 90;
 
 /* ───────── 한글 쪼개기 ───────── */
 const CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -63,7 +68,7 @@ export function diffPair(answer, chosen) {
 }
 
 /* ───────── 저장 ───────── */
-function blank() { return { v: 1, events: [], sessions: [], efforts: [] }; }
+function blank() { return { v: 1, events: [], sessions: [], efforts: [], attempts: [] }; }
 let mem = null;
 
 function load() {
@@ -79,6 +84,8 @@ function save() {
   if (!mem) return;
   mem.events = mem.events.slice(-MAX_EVENTS);
   mem.sessions = mem.sessions.slice(-MAX_SESSIONS);
+  const from = Date.now() - ATTEMPT_DAYS * 86400000;
+  mem.attempts = (mem.attempts || []).filter((a) => a.t >= from).slice(-MAX_ATTEMPTS);
   try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* 저장 못 해도 계속 */ }
 }
 
@@ -97,31 +104,81 @@ const KIND_HREF = {
 };
 
 /* ───────── 회차 ───────── */
+/* ───────── 문항 기록 (docs/app/attempt-record.md, v1) ───────── */
+const cut = (v, n = 120) => String(v ?? '').slice(0, n);
+export const KIND_WHERE = { listen: '소리 구별', lips: '독화', speak: '말하기', talk: '상황 대화', review: '복습' };
+function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where, step, shown, answer, heard, turns, t, sid, work }) {
+  const a = {
+    v: 1, id: `a-${t.toString(36)}-${Math.random().toString(36).slice(2, 6)}`, t, kind,
+    where: cut(where || KIND_WHERE[kind] || '', 40), itemId: cut(item, 60), shown: cut(shown || item), answer: cut(answer || item), picked: cut(chosen), ok: !!ok,
+  };
+  if (step) a.step = cut(step, 40);
+  if (sid) a.session = sid;
+  if (options?.length >= 2) a.options = options.slice(0, 8).map((o) => cut(o, 40));
+  if (heard) a.heard = cut(heard);
+  if (Array.isArray(turns) && turns.length) a.turns = turns.slice(0, 12).map((x) => ({ who: x.who === 'me' ? 'me' : 'them', text: cut(x.text) }));
+  if (ms) a.ms = Math.min(3_600_000, Math.round(ms)); // 서버는 한 시간까지만 받는다(오래 두고 간 문항이 올리기를 막지 않게)
+  if (hinted) a.hinted = true;
+  if (extra?.speed) a.speed = extra.speed;
+  // 문제를 푼 과정(사용 기록과 같은 숫자): 소리·영상 재생 횟수, 느리게 들음, 보기 방식 바꾼 횟수, 답을 바꾼 횟수
+  if (work?.plays) a.plays = Math.min(99, work.plays);
+  if (extra?.speed && extra.speed < 1) a.slow = true;
+  if (work?.cams) a.cams = Math.min(99, work.cams);
+  if (work?.edits) a.edits = Math.min(99, work.edits);
+  return a;
+}
+/** 그날(dayStart~다음 날 0시) 문항 기록, 시간순 */
+export function attemptsOfDay(dayStartMs) {
+  const end = dayStartMs + 86400000;
+  return (load().attempts || []).filter((a) => a.t >= dayStartMs && a.t < end).sort((x, y) => x.t - y.t);
+}
+/** 같은 `session` 이 없으면 같은 유형에서 30분 안의 연속 기록을 한 묶음으로 */
+export function groupAttempts(list) {
+  const groups = [];
+  for (const a of list) {
+    const g = groups[groups.length - 1];
+    const same = g && (a.session ? g.session === a.session : !g.session && g.kind === a.kind && a.t - g.items[g.items.length - 1].t < 1800000);
+    if (same) g.items.push(a); else groups.push({ session: a.session || '', kind: a.kind, where: a.where, step: a.step || '', t: a.t, items: [a] });
+  }
+  return groups;
+}
+
 let cur = null; // { kind, t0, n, ok, familiar0:Set }
 
 function familiarSet() {
   return new Set(PHONEMES.filter((p) => p.state === 'familiar').map((p) => p.label));
 }
 
+/** 예전 연습 기록의 틀린 것을 복습 목록으로 한 번 가져온다(이미 했으면 아무것도 안 함). 새 기록을 쓰기 전에 불러야 겹쳐 세지 않는다 */
+// 어려웠던 말 모음(shared.hardWords)도 복습 목록 하나로 합친다(12-15). 모음 자체는 지우지 않고 남겨 둔다(가져온 말은 다시 세지 않는다)
+export function migrateReview() { try { const s = load(); reviewStore().migrate(s.attempts || [], s.events || []); reviewStore().importHard(shared.hardWords); } catch { /* 계속 */ } }
+
 export function beginSession(kind) {
   load();
   applyLearning();
-  cur = { kind, t0: Date.now(), n: 0, ok: 0, familiar0: familiarSet(), trials: [], jamo: [] };
+  cur = { kind, t0: Date.now(), n: 0, ok: 0, familiar0: familiarSet(), trials: [], jamo: [], sid: `r5-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}` };
   return cur;
 }
 
 /** 한 문제(또는 한 문장)를 풀었을 때 부른다. ok: 맞음/해냄, chosen: 고른 답(틀렸을 때 헷갈림 짝 계산) */
-export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {} }) {
+export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {}, where = '', step = '', shown = '', answer = '', heard = '', turns = null }) {
   const s = load();
+  migrateReview();
   if (!cur || cur.kind !== kind) beginSession(kind);
   const now = Date.now();
   const ev = { t: now, kind, item: String(item || '').slice(0, 60), ok: !!ok, ...extra };
+  if (options && options.length >= 2) ev.opts = options.slice(0, 4).map((o) => String(o).slice(0, 20)); // 헷갈린 짝의 맞힌 비율을 실제 기록으로 셈하는 데 쓴다
   if (kind === 'speak') ev.jamo = jamoOf(item);
   else {
     ev.jamo = kind === 'talk' ? [] : jamoOf(item).slice(0, 2);
     if (!ok && chosen) { ev.pair = diffPair(item, chosen); ev.chosen = String(chosen).slice(0, 20); }
   }
   s.events.push(ev);
+  // 사용 기록(usage-log.js): 한 문항을 마쳤다는 이벤트. 이번 문항의 다시 듣기 등 숫자를 돌려받아 문항 기록에도 같이 남긴다
+  let work = null;
+  try { work = usage.question({ kind, item, ok, ms, hinted: hinted || !!extra?.hint, speed: extra?.speed, pid: extra?.pid, options: options?.length, pair: ev.pair, band: extra?.band, slow: !!(extra?.speed && extra.speed < 1) }); } catch { /* 사용 기록이 안 돼도 연습은 계속 */ }
+  const rec = makeAttempt({ kind, item, chosen, ok, ms, options, hinted: hinted || !!extra?.hint, extra, where, step, shown, answer, heard, turns, t: now, sid: cur?.sid, work });
+  (s.attempts || (s.attempts = [])).push(rec);
   cur.n += 1;
   if (ok) cur.ok += 1;
   cur.jamo.push(...ev.jamo);
@@ -135,6 +192,8 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
     }
   }
   save();
+  // 복습 목록(review-store.js): 같은 문항 기록(attempt record v1)으로 틀린 것을 모으고, 다시 맞히면 '맞힌 것'으로 옮긴다
+  try { reviewStore().record(rec); } catch { /* 복습 목록이 안 돼도 연습은 계속 */ }
   applyLearning();
 }
 
@@ -147,7 +206,7 @@ export function finishSession(kind = null) {
   const now = Date.now();
   const fam1 = familiarSet();
   const newly = [...fam1].filter((j) => !cur.familiar0.has(j));
-  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: `r5-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}` };
+  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid };
   s.sessions.push(rec);
   save();
   const summary = {
@@ -160,8 +219,10 @@ export function finishSession(kind = null) {
   cur = null;
   lastSummary = summary;
   applyLearning();
+  try { window.dispatchEvent(new Event('liplab:practiced')); } catch { /* 알림 다시 계산은 건너뜀 */ } // 연습을 마치면 다음 알림 다시 계산(notify.js)
   summary.weekDays = USER.weekDays;
   if (k === 'listen' || k === 'lips' || k === 'review') syncPractice({ id: rec.id, kind: k, startedAt, endedAt: now, trials: sendTrials });
+  syncAttempts(); // 로그인했으면 이번 회차의 문항 기록도 올린다(실패하면 다음에)
   return summary;
 }
 
@@ -188,6 +249,7 @@ export function pendingUploads() { return readBox().length; }
 let flushing = false;
 /** 다시 연결됐을 때 부른다. 올린 회차 수를 돌려준다 */
 export async function flushOutbox() {
+  syncAttempts();
   if (flushing || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 0;
   const box = readBox(); if (!box.length) return 0;
   flushing = true;
@@ -203,6 +265,62 @@ export async function flushOutbox() {
     }
   } finally { flushing = false; }
   return sent;
+}
+
+/* ───────── 문항 기록 서버 동기화 (로그인했을 때만, attempt record v1) ───────── */
+// 올릴 것: 마지막으로 올린 시각 뒤의 기록. 받을 것: 서버가 받은 순서의 커서 뒤 기록(다른 기기에서 한 것). 서버는 기록 id 로 중복을 막는다.
+const SYNC_KEY = 'liplab.attempts.sync.v1';
+const readSync = () => { try { const v = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+const writeSync = (v) => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(v)); } catch { /* 계속 */ } };
+let syncing = false;
+/** 돌려주는 값: 'ok' | 'skip'(로그인 안 함·인터넷 없음) | 'fail'. deps: 시험에서 api·ensureLearner·저장소를 바꿔 끼운다 */
+export async function syncAttempts(deps = {}) {
+  if (syncing) return 'skip';
+  syncing = true;
+  try {
+    let { api: call, ensureLearner: who } = deps;
+    if (!call) {
+      const snap = authClient.getCachedSession();
+      if (!snap.authenticated || snap.serverDown || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 'skip';
+      call = api; who = ensureLearner;
+    }
+    const me = await who();
+    if (!me?.id) return 'skip';
+    const s = load();
+    const st = readSync();
+    const base = `/learners/${encodeURIComponent(me.id)}/attempts`;
+    // 1) 올리기: 100개씩
+    const fresh = (s.attempts || []).filter((a) => !a.onServer); // 서버에서 받아 온 기록(onServer)은 다시 올리지 않는다
+    for (let i = 0; i < fresh.length; i += 100) {
+      const chunk = fresh.slice(i, i + 100);
+      let r = await call(base, { method: 'POST', body: { attempts: chunk } }); // eslint-disable-line no-await-in-loop
+      if (!r.ok && r.status === 422) {
+        // 모양이 안 맞는 기록 하나가 전체를 막지 않게: 하나씩 올리고, 서버가 거절한 것은 건너뛴다
+        r = { ok: true };
+        for (const one of chunk) {
+          const o = await call(base, { method: 'POST', body: { attempts: [one] } }); // eslint-disable-line no-await-in-loop
+          if (!o.ok && o.status !== 422) { r = o; break; }
+        }
+      }
+      if (!r.ok) return 'fail';
+      chunk.forEach((a) => { a.onServer = true; }); // 올렸거나 서버가 거절한 기록은 다시 올리지 않는다(같은 시각의 기록도 빠지지 않게 시각 대신 표시로)
+      save();
+    }
+    // 2) 받기: 최근 90일, 받은 순서의 커서 뒤부터
+    const have = new Set((s.attempts || []).map((a) => a.id));
+    let added = 0;
+    for (let n = 0; n < 10; n += 1) {
+      const q = st.cursor ? `?after=${encodeURIComponent(st.cursor)}&limit=200` : `?since=${Date.now() - ATTEMPT_DAYS * 86400000}&limit=200`;
+      const r = await call(`${base}${q}`); // eslint-disable-line no-await-in-loop
+      if (!r.ok) return 'fail';
+      for (const a of r.data?.items || []) if (!have.has(a.id)) { have.add(a.id); (s.attempts || (s.attempts = [])).push({ ...a, onServer: true }); added += 1; }
+      if (r.data?.nextCursor) st.cursor = r.data.nextCursor;
+      writeSync(st);
+      if (!r.data?.hasMore) break;
+    }
+    if (added) { s.attempts.sort((x, y) => x.t - y.t); save(); }
+    return 'ok';
+  } catch { return 'fail'; } finally { syncing = false; }
 }
 
 /** 돌려주는 값: 'sent' 올림 · 'later' 나중에(보낼 칸에 둠) · 'skip' 올릴 것 없음·거절됨 */
@@ -264,6 +382,11 @@ function snapshotBase() {
     pairs: TODAY.review.pairs.map((p) => [...p]),
     line: TODAY.review.line,
   };
+}
+
+/** 소리 체크가 찾은 시작점(저장소 'liplab.dc1.v1' 의 startPoint). 건너뛰었으면 null */
+export function savedStartPoint() {
+  try { const v = JSON.parse(localStorage.getItem('liplab.dc1.v1') || '{}')?.startPoint; return Number.isInteger(v) ? v : null; } catch { return null; }
 }
 
 const monthOfCal = () => {
@@ -354,6 +477,8 @@ export function applyLearning() {
     });
 
     // 5b) 듣기 단계: 80% 이상 맞힌 회차마다 지금 단계가 한 칸 나아간다
+    // 실제 모드는 시작점(소리 체크 결과, 건너뛰었으면 기본값)에서 '지금 단계'를 정한다
+    if (!isExhibit()) base.steps = stepsForStart(savedStartPoint());
     LISTEN_STEPS.forEach((x, i) => { x.state = base.steps[i].state; x.progress = base.steps[i].progress ? [...base.steps[i].progress] : undefined; if (!x.progress) delete x.progress; });
     let pass = passedCount('listen');
     while (pass > 0) {
@@ -374,19 +499,29 @@ export function applyLearning() {
     for (const e of s.events) {
       if (!e.pair) continue;
       const key = [...e.pair].sort().join('');
-      const a = pairStat.get(key) || { a: e.pair[0], b: e.pair[1], miss: 0 };
+      const a = pairStat.get(key) || { a: e.pair[0], b: e.pair[1], miss: 0, right: 0 };
       a.miss += 1;
       pairStat.set(key, a);
+    }
+    // 맞힌 문제도 센다: 보기에 그 짝의 다른 소리가 있었던 맞힘은 그 짝의 '맞힌 횟수'
+    for (const e of s.events) {
+      if (!e.ok || !e.opts) continue;
+      for (const o of e.opts) {
+        const dp = o === e.item ? null : diffPair(e.item, o);
+        const hit = dp && pairStat.get([...dp].sort().join(''));
+        if (hit) hit.right += 1;
+      }
     }
     const conf = base.confused.map((x) => ({ ...x }));
     pairStat.forEach((v, key) => {
       const hit = conf.find((c) => [c.a, c.b].sort().join('') === key);
+      const real = Math.round((100 * v.right) / (v.right + v.miss)); // 실제 기록의 맞힌 비율
       if (hit) {
         const tot = hit.count + v.miss;
-        hit.acc = Math.max(0, Math.round((hit.acc * hit.count) / tot));
+        hit.acc = Math.max(0, Math.round((hit.acc * hit.count + real * v.miss) / tot));
         hit.count = tot;
       } else {
-        conf.push({ pair: `${v.a} ↔ ${v.b}`, a: v.a, b: v.b, acc: Math.max(0, 70 - v.miss * 6), count: v.miss, href: '#/practice/review' });
+        conf.push({ pair: `${v.a} ↔ ${v.b}`, a: v.a, b: v.b, acc: real, count: v.miss, href: '#/practice/review' });
       }
     });
     conf.sort((x, y) => x.acc - y.acc);
@@ -403,6 +538,27 @@ export function applyLearning() {
     TODAY.review.line = pairs.length ? `복습 예약 · ${pairs[0][0]} 외 ${Math.max(0, pairs.length - 1)}짝` : '복습 예약 없음';
     void resolved;
   } catch { /* 기록 계산이 틀려도 화면은 그대로 */ }
+}
+
+/**
+ * 복습할 짝: 내가 듣기에서 틀린 낱말과 잘못 고른 낱말(최근 것부터). 이후 복습에서 맞힌 짝은 뺀다.
+ * 기록이 없으면 빈 목록(복습 화면이 '오늘은 복습할 짝이 없어요'를 보인다). [{answer, options:[답, 잘못 고른 것]}]
+ */
+export function reviewItems(max = 6) {
+  const s = load();
+  const out = []; const seen = new Set();
+  const fixedAt = new Map(); // 복습에서 맞힌 마지막 때(낱말별)
+  for (const e of s.events) if (e.kind === 'review' && e.ok) fixedAt.set(e.item, e.t);
+  for (let i = s.events.length - 1; i >= 0 && out.length < max; i--) {
+    const e = s.events[i];
+    if ((e.kind !== 'listen' && e.kind !== 'review') || e.ok || !e.chosen || !e.item || e.chosen === e.item) continue;
+    if (!/^[가-힣]{1,4}$/.test(e.item) || !/^[가-힣]{1,4}$/.test(e.chosen)) continue;
+    const key = [e.item, e.chosen].sort().join('|');
+    if (seen.has(key) || (fixedAt.get(e.item) ?? 0) > e.t) continue;
+    seen.add(key);
+    out.push({ answer: e.item, options: [e.item, e.chosen] });
+  }
+  return out;
 }
 
 /** 80% 이상 맞힌 회차 수(단계를 나아가게 하는 회차) */

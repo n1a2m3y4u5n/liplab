@@ -4,6 +4,7 @@
 import { nButton, nIcon, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { TODAY, LIP_LESSONS } from '../data.js';
+import { isExhibit } from '../exhibit.js';
 import { haptic } from '../motion.js';
 import { nsHead, nsRow, nsAsk } from './nd-settings.js';
 import authClient from '../auth-client.js';
@@ -19,9 +20,9 @@ const PACK = { hospital: '병원', pharmacy: '약국', bank: '은행', office: '
 
 /** 서버 숙제의 target → 보이는 글과 갈 곳 */
 function view(t = '') {
-  if (LISTEN[t]) return { kind: '듣기', sound: LISTEN[t], href: '#/practice/listen/units' };
+  if (LISTEN[t]) return { kind: '듣기', sound: LISTEN[t], href: '#/practice/stages?t=listen' };
   if (/^S\d$/.test(t)) return { kind: '말하기', sound: `${t.slice(1)}단계`, href: '#/practice/speak' };
-  if (t.startsWith('lips:')) return { kind: '입 모양', sound: LIPS[t.slice(5)] || t.slice(5), href: '#/practice/lipread' };
+  if (t.startsWith('lips:')) return { kind: '독화', sound: LIPS[t.slice(5)] || t.slice(5), href: '#/practice/lipread' };
   if (t.startsWith('pack:')) return { kind: '상황 대화', sound: PACK[t.slice(5)] || t.slice(5), href: '#/practice/situation' };
   return { kind: '연습', sound: t, href: '#/practice' };
 }
@@ -30,7 +31,7 @@ const dayKo = (iso) => { const d = new Date(`${iso}T00:00:00`); return Number.is
 // 본보기(?state=on): 오늘 추천(듣기 ㅅ·ㅈ)과 입 모양 2단계(ㅗ·ㅜ·ㅠ)
 const SAMPLE = [
   { id: 'a', target: '', v: { kind: '듣기', sound: 'ㅅ · ㅈ', href: '#/practice/listen' }, perWeek: 3, progress: { thisWeek: 2 }, focus: TODAY.title },
-  { id: 'b', target: '', v: { kind: '입 모양', sound: LIP_LESSONS[1].jamo.join(' · '), href: '#/practice/lipread' }, perWeek: 2, progress: { thisWeek: 0 } },
+  { id: 'b', target: '', v: { kind: '독화', sound: LIP_LESSONS[1].jamo.join(' · '), href: '#/practice/lipread' }, perWeek: 2, progress: { thisWeek: 0 } },
 ];
 
 function card(h, first) {
@@ -73,7 +74,7 @@ const loginPart = (down) => `<section class="ns-join ns-group" style="gap:var(--
     ${down ? '' : nButton({ label: '로그인하기', kind: 'main', block: true, href: '#/auth?next=/settings/homework' })}
   </section>`;
 
-const isSample = (ctx) => ctx?.query?.get('state') === 'on';
+const isSample = (ctx) => ctx?.query?.get('state') === 'on' && isExhibit(); // 본보기는 전시 모드에서만
 
 export function render(ctx) {
   const body = isSample(ctx)

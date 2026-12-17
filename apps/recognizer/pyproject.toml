@@ -1,0 +1,10 @@
+[project]
+name = "liplab-recognizer"
+version = "0.1.0"
+description = "LIPLAB speech recognizer (localhost process, faster-whisper on the desk GPU): what was said, and whether it matches an expected sentence"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q"

@@ -4,20 +4,28 @@
 // - 처음 열면 round4/loading2 기반 로딩 화면이 나온 뒤 오늘 화면으로 간다.
 
 import './native/boot.js'; // 앱(Capacitor) 안에서만 동작. 웹에서는 아무 일도 안 함
-import { ROUTES, ROUTE_MAP, matchRoute } from './routes.js';
+import './real-purge.js'; // 실제 모드인데 전시 시안 기록이 남아 있으면 지움(다른 모듈이 저장소를 읽기 전에)
+import { ROUTE_MAP, matchRoute } from './routes.js';
 import { iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
-import { initTheme, mountThemeSwitcher } from './theme.js';
-import { showLoading } from './loading.js';
+import { initTheme } from './theme.js';
+import { showLoading, openGate } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
 import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
+import { applyRealDefaults } from './real-data.js';
+import { startNotify } from './notify.js';
+import { initReview, noteError } from './review.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
-import { nIcon, nPhoto, installNd, closeNdOverlays, esc } from './nd.js';
+import { nIcon, nMePhoto, installNd, closeNdOverlays, esc, setShellUser, loginProvider } from './nd.js';
 import { USER } from './data.js';
 import { installBackKey, takeHold } from './back-key.js';
 import { installDevice } from './device.js';
 import { flushOutbox } from './learn-store.js';
+import { otaStart } from './native/ota.js';
+import { startUsageLog } from './usage-log.js';
+import { maybeAskUsageConsent } from './usage-consent.js';
+import './curriculum.js'; // 듣기 다음 짝을 연습 탭 사다리와 같게(learner.useLadder 를 이 모듈이 건다)
 
 const TABS = [
   { id: 'today', label: '오늘', href: '#/today' },
@@ -28,7 +36,7 @@ const TABS = [
 ];
 // 로그인 필수(사장님 12-10 "메뉴로 들어가려면 로그인 필수로"): 아래 경로만 로그인 없이 열린다.
 // 서버가 꺼진 시연 환경에서는 막지 않고 그대로 연다(앱을 아예 못 쓰는 일을 막음).
-const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/help/contact/done', '/cards/view', '/error']);
+const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/cards/view', '/error']);
 async function loginGate(path) {
   if (PUBLIC_PATHS.has(path)) return true;
   if (path === '/settings/account' && /[?&]view=terms/.test(location.hash)) return true; // 가입하기 전에도 약관은 읽을 수 있어야 한다
@@ -46,8 +54,14 @@ async function loginGate(path) {
 }
 // 인터넷 없이도 쓰는 화면: 대화 카드, 기기에 남은 기록, 이미 받은 짝으로 하는 복습(소리 파일이 없으면 기기 음성으로 읽는다)
 const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together',
-  '/practice', '/practice/review', '/practice/complete', '/records', '/records/words', '/records/report', '/error']);
+  '/practice', '/practice/review', '/practice/complete', '/records', '/error']);
 
+
+/** 옆 메뉴(PC)·나 화면의 계정 자리: 로그인한 사람의 이름(소셜 닉네임, 없으면 '내 계정')과 로그인한 회사 로고 */
+authClient.subscribe((snap) => {
+  if (!snap.loaded) return;
+  setShellUser({ name: snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : (USER.name || '내 정보'), provider: loginProvider(snap) });
+});
 
 function buildShell() {
   const app = document.getElementById('app');
@@ -59,7 +73,7 @@ function buildShell() {
       <nav class="n-side__menu" aria-label="메뉴">
         ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
       </nav>
-      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nPhoto()}<span data-n-user>${esc(USER.name)}</span><span class="sr-only"> 프로필</span></a>
+      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nMePhoto()}<span data-n-user>${esc(USER.name || '내 정보')}</span><span class="sr-only"> 프로필</span></a>
     </aside>
 
     <div class="app-col">
@@ -87,12 +101,26 @@ function buildShell() {
   `;
 }
 
+
 function parseHash() {
   const raw = location.hash.replace(/^#/, '');
   if (!raw || raw === '/') return { path: '/today', query: new URLSearchParams(), isRoot: true };
-  const [p, q = ''] = raw.split('?');
+  let [p, q = ''] = raw.split('?');
   let path = p.startsWith('/') ? p : `/${p}`;
   if (path === '/explore') path = '/practice/situation';
+  if (path === '/records/report') { // 병원 보고서는 없앴다: 기록으로
+    path = '/records';
+    try { history.replaceState(null, '', '#/records'); } catch { /* ignore */ }
+  }
+  if (path === '/settings/help') { // 옛 '문의 및 리뷰' 중간 화면은 없앴다: 문의 폼으로
+    path = '/help/contact';
+    try { history.replaceState(null, '', '#/help/contact'); } catch { /* ignore */ }
+  }
+  if (path === '/help/contact/done' || path === '/help/inquiries') { // 접수 확인·내 문의 목록은 문의하기 화면의 '내 문의' 칸으로 합쳤다
+    path = '/help/contact';
+    q = 'tab=mine';
+    try { history.replaceState(null, '', '#/help/contact?tab=mine'); } catch { /* ignore */ }
+  }
   if (path === '/play/doka') {
     path = '/play';
     try { history.replaceState(null, '', '#/play'); } catch { /* ignore */ }
@@ -130,9 +158,11 @@ function updateNav(route, { deferLayout = false } = {}) {
     const changed = app.dataset.screen && app.dataset.layout !== route.layout;
     app.dataset.layout = route.layout;
     app.dataset.screen = route.id;
-    if (changed) {
+    // 화면 전환(View Transition) 중에는 숨기지 않는다: 그때 숨기면 전환이 찍는 새 화면 사진이 빈 판이 되어 번쩍인다(12-14). 밀림은 전환 사진이 가린다
+    if (changed && !document.documentElement.classList.contains('mo-vt-active')) {
       // 틀이 바뀌어 #view가 위아래로 움직이는 한두 프레임은 보이지 않게 둔다(같은 칸이 밀린 것으로 세어지지 않도록, 새 화면은 투명에서 시작).
-      const v = document.querySelector('#app .app-col') || document.getElementById('view');
+      // 옛 화면 복사본(View Transition 없는 브라우저, motion2.js makeGhost)이 깔려 있으면 그것까지 가리지 않게 새 화면만 숨긴다
+      const v = (document.documentElement.classList.contains('mo-fb-on') && document.getElementById('view')) || document.querySelector('#app .app-col') || document.getElementById('view');
       if (v) {
         v.style.visibility = 'hidden';
         requestAnimationFrame(() => requestAnimationFrame(() => { v.style.visibility = ''; }));
@@ -168,11 +198,12 @@ function applyScreenMode(mod, route) {
 async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } = {}) {
   const errRoute = ROUTE_MAP.get('/error');
   if (!errRoute || seq !== renderSeq) return;
+  if (kind !== 'offline') noteError(); // 오류 화면이 뜬 때를 적어 둔다(리뷰 요청은 최근 오류가 없을 때만)
   const q = new URLSearchParams();
   q.set('kind', kind);
   if (from) q.set('from', from);
   if (retry) q.set('retry', retry);
-  updateNav(errRoute);
+  const applyLayout = updateNav(errRoute, { deferLayout: true });
   document.title = `립랩 — ${errRoute.title}`;
   const mod = await errRoute.load();
   if (seq !== renderSeq) return;
@@ -187,17 +218,23 @@ async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } 
     setFocusFallback() {},
   };
   const view = document.getElementById('view');
-  applyScreenMode(mod, errRoute);
-  view.classList.remove('is-entering');
-  view.innerHTML = mod.render(ctx);
-  void view.offsetWidth;
-  view.classList.add('is-entering');
-  cleanupEnhance = enhance(view);
-  if (typeof mod.mount === 'function') {
-    const ret = mod.mount(view, ctx);
-    if (typeof ret === 'function') cleanupScreen = ret;
-  }
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  // 오류 화면(없는 화면·오프라인·불러오기 실패)도 다른 화면과 같은 전환으로 바꾼다: 옛 화면이 순간 사라져 빈 화면이 번쩍이지 않게(12-14)
+  const prev = prevMotionRoute;
+  prevMotionRoute = errRoute;
+  runRouteTransition(view, prev, errRoute, () => {
+    applyLayout();
+    applyScreenMode(mod, errRoute);
+    view.classList.remove('is-entering');
+    view.innerHTML = mod.render(ctx);
+    void view.offsetWidth;
+    view.classList.add('is-entering');
+    cleanupEnhance = enhance(view);
+    if (typeof mod.mount === 'function') {
+      const ret = mod.mount(view, ctx);
+      if (typeof ret === 'function') cleanupScreen = ret;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
 }
 
 let prevMotionRoute = null;
@@ -253,14 +290,20 @@ async function renderRoute() {
   const applyLayout = updateNav(route, { deferLayout: true });
   document.title = `립랩 — ${route.title}`;
 
+  // 3D 얼굴 화면: 화면 코드를 받는 동안부터 물 차오름 로딩 화면을 띄운다(느린 회선에서 누른 뒤 반응 없는 시간이 없게).
+  // 화면이 얼굴을 붙이면 그 얼굴이 같은 로딩 화면을 이어받고, 다 준비되면 걷힌다. 여기 손잡이는 화면을 붙인 뒤 놓는다.
+  const preGate = route.face3d && !/(?:^|[?&])no3d=1/.test(location.search + location.hash) ? openGate() : null;
+  const dropPreGate = () => preGate?.cancel();
+  if (preGate) setTimeout(dropPreGate, 20000);
   let mod;
   try {
     mod = await route.load();
   } catch {
+    dropPreGate();
     await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
     return;
   }
-  if (seq !== renderSeq) return; // 그사이 다른 화면으로 이동함
+  if (seq !== renderSeq) { dropPreGate(); return; } // 그사이 다른 화면으로 이동함
 
   const ctx = {
     route,
@@ -304,8 +347,10 @@ async function renderRoute() {
       }
       try { enhanceMotion2(view); } catch { /* ignore */ }
       window.scrollTo({ top: 0, behavior: 'instant' });
+      dropPreGate();
     });
   } catch {
+    dropPreGate();
     if (route.path !== '/error') {
       await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
     }
@@ -314,7 +359,7 @@ async function renderRoute() {
 
 function installLoginPreviewGuard() {
   const st = document.createElement('style');
-  st.textContent = '.theme-fab,#btn-theme-switcher,#au-dev,.au-dev-tag,.au-alert{display:none !important}';
+  st.textContent = '#au-dev,.au-dev-tag,.au-alert{display:none !important}';
   document.head.appendChild(st);
   const msg = () => toast('미리보기 화면이라 실제 로그인은 되지 않아요', { icon: 'info' });
   document.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); msg(); }, true);
@@ -323,12 +368,29 @@ function installLoginPreviewGuard() {
   }, true);
 }
 
+/** 본문 글꼴(Pretendard)을 기다린다. 이미 받아 둔 기기는 바로 true, 못 받거나 ms 넘게 늦으면 false */
+const BODY_FONT = '500 19px "Pretendard Variable"';
+function fontReady(ms) {
+  const load = document.fonts?.load?.(BODY_FONT);
+  if (!load) return Promise.resolve(true);
+  return Promise.race([load.then((f) => f.length > 0, () => false), new Promise((r) => { setTimeout(() => r(false), ms); })]);
+}
+/** 글꼴이 늦으면 첫 화면은 기기 글꼴로 그리고(html.font-wait), 글꼴이 도착해도 그 화면에서는 바꾸지 않는다.
+ *  다음에 화면이 바뀔 때(어차피 새로 그릴 때) 바꾼다 → 글꼴 바뀜으로 화면이 밀리지 않는다 */
+const fontSwapOnRoute = () => {
+  const html = document.documentElement;
+  if (html.classList.contains('font-wait') && document.fonts?.check?.(BODY_FONT)) html.classList.remove('font-wait');
+};
+
 async function boot() {
   if (isLoginPreview()) installLoginPreviewGuard();
   if (isExhibit()) {
     installExhibitStyle();
     applyBaseRecords();
     try { await applyMemorySeed(); } catch { /* 시안 데이터가 없어도 앱은 열린다 */ }
+  } else {
+    // 실제 서비스 모드: 시안 값을 지우고 '처음이에요' 상태에서 시작한다(내 기록은 learn-store 가 채운다)
+    applyRealDefaults();
   }
   initTheme();
   applyPrefs();
@@ -336,14 +398,11 @@ async function boot() {
   installPressFeedback();
   installMotion2();
   installNd();
-  // 개발용 '전체 화면 바로가기' 단추는 ?dev=1 일 때만 보인다
-  if (new URLSearchParams(location.search).get('dev') === '1') {
-    mountThemeSwitcher({ routes: ROUTES, onReplayLoading: () => showLoading() });
-  }
 
   installBackKey();
   installDevice();
-  window.addEventListener('hashchange', () => { if (!takeHold()) renderRoute(); });
+  startUsageLog(); // 사용 기록: 고르기 전에는 아무것도 모으지 않는다(usage-consent.js)
+  window.addEventListener('hashchange', () => { if (!takeHold()) { fontSwapOnRoute(); renderRoute(); } });
   window.addEventListener('offline', () => {
     const { path } = parseHash();
     if (OFFLINE_SAFE_PATHS.has(path)) {
@@ -375,8 +434,17 @@ async function boot() {
   const skipLoading = qs.get('nol') === '1' || qs.get('clean') === '1';
   const seen = sessionStorage.getItem('liplab.loaded') === '1';
 
+  // 첫 화면은 본문 글꼴이 온 뒤에 그린다(최대 1.5초, 그동안은 index.html 의 로고 대기 화면).
+  // 글꼴이 그린 뒤에 도착해 바뀌면 글줄 길이·높이가 달라져 오늘 탭 등 화면 전체가 몇 px 밀린다(느린 회선 CLS 0.02)
+  if (!(await fontReady(1500))) document.documentElement.classList.add('font-wait');
   await renderRoute();
   upload();
+  window.LiplabNative?.hideSplash?.(); // 시작 화면(로고)은 첫 화면이 그려진 지금 숨긴다
+  window.__liplabBooted = true; document.getElementById('boot-guard')?.remove(); // index.html 의 로고 대기 화면 지움 + OTA 되돌림 감시 해제
+  otaStart(); // 앱에서만: 첫 화면이 그려졌음을 알리고(안 알리면 새 묶음을 이전 것으로 되돌림) 새 화면 묶음을 조용히 확인
+  if (!isExhibit()) { initReview(); startNotify(); } // 똑똑한 연습 알림: 켜 둔 사람에게만 계산·예약(꺼져 있으면 아무것도 안 함)
+  maybeAskUsageConsent(parseHash().path);
+  window.addEventListener('hashchange', () => maybeAskUsageConsent(parseHash().path));
 
   if (forceLoading || (isRoot && !skipLoading && !seen)) {
     sessionStorage.setItem('liplab.loaded', '1');

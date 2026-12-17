@@ -1495,49 +1495,13 @@ body {
 }
 
 /* =====================================================================
-   VIS4b · 전 화면 꽉 찬 밀도 · 작은 회색 설명 줄 제거 · 시안 바꾸기 겹침 해결
+   VIS4b · 전 화면 꽉 찬 밀도 · 작은 회색 설명 줄 제거
    ===================================================================== */
 
-/* 1. 시안 바꾸기 손잡이: 내용 위를 가리지 않도록 PC 우측 하단 작은 알약으로 이동 */
+/* 1. PC: 아래 여백(예전 시안 바꾸기 손잡이 자리였지만 화면마다 이 여백에 맞춰 짜여 있어 그대로 둔다) */
 @media (min-width: 1024px) {
   .view {
     padding-bottom: 62px !important;
-  }
-  .theme-fab {
-    top: auto !important;
-    bottom: 14px !important;
-    right: 16px !important;
-    width: auto !important;
-    min-height: 36px !important;
-    height: 36px !important;
-    padding: 0 14px !important;
-    border-radius: 999px !important;
-    writing-mode: horizontal-tb !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.01em !important;
-    opacity: 0.84;
-    box-shadow: 0 4px 14px rgba(16, 24, 40, 0.16);
-  }
-  .theme-fab:hover {
-    opacity: 1;
-    transform: translateY(-2px) !important;
-  }
-}
-@media (max-width: 1023.98px) {
-  .theme-fab {
-    min-height: 32px !important;
-    height: 32px !important;
-    padding: 0 11px !important;
-    font-size: 11px !important;
-    border-radius: 999px !important;
-    opacity: 0.86;
-  }
-  #app[data-layout="tab"] ~ .theme-fab,
-  #app[data-layout="sub"] ~ .theme-fab {
-    top: 9px !important;
-    bottom: auto !important;
-    right: 12px !important;
   }
 }
 
@@ -2963,12 +2927,6 @@ a.v4-stepper-row.is-endless:hover {
   font-weight: 800;
   color: var(--c-ok-ink);
 }
-.app .cs-done-page {
-  min-height: calc(100dvh - 48px);
-  display: grid;
-  place-items: center;
-}
-
 /* G2 / G7 막다른 화면 방지 보조 링크 줄 */
 .app .gm1-sub-links {
   display: grid;
@@ -3070,7 +3028,6 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-screen="P9-1"] .card { padding: 14px 18px !important; }
 
   .app[data-screen="P4"] .page { gap: 14px !important; padding-bottom: 12px !important; }
-  .app[data-screen="CS2"] .cs-done-page { min-height: calc(100dvh - 88px) !important; }
 }
 
 /* 12-10 FX4 3차 마감 보정 (G0 일러스트 겹침 해소 · G8 .gm2-mode-tab · P5/T3 카드 높이 · 마지막 44px/15px 0건화) */

@@ -1,15 +1,16 @@
 // AU2 · 이메일로 로그인 / 계정 만들기 (피그마 '처음 만나는 화면' 확정) #/auth/email
 // ?mode=signup 이면 계정 만들기. 잘못 적으면 그 칸 바로 아래에 알려 준다.
 // 회사 계정과 같은 이메일이 이미 있을 때(?reason=link_existing&provider=kakao) 안내를 한 줄 보여 준다.
-import { nButton } from '../nd.js';
+import { nButton, at } from '../nd.js';
+import { termsUrl, privacyUrl, NEW_TAB } from '../legal-links.js';
 import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
-import { authFrame, note, serverDownNote, orLine, links, contactLink, emailField, passwordField, agreeRow, submitButton, setError, bindFields, draft, EMAIL_OK, EMAIL_BAD } from './nd-first.js';
+import { authFrame, note, serverDownNote, orLine, links, rememberEmailLogin, contactLink, emailField, passwordField, agreeRow, submitButton, setError, bindFields, draft, EMAIL_OK, EMAIL_BAD } from './nd-first.js';
 import { mountVoyage } from './nd-voyage.js';
 
 export const nd = true;
 
-const PROVIDER_KO = { kakao: '카카오', naver: '네이버', google: '구글', apple: '애플' };
+const PROVIDER_KO = { kakao: '카카오', naver: '네이버', google: '구글' };
 const isSignup = (ctx) => ctx.query.get('mode') === 'signup';
 
 /** 다른 화면으로 갈 때도 원래 가려던 곳과 이유를 가져간다 */
@@ -27,7 +28,7 @@ function loginBody(ctx, next, msg) {
       ${passwordField({ id: 'au-pw' })}
       ${submitButton('로그인하기')}
     </form>
-    ${links([{ label: '비밀번호를 잊었어요', href: `#/auth/reset?next=${encodeURIComponent(next)}` }, contactLink('/auth/email')], '도움')}
+    ${links([contactLink('/auth/email')], '도움')}
     ${orLine('처음이라면')}
     ${nButton({ label: '계정 만들기', block: true, href: link(ctx, 'signup') })}`;
 }
@@ -38,7 +39,8 @@ function signupBody(ctx, msg) {
       <div class="n-field"><label class="n-field__label" for="au-name">부를 이름</label><input class="n-input" id="au-name" name="displayName" type="text" autocomplete="nickname" maxlength="40" placeholder="예: 영숙"></div>
       ${emailField({ id: 'au-email' })}
       ${passwordField({ id: 'au-pw', label: '비밀번호 (8자 이상)', autocomplete: 'new-password' })}
-      ${agreeRow({ id: 'au-agree', text: '약관과 개인정보 안내에 동의해요', href: '#/settings/account?view=terms', moreLabel: '약관과 개인정보 안내 보기' })}
+      ${agreeRow({ id: 'au-agree', text: '만 14세 이상이고, 이용약관에 동의해요', href: termsUrl(), ext: true, moreLabel: '이용약관 보기' })}
+      <p class="nf-legal n-t-sub">가입에 필요한 정보와 쓰는 곳은 <a class="nf-legal__a"${at({ href: privacyUrl(), ...NEW_TAB })}>개인정보 처리방침</a>에 있어요.</p>
       ${submitButton('계정 만들기')}
     </form>
     ${links([{ label: '이미 계정이 있어요', href: link(ctx, 'login') }, contactLink('/auth/email')], '로그인과 문의')}`;
@@ -79,7 +81,7 @@ export function mount(root, ctx) {
       if (signup) await authClient.signup({ email: mail, password, displayName: name.value });
       else await authClient.login({ email: mail, password });
       if (!alive) return;
-      haptic('ok'); draft.email = '';
+      haptic('ok'); draft.email = ''; rememberEmailLogin();
       const to = ctx.query.get('reason') === 'link_existing' ? '/settings/account' : next;
       ctx.go(`#/auth/done?next=${encodeURIComponent(to)}&provider=email&new=${signup ? '1' : '0'}`);
     } catch (err) {

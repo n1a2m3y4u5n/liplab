@@ -45,6 +45,7 @@ py -3.12 -m venv .venv
 | `test_privacy.py` | JSON 내보내기, 재인증 삭제·유예·복구, 정리 작업(키 파기), 감사 로그 해시 사슬 위조 검출 |
 | `test_practice_log.py` | 연습 기록 동기화(결정 0006): 왕복, created·duplicate·conflict, 422 필드 경로(값 미노출) 40여 경우, 경계값, 커서 페이지, 남의 학습자 404·보호자, 요청·세션 수 한도, 본문 상한(선언·스트림), CSRF, 저장 암호화·감사 로그(개수만), 내보내기·삭제, 서버 숙달 = 웹 벡터(독화 세션 제외) |
 | `test_engine_vectors.py` · `test_engine_anchors.py` · `test_engine_simulation.py` | 공유 벡터 재현, 손계산 값, 가상 청취자(확인 시드 1) |
+| `test_usage.py` | 사용 기록(`docs/ops/usage-log.md`): 체험 사용자(기기 id)·로그인 학습자 연결(CSRF가 안 맞아도 체험으로), 닫힌 목록(모르는 이벤트·키·긴 값·따옴표·`@` 거절, 오류 문장 정리), '오류만' 수준, 오래된·미래 시각, 크기·개수·기기별·하루 한도, 내 기록 지우기, 내보내기, 계정 삭제 때 같은 기기 체험 이벤트까지 삭제, 집계 도구·13개월 정리 |
 | `test_practice_digest.py` | 연습 기록 다이제스트: 어떤 도착 순서로든 전체 계산과 같음, 1,000세션에서 읽기 복호화가 상수, 옛 기록·늦은 세션 재구성 1회, 봉인·삭제 |
 | `test_security_review.py` | 보안 검토(2026-12-09) 회귀: 보는 사람 내보내기, 동시 요청에도 지켜지는 하루 채점·프로필 한도, `comm_mode` 봉인, IPv6 /64·LRU 한도, 감사 사슬 두 writer |
 | `test_migrations.py` · `test_openapi.py` · `test_headers.py` · `test_devkeys.py` | 마이그레이션 = 모델, openapi.json 최신, 보안 헤더·CORS·운영 문서 닫힘·운영 키 거부·`LIPLAB_ENV` 필수·운영 https·프로세스 1개, 개발 키 생성 |
@@ -106,6 +107,7 @@ alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록
 | auth | POST | `/auth/logout-all` | `auth_logout_all` |
 | auth | GET | `/auth/sessions` | `auth_sessions` |
 | auth | DELETE | `/auth/sessions/{session_id}` | `auth_revoke_session` |
+| auth | POST | `/auth/password` (지금 비밀번호 확인 → 바꾸고 다른 기기 모두 로그아웃, 웹은 새 쿠키) | `auth_change_password` |
 | learners | GET · POST | `/learners` | `learners_list` · `learners_create` |
 | learners | GET · PATCH · DELETE | `/learners/{learner_id}` | `learners_get` · `learners_update` · `learners_delete` |
 | hearing | GET · PUT | `/learners/{learner_id}/hearing-profile` | `hearing_get_profile` · `hearing_put_profile` |
@@ -122,6 +124,7 @@ alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록
 | review | GET | `/learners/{learner_id}/review/due` | `review_due` |
 | review | POST | `/learners/{learner_id}/review/answer` | `review_answer` |
 | speaking | POST | `/learners/{learner_id}/speaking/check` (`audio/wav`, `?text=` 읽은 문장) | `speaking_check` |
+| speaking | POST | `/learners/{learner_id}/speaking/heard` (`audio/wav`, 문장 없음) | `speaking_heard` |
 | entitlements | GET | `/me/entitlements` | `entitlements_get` |
 | privacy | GET · POST | `/consents` | `privacy_consents_list` · `privacy_consents_record` |
 | privacy | POST | `/me/export` | `privacy_export` |
@@ -134,6 +137,8 @@ alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록
 `POST /learners/{learner_id}/speaking/check?text=<읽은 문장>` 본문은 16 kHz 모노 16-bit WAV. 녹음 검증(§6.6)을 한 뒤, 같은 바이트를 **전역 채점 게이트 슬롯 안에서** 로컬 채점기(`apps/scorer`, 127.0.0.1:8100)에 보낸다. 오디오는 메모리에서만 쓰고 버린다.
 
 - 응답 `scorer`: 문장이 없으면 `null`. 있으면 `{"status":"scored","band":"low|mid|high","therapist":{raw,display,mdc95,calibrated:false,…}}` 또는 `{"status":"abstain","abstain":<이유>}`. 채점기가 꺼졌거나 느리거나(기본 5초) 이상한 답을 주면 `unavailable`, 꽉 찼으면 `busy`. 이 기능 때문에 요청이 실패하는 일은 없다.
+- `scorer.heard`(모델까지 간 응답에 들어감, 보류 포함): 모델이 목표 없이 읽은 글 `{text, syllables, dropped, confidence, form:"pronounced"}`. 소리 나는 대로 적힌 글(밥을 → 바블)이며 아직 정확도가 낮다(`docs/03-ml/speaking-heard-2026-12-14.md`).
+- `POST /learners/{learner_id}/speaking/heard`(문장 없이 같은 WAV·같은 게이트·같은 호출 한도): `{durationMs, peakDbfs, …, recognition:{status:"heard"|"abstain", heard, abstain, quality}}`. 채점기가 꺼졌거나 옛 판(404)이면 `abstain:"unavailable"`, 오류가 아니다. 정밀 점수 횟수에는 세지 않는다. 글은 학습자 말에서 나온 값이라 응답에만 싣고 로그·저장하지 않는다.
 - 학습자 화면은 `band`만 쓴다. 숫자·백분율은 보여 주지 않는다(07 §2). `therapist`는 치료사 보기용이며 소리별 값(`phones`)은 검증 전이라 `validated: false`.
 - 문장은 쿼리로 온다. 접근 로그 필터가 요청 대상(쿼리 포함)을 지우므로 로그에 남지 않는다. 로그에는 결과 종류와 지연(ms)만 남는다.
 - 설정: `LIPLAB_SCORER_URL`(기본 `http://127.0.0.1:8100`), `LIPLAB_SCORER_TOKEN`(운영 필수), `LIPLAB_SCORER_TOKEN_FILE`(개발: 채점기가 처음 켜질 때 만드는 `apps/scorer/var/scorer.token`을 읽음), `LIPLAB_SCORER_TIMEOUT_S`(기본 5).

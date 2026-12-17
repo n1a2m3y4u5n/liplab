@@ -22,6 +22,31 @@ MAX_TEXT = 90  # 한 턴 글자 수 상한(목표는 40자 안팎)
 MAX_CACHE = 500
 _CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f<>]")
 
+# 개인정보 가림: 앱이 보내기 전에 먼저 가리고(web situation-input.js), 서버가 한 번 더 가린다.
+_SURNAMES = "김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용"
+_PII = [
+    ("주민번호", re.compile(r"\d{6}[-\s]?[1-4]\d{6}")),
+    ("전화번호", re.compile(r"(?<!\d)0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)")),
+    ("이메일", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
+    ("카드·계좌번호", re.compile(r"(?<!\d)\d{4}[-\s]\d{4}[-\s]\d{4}[-\s]\d{4}(?!\d)|(?<!\d)\d{9,}(?!\d)")),
+    ("이름", re.compile(rf"[{_SURNAMES}][가-힣]{{2}}\s?(?:님|씨(?!앗|름|발|족|알|구))")),
+]
+
+
+def mask_pii(text: str) -> tuple[str, list[str]]:
+    """전화번호·주민번호·이메일·카드/계좌번호·'김지은 님' 같은 이름을 ○○로 가린다. (가린 글, 찾은 종류)"""
+    kinds: list[str] = []
+    for kind, rx in _PII:
+        if rx.search(text):
+            kinds.append(kind)
+            text = rx.sub("○○", text)
+    return text, kinds
+
+
+# 듣기 환경이 마스크·시끄러움·멀리서·전화이면 내 말 중에 '다시 말해 달라기·글로 써 달라기' 같은 대처가 있어야 한다
+HELP_RX = re.compile(r"다시|천천히|글로|적어|써 |마스크|문자|화면|손짓|자막|메모|못 들|안 들|크게|가까이|메시지|카톡|보여")
+NEEDS_HELP = {"마스크", "시끄러움", "멀리서", "전화"}
+
 SYSTEM = """너는 청각장애·난청이 있는 사람이 입모양과 자막으로 한국어 듣기·말하기를 연습하도록, 생활 대화 대본을 쓰는 작가다.
 
 규칙
@@ -35,6 +60,11 @@ SYSTEM = """너는 청각장애·난청이 있는 사람이 입모양과 자막�
 - title은 14자 안팎, place는 장소 한 단어(예: 치과, 은행, 회사), my_role/other_role은 역할 한 단어.
 - 난이도: easy는 아주 짧고 흔한 낱말, normal은 일상 수준, hard는 조금 긴 문장과 낯선 낱말을 섞는다.
 - 듣기 수준이 주어지면 어려운 쪽일수록 문장을 더 짧고 또렷하게 쓴다.
+- 장소·상대 역할·대화 목표·상대 말투·듣기 환경이 주어지면 대화에 실제로 드러나게 한다. 장소와 어울리는 말만 쓴다(다른 장소 낱말을 섞지 않는다).
+- 듣기 환경이 마스크·시끄러움·멀리서·전화이면, "me" 턴에서 다시 말해 달라고 하기·천천히 부탁하기·글로 써 달라고 하기·마스크를 내려 달라고 하기 같은 대처를 자연스럽게 한 번 이상 넣고 "other"는 그에 맞게 대답한다.
+- "내가 하고 싶은 말"이 주어지면 "me" 턴에 그 뜻이 들어가게 한다. "꼭 들어갈 낱말"은 대화 안에 글자 그대로 넣는다.
+- 내 청취 방식이 독화 위주이면 입모양이 또렷한 낱말과 짧은 문장으로, 보청기·인공와우이면 소음 속에서 헷갈리는 낱말(숫자·시간)을 되묻는 장면을 넣는다.
+- ○○로 가려진 부분은 이름이나 번호이다. 그대로 두지 말고 대화에서는 가상의 흔한 이름이나 번호를 쓴다.
 JSON 스키마에 맞는 값만 출력한다."""
 
 SCHEMA: dict[str, Any] = {
@@ -78,10 +108,28 @@ def normalize(body: SituationIn) -> dict[str, Any]:
     situation = clean(body.situation)
     if not situation or len(situation) < 2:
         raise AppError(422, "VALIDATION_FAILED")
+    def _list(items: list[str], n: int, each: int) -> list[str]:
+        out: list[str] = []
+        for it in items:
+            c = clean(it)
+            if c:
+                m, _ = mask_pii(c[:each])
+                if m not in out:
+                    out.append(m)
+        return out[:n]
+
+    situation, _ = mask_pii(situation)
     return {
         "situation": situation,
+        "place": mask_pii(clean(body.place) or "")[0] or None,
         "my_role": clean(body.my_role),
         "other_role": clean(body.other_role),
+        "wants": _list(body.wants, 5, 40),
+        "tone": body.tone,
+        "env": [e for i, e in enumerate(body.env) if e not in body.env[:i]],
+        "hearing_style": body.hearing_style,
+        "goal": body.goal,
+        "must_words": _list(body.must_words, 5, 12),
         "difficulty": body.difficulty,
         "turns": body.turns,
         "hearing_level": body.hearing_level if body.hearing_level in LEVEL_KO else None,
@@ -94,10 +142,24 @@ def cache_key(norm: dict[str, Any]) -> str:
 
 def user_prompt(norm: dict[str, Any]) -> str:
     lines = [f"<situation>{norm['situation']}</situation>"]
+    if norm["place"]:
+        lines.append(f"장소: {norm['place']}")
     if norm["my_role"]:
         lines.append(f"내 역할: {norm['my_role']}")
     if norm["other_role"]:
         lines.append(f"상대 역할: {norm['other_role']}")
+    if norm["goal"]:
+        lines.append(f"대화 목표: {norm['goal']}")
+    if norm["tone"]:
+        lines.append(f"상대 말투: {norm['tone']}")
+    if norm["env"]:
+        lines.append("듣기 환경: " + ", ".join(norm["env"]))
+    if norm["hearing_style"]:
+        lines.append(f"내 청취 방식: {norm['hearing_style']}")
+    for w in norm["wants"]:
+        lines.append(f"내가 하고 싶은 말: <want>{w}</want>")
+    if norm["must_words"]:
+        lines.append("꼭 들어갈 낱말: " + ", ".join(f"<word>{w}</word>" for w in norm["must_words"]))
     lines.append(f"난이도: {norm['difficulty']}" + (" (알아서 고른다)" if norm["difficulty"] == "auto" else ""))
     lines.append(f"턴 수: {norm['turns']}턴 (other로 시작)")
     if norm["hearing_level"]:
@@ -125,7 +187,11 @@ def extract_json(text: str) -> dict[str, Any]:
 
 
 def _s(v: Any, n: int) -> str:
-    return (v.strip() if isinstance(v, str) else "")[:n]
+    # Model output, like user input, is scrubbed of control chars and '<'/'>' (_CTRL) so a reply can never carry markup
+    # or a script into any client that renders it as HTML. Mirrors clean() for the input side.
+    if not isinstance(v, str):
+        return ""
+    return " ".join(_CTRL.sub(" ", v).split())[:n]
 
 
 def build_out(raw: dict[str, Any], want: int, model: str, norm: dict[str, Any]) -> SituationOut:
@@ -156,6 +222,18 @@ def build_out(raw: dict[str, Any], want: int, model: str, norm: dict[str, Any]) 
         turns=turns,
         model=model,
     )
+
+
+def fit_problems(out: SituationOut, norm: dict[str, Any]) -> list[str]:
+    """만든 대화가 적은 상황과 맞는지: 꼭 넣을 낱말이 있는지, 듣기 환경에 맞는 대처 턴이 있는지."""
+    problems: list[str] = []
+    body = " ".join(t.text for t in out.turns)
+    for w in norm["must_words"]:
+        if w not in body:
+            problems.append(f"missing_word:{w}")
+    if NEEDS_HELP & set(norm["env"]) and not any(t.speaker == "me" and HELP_RX.search(t.text) for t in out.turns):
+        problems.append("missing_coping_turn")
+    return problems
 
 
 # ---- 호출 -------------------------------------------------------------------------------------------------------
@@ -212,6 +290,8 @@ async def generate(
         try:
             raw, usage = await _call(client, model, norm, timeout)
             out = build_out(raw, norm["turns"], model, norm)
+            if fit_problems(out, norm):  # 적은 상황과 안 맞으면 작은 모델로 한 번 더(둘 다 안 맞으면 만들지 못했다고 안내)
+                raise ValueError("does not fit the situation")
             out.fallback = i == 1
             return out, {"model": model, **usage}, first_error
         except AppError:

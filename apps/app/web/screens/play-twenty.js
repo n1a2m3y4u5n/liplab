@@ -2,8 +2,12 @@
 // 질문을 눌러 물어보면 얼굴이 대답한다 → 정답을 고른다. 틀리면 힌트를 하나 더 주고 다시 고른다.
 // 연습 네 문제(점수는 한 번에 맞힌 수) · 랭킹전 다섯 문제(소리 없이, 물어본 수가 적을수록 위)
 import { nAnswer, markAnswer, appear } from '../nd.js';
+import { stageFor, logRound } from '../curriculum.js';
 import { haptic } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
+import { whenGateClear } from '../loading.js';
 import { TWENTY_ITEMS } from './play-gm2-data.js';
+import { buildQuestions, FIRST_SAY } from './play-twenty-core.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
 import {
@@ -16,70 +20,6 @@ export const nd = true;
 const PRACTICE_LEN = 4;
 const RANK_LEN = 5;
 const WEEKLY_TWENTY_SET = Array.from({ length: RANK_LEN }, (_, i) => TWENTY_ITEMS[(i * 29 + 7) % TWENTY_ITEMS.length]);
-
-const CATEGORY_QUESTIONS = {
-  음식: '먹을 수 있는 음식인가요?',
-  생활용품: '집에서 자주 쓰는 물건인가요?',
-  교통: '이동할 때 타거나 쓰는 것인가요?',
-  장소: '사람이 찾아가는 장소인가요?',
-  자연: '자연 속에서 볼 수 있나요?',
-  동물: '살아 움직이는 동물인가요?',
-  옷: '몸에 입거나 걸치는 것인가요?',
-  취미: '여가나 취미에 쓰나요?',
-  도구: '무언가 만들거나 고치는 도구인가요?',
-};
-
-const FEATURE_QUESTIONS = {
-  음식: ['차갑게 먹거나 시원한 편인가요?', '따뜻하게 조리해서 먹는 편인가요?'],
-  생활용품: ['욕실이나 세면대 근처에서 쓰나요?', '손에 들고 매일 사용하는 물건인가요?'],
-  교통: ['여러 사람이 함께 타는 대중교통인가요?', '바퀴가 달려 길이나 선로를 달리나요?'],
-  장소: ['건물 안에서 볼일을 보는 곳인가요?', '야외에서 바람을 쐬는 공간인가요?'],
-  자연: ['하늘이나 날씨와 관련된 것인가요?', '계절에 따라 모습이 뚜렷이 변하나요?'],
-  동물: ['네 발로 걷거나 뛰어다니나요?', '물이나 하늘 가까이에서 자주 보나요?'],
-  옷: ['추운 날씨에 몸을 따뜻하게 해 주나요?', '외출할 때 챙겨 입거나 신나요?'],
-  취미: ['소리를 내거나 손으로 직접 만드나요?', '실내에서 차분히 즐길 수 있나요?'],
-  도구: ['집안일이나 수리에 자주 쓰나요?', '측정하거나 살펴보는 데 쓰나요?'],
-};
-
-function hintToQuestion(hint) {
-  const clean = String(hint || '').replace(/[.?!]$/, '').trim();
-  if (/이에요$|예요$/.test(clean)) return `${clean.replace(/(이에요|예요)$/, '')}인가요?`;
-  if (/있어요$/.test(clean)) return `${clean.replace(/있어요$/, '있나요')}?`;
-  if (/없어요$/.test(clean)) return `${clean.replace(/없어요$/, '없나요')}?`;
-  if (/해요$/.test(clean)) return `${clean.replace(/해요$/, '하나요')}?`;
-  if (/돼요$/.test(clean)) return `${clean.replace(/돼요$/, '되나요')}?`;
-  if (/담아요$/.test(clean)) return `${clean.replace(/담아요$/, '담나요')}?`;
-  if (/비벼요$/.test(clean)) return `${clean.replace(/비벼요$/, '비비나요')}?`;
-  if (/올려요$/.test(clean)) return `${clean.replace(/올려요$/, '올리나요')}?`;
-  if (/써요$/.test(clean)) return `${clean.replace(/써요$/, '쓰나요')}?`;
-  if (/가요$/.test(clean)) return `${clean.replace(/가요$/, '가나요')}?`;
-  if (/와요$/.test(clean)) return `${clean.replace(/와요$/, '오나요')}?`;
-  if (/나요$/.test(clean)) return `${clean}?`;
-  if (/어요$|아요$/.test(clean)) return `${clean.replace(/(어요|아요)$/, '나요')}?`;
-  if (/요$/.test(clean)) return `${clean.slice(0, -1)}나요?`;
-  return `${clean}인가요?`;
-}
-
-function summarizeClue(hint) {
-  const s = String(hint || '').replace(/[.?!]$/, '').trim();
-  return s.length > 16 ? `${s.slice(0, 15)}…` : s;
-}
-
-function buildQuestions(item, seed) {
-  const allCats = Object.keys(CATEGORY_QUESTIONS);
-  const wrongCat = allCats[(allCats.indexOf(item.category) + 2 + (seed % 4)) % allCats.length];
-  const featPair = FEATURE_QUESTIONS[item.category] || ['일상에서 자주 접하는 것인가요?', '손으로 직접 들고 쓰나요?'];
-  const h0 = item.hints[0] || '';
-  const h1 = item.hints[1] || '';
-  const isWarmOrIndoor = /따뜻|뜨거|끓|굽|집|실내|부엌|욕실|겨울|가을|손/.test(`${h0} ${h1}`);
-  const qs = [
-    { id: 'q1', text: CATEGORY_QUESTIONS[item.category] || '우리 주변에 있는 것인가요?', yes: true, shortClue: `${item.category} 쪽`, reply: `네! ${item.category} 쪽이에요.` },
-    { id: 'q2', text: CATEGORY_QUESTIONS[wrongCat] || '바다에서만 볼 수 있나요?', yes: false, shortClue: `${wrongCat} 아님`, reply: `아니요, ${wrongCat}은 아니에요.` },
-    { id: 'q3', text: featPair[0], yes: !isWarmOrIndoor, shortClue: summarizeClue(h0), reply: `${!isWarmOrIndoor ? '네!' : '아니요, 오히려'} ${h0}` },
-    { id: 'q4', text: featPair[1], yes: isWarmOrIndoor, shortClue: summarizeClue(h1), reply: `${isWarmOrIndoor ? '네!' : '아니요, 참고로'} ${h1}` },
-  ];
-  return seed % 2 === 1 ? [qs[1], qs[0], qs[2], qs[3]] : qs;
-}
 
 function buildAnswerOptions(item, seed) {
   const sameCat = TWENTY_ITEMS.filter((x) => x.category === item.category && x.answer !== item.answer);
@@ -95,9 +35,8 @@ function buildAnswerOptions(item, seed) {
   return all.map((_, i) => all[(i + rot) % 4]);
 }
 
-const NEXT_MS = 1500;
+const NEXT_MS = 1600; // 맞힌 정답을 보여 주는 시간(틀리면 이 놀이는 넘어가지 않고 힌트를 더 준다)
 const RANK_NEXT_MS = 900;
-const FIRST_SAY = '무엇을 생각하고 있을까요? 질문해 보세요!';
 
 /* 시작 그림: 스무 개의 물음. 휴대폰·태블릿은 일곱 칸 세 줄, PC는 다섯 칸 네 줄. 마지막 자리는 물음표 */
 function dots({ cols, rows, dx, dy, r, w, h, f, cls }) {
@@ -119,16 +58,19 @@ export function mount(view, ctx) {
   clearStaleToasts();
   const root = view.querySelector('#np2-twenty');
   const rank = ctx.query.get('mode') === 'rank';
+  // 단계(docs/app/curriculum-ui.md): 문항 band 1~4. 랭킹전은 그대로
+  const stage = stageFor(ctx, 'twenty');
+  const POOL = TWENTY_ITEMS.filter((x) => x.band === stage);
   const total = rank ? RANK_LEN : PRACTICE_LEN;
   let mute = ctx.query.get('sound') === '0';
   let offset = 0;
   let items = []; let idx = 0; let first = []; let missed = []; let asks = 0; let startedAt = 0;
   let q = null; // 지금 문제 { item, questions, options, asked:Set, wrong:Map, tab, say, solved }
-  let face = null; let timer = 0;
+  let face = null; let timer = 0; let step = () => {};
 
   const silent = () => rank || mute;
   const textOn = () => rank || textShown('twenty');
-  const clear = () => { clearTimeout(timer); timer = 0; face?.destroy(); face = null; };
+  const clear = () => { step(); clearTimeout(timer); timer = 0; face?.destroy(); face = null; };
 
   /* ── 시작 ── */
   const start = () => {
@@ -155,7 +97,7 @@ export function mount(view, ctx) {
   };
   const begin = () => {
     clear();
-    items = rank ? WEEKLY_TWENTY_SET.slice() : pickSessionItems(TWENTY_ITEMS, PRACTICE_LEN, offset);
+    items = rank ? WEEKLY_TWENTY_SET.slice() : pickSessionItems(POOL.length ? POOL : TWENTY_ITEMS, PRACTICE_LEN, offset);
     idx = 0; first = []; missed = []; asks = 0; startedAt = performance.now();
     open();
     root.innerHTML = `<div class="n-focus np2 np2-twenty" data-phase="play">
@@ -171,6 +113,7 @@ export function mount(view, ctx) {
       textLabel: rank ? '' : '대답 글 보기', onText: () => bubble(),
     });
     draw();
+    const t0 = startedAt; whenGateClear().then(() => { if (startedAt === t0) startedAt = performance.now(); }); // 얼굴 로딩 화면이 걷힌 때부터 잰다
   };
   const bubble = () => setBubble(root, textOn() ? esc(q.say) : '');
   const tell = (say) => { q.say = say; bubble(); face.say(say); };
@@ -225,10 +168,15 @@ export function mount(view, ctx) {
   };
   const next = () => {
     clearTimeout(timer);
-    if (idx + 1 >= total) { done(); return; }
-    idx += 1; open(); draw(); bubble();
-    face.say(q.say, { play: false });
-    appear(root.querySelector('#np2-ask'));
+    if (stepBusy()) return;
+    const last = idx + 1 >= total;
+    face?.stop();
+    // 문제 사이 전환 화면(nd-step.js): 덮인 동안 다음 문제를 그린다
+    step = stepTo({
+      n: idx + 2, total, last,
+      swap: () => { if (last) { done(); return; } idx += 1; open(); draw(); bubble(); face?.say(q.say, { play: false }); },
+      done: () => { if (!last) appear(root.querySelector('#np2-ask')); },
+    });
   };
 
   /* ── 끝 ── */
@@ -236,10 +184,11 @@ export function mount(view, ctx) {
     const sec = Math.max(1, (performance.now() - startedAt) / 1000);
     clear();
     const score = first.filter(Boolean).length; const all = score === total;
+    if (!rank && first.length) logRound({ k: 'twenty', s: stage, n: first.length, ok: score }); // 한 번에 맞힌 문제 수
     const balls = first.map((ok) => ({ ok, html: `<i class="np2-ball${ok ? ' is-on' : ''}"></i>` }));
     let o;
     if (rank) {
-      const n = Math.max(1, asks); const saved = saveGameRankResult('twenty', n, sec);
+      const n = Math.max(1, asks); const saved = saveGameRankResult('twenty', n, sec, { items: items.map((x) => x.id) });
       o = { title: saved.isNewBest ? '새 최고 기록이에요!' : '다섯 문제를 모두 맞혔어요!', big: `${n}번`, unit: '물어봤어요', best: `내 최고 기록 ${RANK_GAMES.twenty.formatScore(saved.bestScore).replace('회', '번')}`, links: `<div class="np2-done__link">${boardLink('twenty')}</div>` };
     } else {
       const old = getBest('twenty', 0); const { best, isNew } = saveBest('twenty', score);
@@ -261,7 +210,7 @@ export function mount(view, ctx) {
     if (onSaveClick(e)) return;
     const t = e.target.closest('button'); if (!t) return;
     if (t.id === 'np2-start') { haptic('select'); begin(); window.scrollTo(0, 0); }
-    else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % TWENTY_ITEMS.length; begin(); window.scrollTo(0, 0); }
+    else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % (POOL.length || TWENTY_ITEMS.length); begin(); window.scrollTo(0, 0); }
     else if (t.dataset.tab && q && !q.solved) { haptic('select'); q.tab = t.dataset.tab; draw('.np2-toggle'); appear(root.querySelector('#np2-ask')); }
     else if (t.dataset.q) ask(t);
     else if (t.dataset.answer) guess(t);

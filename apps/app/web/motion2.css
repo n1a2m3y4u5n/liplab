@@ -67,111 +67,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* =====================================================================
-   1. 공통 전환 (View Transitions API + CSS 폴백 · 방향성 · 공유 요소)
-   ===================================================================== */
-@keyframes mo-vt-out-left {
-  from { opacity: 1; transform: translateX(0); }
-  to { opacity: 0; transform: translateX(-14px); }
-}
-@keyframes mo-vt-in-right {
-  from { opacity: 0; transform: translateX(18px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes mo-vt-out-right {
-  from { opacity: 1; transform: translateX(0); }
-  to { opacity: 0; transform: translateX(14px); }
-}
-@keyframes mo-vt-in-left {
-  from { opacity: 0; transform: translateX(-16px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes mo-vt-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-@keyframes mo-vt-tab-fwd {
-  from { opacity: 0; transform: translateX(10px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes mo-vt-tab-back {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-/* View Transitions API 활성 시 방향별 전환 */
-::view-transition-old(root) {
-  animation: mo-vt-fade-out var(--mo-t-route-out) var(--mo-ease-exit) both;
-}
-::view-transition-new(root) {
-  animation: mo-vt-in-right var(--mo-t-route-in) var(--mo-ease-route) both;
-}
-html[data-mo-dir="push"]::view-transition-old(root) {
-  animation: mo-vt-out-left var(--mo-t-route-out) var(--mo-ease-exit) both;
-}
-html[data-mo-dir="push"]::view-transition-new(root) {
-  animation: mo-vt-in-right var(--mo-t-route-in) var(--mo-ease-route) both;
-}
-html[data-mo-dir="pop"]::view-transition-old(root) {
-  animation: mo-vt-out-right var(--mo-t-route-out) var(--mo-ease-exit) both;
-}
-html[data-mo-dir="pop"]::view-transition-new(root) {
-  animation: mo-vt-in-left var(--mo-t-route-in) var(--mo-ease-route) both;
-}
-html[data-mo-dir="tab-fwd"]::view-transition-old(root) {
-  animation: mo-vt-fade-out var(--mo-t-route-out) var(--mo-ease-exit) both;
-}
-html[data-mo-dir="tab-fwd"]::view-transition-new(root) {
-  animation: mo-vt-tab-fwd var(--mo-t-swap) var(--mo-ease-route) both;
-}
-html[data-mo-dir="tab-back"]::view-transition-old(root) {
-  animation: mo-vt-fade-out var(--mo-t-route-out) var(--mo-ease-exit) both;
-}
-html[data-mo-dir="tab-back"]::view-transition-new(root) {
-  animation: mo-vt-tab-back var(--mo-t-swap) var(--mo-ease-route) both;
-}
-
-/* 공유 요소 느낌(카드 → 세부 히어로) */
-::view-transition-group(mo-hero-card) {
-  animation-duration: var(--mo-t-route-in);
-  animation-timing-function: var(--mo-ease-route);
-}
-::view-transition-old(mo-hero-card),
-::view-transition-new(mo-hero-card) {
-  height: 100%;
-  object-fit: cover;
-}
-
-/* View Transition 사용 시 중복 키프레임 방지 */
-html.mo-vt-active .view.is-entering > * {
-  animation: none !important;
-}
-
-/* CSS 폴백 전환 (View Transitions API 미지원 브라우저용) */
-.view.is-entering.mo-dir-push > * {
-  animation: mo-vt-in-right var(--mo-t-route-in) var(--mo-ease-route) both;
-}
-.view.is-entering.mo-dir-pop > * {
-  animation: mo-vt-in-left var(--mo-t-route-in) var(--mo-ease-route) both;
-}
-.view.is-entering.mo-dir-tab-fwd > * {
-  animation: mo-vt-tab-fwd var(--mo-t-swap) var(--mo-ease-route) both;
-}
-.view.is-entering.mo-dir-tab-back > * {
-  animation: mo-vt-tab-back var(--mo-t-swap) var(--mo-ease-route) both;
-}
-.view.is-entering .mo-hero-expand {
-  animation: mo-hero-grow var(--mo-t-route-in) var(--mo-ease-route) both;
-}
-@keyframes mo-hero-grow {
-  from { opacity: 0.85; transform: scale(0.975); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-/* 움직이는 동안만 GPU 레이어 힌트 */
-.mo-will-transform {
-  will-change: transform, opacity;
-}
+/* 1. 공통 전환은 motion.css 로 옮겼다(View Transitions·폴백·움직임 줄이기 페이드). */
 
 /* =====================================================================
    2. 누름·선택 반응 (타일·단추·테두리 그려짐·토글·슬라이더)
@@ -790,11 +686,6 @@ input[type="range"]:active::-webkit-slider-thumb {
    7. 움직임 줄이기 (prefers-reduced-motion + 앱 설정 data-reduce-motion="true")
    ===================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-group(mo-hero-card) {
-    animation-duration: 0.01ms !important;
-  }
   .mo-skel::after,
   .mo-eq > i,
   .mo-replay-nudge,
@@ -819,11 +710,6 @@ input[type="range"]:active::-webkit-slider-thumb {
   }
 }
 
-html[data-reduce-motion="true"]::view-transition-old(root),
-html[data-reduce-motion="true"]::view-transition-new(root),
-html[data-reduce-motion="true"]::view-transition-group(mo-hero-card) {
-  animation-duration: 0.01ms !important;
-}
 html[data-reduce-motion="true"] .mo-skel::after,
 html[data-reduce-motion="true"] .mo-eq > i,
 html[data-reduce-motion="true"] .mo-replay-nudge,

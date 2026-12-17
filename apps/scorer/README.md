@@ -29,6 +29,7 @@ py -3.12 -m venv .venv
 | `LIPLAB_SCORER_WORKERS` | 1 | 추론 작업자(1~2) |
 | `LIPLAB_SCORER_QUEUE` | 4 | 대기 요청 수. 넘으면 즉시 503 `busy` |
 | `LIPLAB_SCORER_THREADS` | CPU 수 ÷ 작업자 | torch 스레드 |
+| `LIPLAB_SCORER_DEVICE` | `cpu` | `cuda`면 GPU(CUDA판 torch가 든 venv 필요, 집 서버는 `venv-scorer-gpu`). GPU가 안 보이면 경고 뒤 CPU로 돈다. desk RTX 3060에서 CPU와 점수가 같고(합성 녹음 17개, 차이 0) 처리량은 약 5배(`scripts/compare_devices.py`, `bench_matrix.py`) |
 | `LIPLAB_SCORER_LEAD_TRIM` | 1 | 앞 무음을 0.5초까지 자름(0이면 뒤만, 옛 검증 경로) |
 | `LIPLAB_SCORER_REQUEST_TIMEOUT_S` | 20 | 한 요청을 기다리는 최대 시간 |
 | `LIPLAB_SCORER_CALIBRATION` | — | 보정표 JSON(`gate/calibrate.py`가 씀). 없으면 임시 항등표. 형식이 틀리면 시작하지 않는다. **문장 관문 통과 뒤에만** 건다 |
@@ -40,6 +41,9 @@ py -3.12 -m venv .venv
   `{"status":"scored","band":"low|mid|high","therapist":{raw,display,mdc95,calibrated,phones…},"quality":{…},"timing":{…}}`
   또는 `{"status":"abstain","abstain":"no_speech|low_snr|too_short|too_long|alignment|mismatch|unsupported_text|bad_audio"}`.
   꽉 차면 503 `busy`, 읽는 중이면 503 `loading`. 401 토큰, 411·413 크기, 415 형식.
+- `heard`(참고 점수 응답마다, 모델까지 간 경우): 정렬기가 목표 없이 읽은 글 `{"text","syllables","dropped","confidence","form":"pronounced"}`. **소리 나는 대로 적은 글**(밥을 → 바블)이고 맞춤법 글이 아니다. 정확도는 `docs/03-ml/speaking-heard-2026-12-14.md`(SPKREC) — 지금은 '이렇게 들렸어요'를 대신할 만큼 맞지 않는다.
+- `POST /v1/recognize`(문장 없이, 같은 본문·헤더): `{"status":"heard","heard":{…},"quality":{…},"timing":{…}}` 또는 신호 이유 보류(`no_speech|low_snr|too_short|too_long|bad_audio`). 정렬기만 돌려 점수 요청의 약 절반 시간.
+- `heard`·`recognize` 글은 학습자 말에서 나온 값이라 응답에만 싣고 로그·저장소에 남기지 않는다.
 - 로그에는 결과 종류·지연만 남는다. 요청 줄(문장이 든 쿼리)·소리·점수는 남기지 않는다.
 
 ## 시험과 측정

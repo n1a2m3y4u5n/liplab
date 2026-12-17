@@ -11,7 +11,18 @@
 .nt-today__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .nt-today__done { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--n-blue-soft); }
 .nt-today__sounds { display: flex; flex-direction: column; gap: 12px; }
-.nt-sound { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; text-align: left; border-radius: var(--n-r-btn); }
+.nt-sound { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; text-align: left; padding: 16px 20px; border-radius: var(--n-r-answer); color: var(--n-ink); background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move); }
+/* 부드러운 볼록(연습·놀이 칸과 같은 토큰). 오늘 탭은 칸이 화면 대부분을 차지해서, 올리거나 누를 때 칸이 뜨고 가라앉으면
+   마우스를 움직이거나 손가락으로 스크롤할 때마다 화면이 위아래로 들썩여 보인다 → 자리는 그대로 두고 그림자·바탕만 바꾼다 */
+@media (hover: hover) { .nt-sound:hover { box-shadow: var(--n-raise-shadow-up); } }
+.nt-sound:active { background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
+/* 화면 들어올 때: 아래에서 6px 올라오는 등장(view-in) 대신 제자리에서 나타나기만(위아래 움직임 없음) */
+.view.is-entering:not([class*="mo-dir-"]) > .nt-page { animation-name: mo-fade-in; }
+/* 탭 첫 화면 차례 등장(motion.css: 카드마다 12px 아래에서 올라옴)도 오늘 탭은 제자리에서 차례로 나타나기만.
+   motion.css 가 뒤에 읽히므로 [data-mo-dir] 하나를 더 붙여 이긴다 */
+html:not(.mo-rm)[data-mo-dir] .view.is-entering > .nt-page.n-page > * { --mo-y: 0px; }
+/* 공용 단추의 올림(마우스 2px)·누름(1px)도 오늘 탭 안에서는 자리를 바꾸지 않는다(motion.css 보다 한 단계 높은 선택자) */
+.nt-page.n-page .n-btn:not(.is-text):not([data-provider]):not(:disabled):not([aria-disabled="true"]):is(:hover, :active) { transform: none; }
 
 .nt-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 27px; }
 .nt-week { display: flex; flex-direction: column; gap: 12px; }
@@ -24,6 +35,11 @@
   .nt-week, .nt-clear { order: 1; }
   .nt-more { order: 2; }
   .nt-page[data-state="offline"] .nt-more { order: 0; }
+  /* 고도 경로의 낱말 보기('문 두드림'): 휴대폰에서는 글자 아래에 소리 모양을 둬서 모양이 좁아지지 않게 */
+  .nt-sound.is-word { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  /* 오늘 카드 + 순위판이 폰 한 화면(390×844)에 들어가게: 소리 칸 위아래 여백과 칸 사이를 조금 줄인다 */
+  .nt-today__sounds { gap: 8px; }
+  .nt-sound { padding-top: 10px; padding-bottom: 10px; }
 }
 
 @media (min-width: 600px) {
@@ -61,3 +77,157 @@ html:is([data-text-scale], [data-big-text]) .nt-week .n-day { width: auto; flex:
   .nt-page[data-state="offline"] .nt-top > .n-head { display: contents; }
   .nt-page[data-state="offline"] .n-head__me { order: 2; margin-left: 0; }
 }
+
+/* 한 화면 맞추기(PC·태블릿): 이번 주는 오늘 카드 옆에 두고, 낮은 화면에서는 간격을 줄인다 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nt-page { row-gap: 24px; }
+  /* 오늘 카드는 두 줄에 걸치고, 오른쪽에는 위에서부터 공지·약한 부분 복습·이번 주를 쌓는다 */
+  .nt-page .nt-today { grid-row: 2 / span 2; }
+  .nt-page .nt-side { grid-row: 2; }
+  .nt-page .nt-week { grid-column: 2; grid-row: 3; align-self: start; }
+  .nt-page .nt-clear { grid-column: 2; grid-row: 4; }
+}
+@media (min-width: 600px) and (max-height: 1100px) {
+  .nt-page { row-gap: 20px; }
+  .nt-today { padding: 20px 24px; gap: 12px; }
+  .nt-today__sounds { gap: 8px; }
+  .nt-sound { padding: 8px 16px; }
+  .nt-sound .n-t-practice { font-size: var(--n-fs-title); }
+  .nt-top { margin-bottom: 0; }
+}
+@media (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) { .nt-page { row-gap: 32px; } }
+@media (min-width: 600px) and (max-width: 1023.98px) and (max-height: 1100px) { .nt-page { padding-top: 24px; } .nt-sound svg { max-height: 112px; } }
+@media (min-width: 720px) and (max-width: 1023.98px) and (max-height: 1100px) {
+  .nt-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; }
+  .nt-page .nt-today { grid-column: 1; grid-row: 2 / span 2; }
+  .nt-page .nt-side { grid-column: 2; grid-row: 2; }
+  .nt-page .nt-week { grid-column: 2; grid-row: 3; align-self: start; }
+  .nt-page .nt-clear { grid-column: 2; grid-row: 4; }
+}
+
+/* 오늘 카드 아래 랭킹전: 단추와 같은 줄기에 12px 간격. 기록이 있으면 작은 순위판, 없으면 한 줄 칸.
+   값은 그릴 때 이미 있어서(기다림 없음) 그려진 뒤 높이가 바뀌지 않는다. 누르거나 올려도 자리는 그대로(그림자만) */
+.nt-today__act { display: flex; flex-direction: column; gap: 12px; }
+.nt-rank, .nt-board { color: var(--n-ink); border-radius: var(--n-r-answer); transition: box-shadow 160ms var(--n-ease); }
+.nt-rank { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 72px; padding: 12px 16px; background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); }
+@media (hover: hover) { .nt-rank:hover { box-shadow: var(--n-raise-shadow-up); } }
+.nt-rank:active { background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
+.nt-rank__t { min-width: 0; display: flex; flex-wrap: wrap; column-gap: 1.3em; overflow: clip; overflow-wrap: anywhere; }
+.nt-rank__k { max-width: 100%; }
+/* 가운뎃점은 둘째 조각 왼쪽 바깥에 둔다: 같은 줄이면 두 조각 사이에 보이고, 줄이 바뀌면 글 칸 밖이라 잘려서 안 보인다 */
+.nt-rank__k + .nt-rank__k { position: relative; }
+.nt-rank__k + .nt-rank__k::before { content: '·' / ''; position: absolute; left: -0.75em; }
+.nt-rank__more { width: 24px; height: 24px; flex-shrink: 0; }
+
+/* 작은 순위판: 머리(이번 주 리그 · 전체 순위) + 줄 3~4개(순위 · 이름 · 기록). 내 줄은 연한 파랑 바탕 */
+.nt-board { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 8px; background: var(--n-screen); box-shadow: var(--n-raise-white); }
+@media (hover: hover) { .nt-board:hover { box-shadow: var(--n-raise-white-up); } }
+.nt-board:active { box-shadow: var(--n-raise-white-down); }
+.nt-board__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; min-height: 40px; padding: 0 4px 0 12px; }
+.nt-board__all { display: inline-flex; align-items: center; gap: 2px; color: var(--n-blue); white-space: nowrap; }
+.nt-board__more { width: 20px; height: 20px; }
+.nt-board__rows { display: flex; flex-direction: column; gap: 2px; }
+.nt-board__row { display: grid; grid-template-columns: 2.8em minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 40px; padding: 0 12px; border-radius: var(--n-r-btn); font-size: var(--n-fs-body); font-weight: 500; line-height: 1.4; letter-spacing: -0.025em; }
+.nt-board__rank, .nt-board__score { font-weight: 700; white-space: nowrap; }
+.nt-board__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-board__row.is-me { background: var(--n-blue-soft); font-weight: 700; }
+.nt-board[data-kind="alone"] .nt-board__row { grid-template-columns: minmax(0, 1fr) auto; }
+.nt-board__note { padding: 4px 12px 4px; font-size: var(--n-fs-body); font-weight: 500; line-height: 1.4; letter-spacing: -0.025em; }
+@media (min-width: 600px) {
+  .nt-rank { min-height: 80px; padding: 12px 20px; column-gap: 16px; }
+  .nt-board { padding: 8px 12px 12px; }
+  .nt-board__row { min-height: 44px; }
+}
+/* 큰 화면에서 오늘 카드는 오른쪽 상자 높이에 늘어나지 않고 내용만큼만(아래 빈자리 없음) */
+@media (min-width: 600px) { .nt-page .nt-today { align-self: start; } }
+/* 두 줄에 걸친 오늘 카드 옆(오른쪽)은 위에서부터 차곡차곡: 남는 높이는 맨 아래 줄이 받아서 상자와 이번 주 사이가 벌어지지 않는다 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px), (min-width: 720px) and (max-width: 1023.98px) and (max-height: 1100px) {
+  .nt-page { grid-template-rows: auto auto 1fr; }
+}
+/* 글자 크게(150%·200%)일 때: 순위판 줄은 '순위 · 기록'을 한 줄에, 별명은 그 아래 줄에 다 보이게(말줄임 없이) */
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-board[data-kind="board"] .nt-board__row { grid-template-columns: auto minmax(0, 1fr); padding: 6px 12px; }
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-board[data-kind="board"] .nt-board__score { justify-self: end; }
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-board[data-kind="board"] .nt-board__name { grid-column: 1 / -1; grid-row: 2; white-space: normal; overflow-wrap: anywhere; }
+/* 낮은 PC 화면(높이 1000 이하): 오늘 카드 + 순위판이 한 화면에 들어가게 소리 모양 높이를 줄인다(태블릿과 같은 방식) */
+@media (min-width: 1024px) and (max-height: 1000px) { .nt-sound svg { max-height: 84px; } }
+
+/* 오늘 카드 = 랭킹전 순위판만(사장님 지시: 듣기 학습 빼고 랭킹만). 카드가 곧 순위판이라 안쪽 판 테두리·그림자는 뺀다 */
+.nt-today.is-rank { gap: 0; }
+.nt-today.is-rank .nt-board { padding: 0; background: transparent; box-shadow: none; gap: 8px; }
+.nt-today.is-rank .nt-board__head { padding: 0 0 4px; }
+.nt-today.is-rank .nt-board__league { font-size: var(--n-fs-card); font-weight: 700; letter-spacing: -0.04em; }
+.nt-today.is-rank .nt-board__row { min-height: 52px; padding: 0 16px; background: var(--n-screen); }
+.nt-today.is-rank .nt-board__row.is-me { background: var(--n-blue-soft); }
+.nt-today.is-rank .nt-board__note { padding: 4px 0; }
+/* PC: 왼쪽 순위판(늘 여섯 줄)·이번 주, 오른쪽 공지·의견·바로 복습을 쌓는다(각 상자는 내용 높이, 두 줄기 높이가 비슷) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nt-page .nt-today.is-rank { grid-column: 1; grid-row: 2; align-self: start; }
+  .nt-page .nt-side { grid-column: 2; grid-row: 2 / span 2; display: flex; flex-direction: column; gap: 24px; align-self: start; }
+  .nt-page .nt-side > * { flex: none; }
+  .nt-page .nt-week { grid-column: 1; grid-row: 3; align-self: start; }
+  .nt-page .nt-clear { grid-column: 1; grid-row: 4; }
+}
+}
+
+/* 순위판 늘 여섯 줄(같은 크기). 예시 표시·빈자리 */
+.nt-board__row.is-blank { color: var(--n-ink-sub); font-weight: 500; }
+.nt-today.is-rank .nt-board__rows { gap: 6px; }
+/* 순위판 입체: 카드는 다른 상자(nt-box)와 같은 올림 면·그림자, 줄은 흰 단추처럼 살짝 떠 있게, 내 줄은 파란 면이 눌린 듯 안쪽 그림자.
+   카드 전체가 눌리는 링크라 누르면 살짝 내려앉는다 */
+.nt-today.is-rank { background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move); }
+@media (hover: hover) { .nt-today.is-rank:has(.nt-board:hover) { box-shadow: var(--n-raise-shadow-up); transform: translateY(-1px); } }
+.nt-today.is-rank:has(.nt-board:active) { box-shadow: var(--n-raise-shadow-down); transform: translateY(1px); }
+.nt-today.is-rank .nt-board__row { background: var(--n-screen); box-shadow: var(--n-raise-white); }
+.nt-today.is-rank .nt-board__row.is-me { background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-shadow); color: #FFFFFF; }
+.nt-today.is-rank .nt-board__row.is-blank { background: transparent; box-shadow: inset 0 0 0 1.5px var(--n-line); }
+@media (prefers-reduced-motion: reduce) { .nt-today.is-rank { transition: none; transform: none !important; } }
+/* 폰: 빈자리 줄은 숨겨 순위판이 첫 화면을 다 차지하지 않게(사람 수만큼 + 내 줄). 아무도 없으면 한 줄 안내. PC는 빈자리로 두 줄기 높이를 맞추므로 안내를 숨긴다 */
+/* (폰 빈자리 숨김은 뺌: 순위판은 어느 화면에서나 같은 크기) */
+/* 휴대폰: 상자 사이 여백이 32px로 커서 허전하던 것 → 16px(머리와 첫 상자 사이는 그대로 12px) */
+@media (max-width: 599.98px) {
+  .nt-page { gap: 16px; }
+  .nt-page .nt-top { margin-bottom: -4px; }
+  .nt-page .nt-side { gap: 16px; }
+}
+
+/* 예시 표(같이 겨룬 사람이 없을 때) */
+.nt-board__eg { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--n-blue-soft); color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 2px; }
+
+/* 두 줄기(12-15 사장님 "왼쪽 아래 비는 것, 비율 편안하게"): 왼쪽 순위판·바로 복습, 오른쪽 공지·의견·이번 주.
+   두 줄기 아래 끝을 맞추려고 오른쪽 의견 칸이 남는 높이를 채운다(글칸이 늘어남). 폰은 한 줄로 풀고 차례를 정한다 */
+.nt-cols, .nt-col { display: contents; }
+@media (max-width: 599.98px) {
+  .nt-page .nt-today { order: 0; } .nt-page .nt-notices { order: 1; } .nt-page .nt-fb { order: 2; } .nt-page .nt-week { order: 3; }
+}
+@media (min-width: 600px) {
+  .nt-page .nt-cols { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 590fr) minmax(0, 434fr); column-gap: 40px; align-items: stretch; }
+  .nt-page .nt-cols .nt-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .nt-page .nt-cols .nt-col > * { grid-column: auto; grid-row: auto; align-self: stretch; flex: none; margin: 0; }
+  .nt-page .nt-cols .nt-col > .nt-fb { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .nt-page .nt-cols .nt-fb .n-field { flex: 1 1 auto; display: flex; }
+  .nt-page .nt-cols .nt-fb .fb-area { flex: 1 1 auto; resize: none; }
+  .nt-page .nt-cols .nt-col--a > .nt-week { margin-top: 4px; }
+  /* 왼쪽(순위판·이번 주)이 오른쪽보다 짧으면 순위판 줄이 고르게 늘어나 아래 끝을 맞춘다 */
+  .nt-page .nt-cols .nt-col--a > .nt-today.is-rank { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .nt-page .nt-cols .nt-today.is-rank .nt-today__act { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .nt-page .nt-cols .nt-today.is-rank .nt-board { flex: 1 1 auto; }
+  .nt-page .nt-cols .nt-today.is-rank .nt-board__rows { flex: 1 1 auto; }
+  .nt-page .nt-cols .nt-today.is-rank .nt-board__row { flex: 1 1 52px; }
+}
+@media (min-width: 600px) and (max-width: 899.98px) { .nt-page .nt-cols { column-gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* 공지사항: 오늘 탭에서는 위에서 3개까지, 줄과 글자를 크게 */
+.nt-page .nt-notices .nt-notice-q { min-height: 76px; padding-block: 14px; font-size: calc(20px * var(--n-ts)); }
+@media (min-width: 1024px) { .nt-page .nt-notices .nt-notice-q { min-height: 84px; font-size: calc(22px * var(--n-ts)); } }
+.nt-page .nt-notices .nt-notice-q__d { font-size: var(--n-fs-body); }
+
+/* PC 가로 화면: 오늘 탭이 왼쪽 위에 몰리지 않게 화면 폭·높이를 다 쓴다(사장님 지시 12-15).
+   폭 제한을 풀고, 두 줄기가 화면 아래까지 늘어나 순위판 줄·의견 칸이 남는 높이를 나눠 갖는다(큰 모니터도 아래까지) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nt-page.n-page { max-width: none; min-height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
+  .nt-page .nt-cols { grid-row: 2; align-self: stretch; column-gap: 48px; }
+  .nt-page .nt-cols .nt-col { height: 100%; }
+  .nt-page .nt-cols .nt-col--b > .nt-notices { flex: none; }
+}
+/* 낮은 PC 화면(높이 820 이하)에서도 이번 주 동그라미가 화면 끝에 붙지 않게 아래 여백 40px */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 820px), (min-width: 1367px) and (max-height: 820px) { .nt-page.n-page { padding-bottom: 40px; } }

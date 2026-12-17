@@ -1,18 +1,20 @@
 // 새 디자인 · 놀이에서 같이 쓰는 부품 (입모양 퀴즈 · 목소리 공 · 손님 응대 · 랭킹전)
 // 피그마 '놀이' 페이지(16:392). 모양은 nd-play.css 의 npl- 이름이 정한다.
-import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
-import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer } from '../nd-face.js';
+import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, afterAnswer, nMiss, showMiss, hideMiss, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
+import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer, bindFace } from '../nd-face.js';
 import { setSavedCam } from '../components.js';
-import { mountHead3D } from './practice-3d.js';
-import { say, stop as stopTts, getKnownDuration, syncSpeed } from '../tts-play.js';
 import { haptic } from '../motion.js';
+import { stepTo } from './nd-step.js';
 import { RANK_SEASON } from '../data.js';
-import { RANK_LEAGUES } from './play-gm1-data.js';
+import { isExhibit } from '../exhibit.js';
+import { isGateOpen } from '../loading.js';
+import { RANK_LEAGUES, RANK_SET_ITEMS } from './play-gm1-data.js';
 import { getSavedCardSet, saveWordToCards, setRankLastScore, setRankHardWords } from './play-gm1-shared.js';
 import {
   RANK_GAME_ORDER, RANK_GAMES, normalizeRankGameId, getGameLeague, getGameRankRecord,
-  getGameRankJoined, setGameRankJoined, getRankNickname,
+  getGameRankJoined, setGameRankJoined, getRankNickname, applyServerProfile, localProfile,
 } from './play-rank-data.js';
+import { serverRank, cachedBoard, fetchBoard, fetchHof, flushRounds, syncProfile, RANK_EVENT } from '../rank-server.js';
 
 export const isPhone = () => window.matchMedia('(max-width: 599.98px)').matches;
 export const isPC = () => window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches;
@@ -27,15 +29,10 @@ export const withRo = (w) => { const t = tail(w); return `${w}${t > 0 && t !== 8
 export const withEul = (w) => `${w}${tail(w) > 0 ? '을' : '를'}`;
 
 /* ───────── 그림 ───────── */
-/** 옆얼굴. 226×310 칸, 어깨 끝은 y 330 */
-export const SIDE_FACE = '<path fill="var(--n-blue-soft)" d="M60.44 308.55C62.39 261.76 54.59 244.21 42.89 224.72C27.3 197.42 31.19 142.83 66.29 103.84L173.52 55.09C193.02 72.64 202.77 92.14 203.74 111.64C204.72 121.38 201.79 125.28 205.69 135.03C210.57 148.68 222.26 162.33 226.16 172.08C229.09 179.87 224.21 183.77 215.44 185.72C213.49 190.6 215.44 194.5 218.37 198.4C222.26 204.25 217.39 208.15 208.62 209.12L187.17 213.02L206.67 220.82C214.47 223.74 216.42 230.57 211.54 236.42C207.64 241.29 211.54 247.14 211.54 254.94C211.54 271.51 192.04 276.38 171.57 273.46C159.87 271.51 154.03 277.36 154.03 308.55H60.44Z"/><path fill="var(--n-ink)" d="M42.89 224.72C11.7 193.52 1.95 129.18 31.19 84.34C60.44 39.5 116.98 21.95 157.92 37.55C179.37 45.35 189.12 58.99 187.17 70.69C184.25 84.34 163.77 84.34 142.33 86.29C132.58 87.26 128.68 94.09 128.68 105.79C128.68 117.48 126.73 125.28 118.93 129.18C113.08 125.28 105.28 125.28 101.38 131.13C95.53 140.88 101.38 156.48 111.13 160.38C109.18 181.82 97.48 209.12 77.99 232.52C66.29 238.37 50.69 234.47 42.89 224.72Z"/><path fill="var(--n-ink)" d="M1.95 330C3.9 304.65 27.3 289.06 60.44 283.21C77.99 304.65 134.53 306.6 154.03 283.21C189.12 289.06 214.47 304.65 218.37 330H1.95Z"/><ellipse cx="184.2" cy="133.1" rx="4.9" ry="7.3" fill="var(--n-ink)"/><path d="M171.57 111.64C178.4 105.79 187.17 105.79 193.99 109.69" fill="none" stroke="var(--n-ink)" stroke-width="5.85" stroke-linecap="round"/>';
-/** 옆얼굴과 소리 없는 말풍선 (놀이 메뉴와 퀴즈 시작 화면) */
-export const QUIZ_ART = (h = 350) => `<svg viewBox="0 0 490 ${h}" preserveAspectRatio="xMinYMax meet" aria-hidden="true">${SIDE_FACE}<path fill="var(--n-screen)" d="M300 116H474A16 16 0 0 1 490 132V218A16 16 0 0 1 474 234H300A16 16 0 0 1 284 218V191L266 179L284 159V132A16 16 0 0 1 300 116Z"/><rect x="315" y="142" width="66" height="66" rx="12" fill="var(--n-blue-soft)"/><rect x="393" y="142" width="66" height="66" rx="12" fill="var(--n-blue-soft)"/></svg>`;
-export const svg = (w, h, inner, par = 'xMinYMin meet') => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="${par}" aria-hidden="true">${inner}</svg>`;
+import { SIDE_FACE, QUIZ_ART, svg, NOISE_WORD } from './nd-play-art.js';
+export { SIDE_FACE, QUIZ_ART, svg, NOISE_WORD };
 /** 사람 한 명(머리와 둥근 몸). 칸을 꽉 채우고 색은 글자색을 따른다 */
 export const PERSON = '<svg viewBox="0 0 98 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="currentColor"><circle cx="49" cy="27.5" r="27.5"/><path d="M0 120V113.5A49 49 0 0 1 98 113.5V120Z"/></svg>';
-/** 시끄러운 소리에 가린 말 */
-export const NOISE_WORD = '<svg class="npl-hush" viewBox="0 0 398 86" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M7 43C22.1 5.29 43.68 5.29 58.78 43C73.88 80.71 95.45 80.71 110.55 43C125.65 -5 147.23 -5 162.33 43C177.43 91 199 91 214.1 43C229.2 -5 250.78 -5 265.88 43C280.98 80.71 302.55 80.71 317.65 43C330.6 12.14 347.86 12.14 360.8 43C369.43 63.57 382.37 63.57 391 43"/></svg>';
 
 /* ───────── 눈금 60개 (남은 시간 · 날아간 거리) ───────── */
 export const nTicks = (on = 60, label = '') => `<div class="npl-ticks"${at({ role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true' })} data-ticks>${Array.from({ length: 60 }, (_, i) => `<i${i < on ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
@@ -114,49 +111,11 @@ export function fitAnswers(box, sizes) {
 }
 
 /* ───────── 말하는 얼굴 (빠르기와 목소리를 놀이가 정한다) ───────── */
-/** el: nFacePlayer 한 덩어리. opts: text, rate, sound(함수나 값), speaker, onPlay, onEnd */
+/** el: nFacePlayer 한 덩어리. opts: text, rate, sound(함수나 값), speaker, onPlay, onEnd, hold, no3d
+ *  재생·되풀이·재생 바는 bindFace 와 같다(12-15). 놀이는 얼굴이 뜨면(못 떠도) 바로 보여 준다 */
 export function playFace(el, opts = {}) {
-  const val = (v) => (typeof v === 'function' ? v() : v);
-  const box = el.querySelector('.n-facebox'); const time = el.querySelector('.n-time'); const btn = el.querySelector('[data-n-play]');
-  let ctl = null; let ok = false; let dead = false; let raf = 0; let playing = false; let turn = 0;
-  const put = (p, sec = 1) => setNTime(time, { now: p >= 1 ? Math.max(1, sec) : Math.floor(sec * p), total: Math.max(1, sec), p });
-  const halt = () => { turn += 1; cancelAnimationFrame(raf); playing = false; btn?.classList.remove('is-playing'); btn?.setAttribute('aria-label', '입 모양 보기'); };
-  const stop = () => { halt(); ctl?.stop?.(); stopTts(); put(1); };
-  const play = () => {
-    const text = val(opts.text); if (!text || dead) return;
-    stopTts(); halt(); playing = true; const my = turn;
-    btn?.classList.add('is-playing'); btn?.setAttribute('aria-label', '멈추기');
-    const rate = Number(val(opts.rate)) || 1; const sound = !!val(opts.sound);
-    const known = getKnownDuration(text); const tr = ctl?.getTrack?.();
-    const eff = sound && tr && known > 0 ? syncSpeed(tr.duration, known, rate) : rate;
-    const sec = ok && tr ? tr.duration / eff : (known || Math.max(0.8, String(text).length * 0.2)) / rate;
-    opts.onPlay?.();
-    if (ok) ctl.play(eff);
-    if (sound) say(text, { rate, speaker: opts.speaker });
-    const t0 = performance.now();
-    const end = () => { if (my !== turn) return; halt(); put(1, sec); opts.onEnd?.(); };
-    const step = (now) => { if (my !== turn) return; const p = Math.min(1, (now - t0) / 1000 / sec); put(p, sec); if (p < 1) raf = requestAnimationFrame(step); else end(); };
-    raf = requestAnimationFrame(step);
-    setTimeout(end, sec * 1000 + 400); // 화면이 뒤로 가 그리기가 멈춰도 끝낸다
-  };
-  if (!opts.no3d) {
-    ctl = mountHead3D(box.querySelector('canvas'), {
-      text: val(opts.text) || '아', camera: faceCam(), backdrop: false,
-      onState(st) {
-        if (dead) return;
-        if (st === 'ready') { ok = true; box.classList.add('is-ready'); play(); }
-        else if (st === 'fail') { ok = false; box.classList.add('is-fail'); box.querySelector('.n-facebox__fail').hidden = false; play(); }
-      },
-    });
-  } else { box.classList.add('is-fail'); play(); }
-  const onBtn = () => (playing ? stop() : play());
-  btn?.addEventListener('click', onBtn);
-  return {
-    play, stop, isPlaying: () => playing,
-    setText(t) { halt(); ctl?.setText?.(t); put(1); },
-    setCamera(v) { ctl?.setCamera?.(v); },
-    destroy() { dead = true; halt(); stopTts(); ctl?.dispose?.(); ctl = null; btn?.removeEventListener('click', onBtn); },
-  };
+  const face = bindFace(el, { ...opts, settings: false, autoplay: true, onReady: (ok) => { if (!ok) face.play(); } });
+  return face;
 }
 const STOP_NOTE = '<p class="n-t-sub n-c-sub">설정을 여는 동안 시간은 멈춰요</p>';
 /** 설정 창은 톱니바퀴 위쪽에. PC는 얼굴 옆, 태블릿은 오른쪽 끝에 맞춘다 */
@@ -186,7 +145,7 @@ export function openRankSettings(gear, { onCam, onOpen, onClose } = {}) {
 }
 
 /* ───────── 랭킹전 ───────── */
-export const RANK_NAMES = { lipread: '입모양 퀴즈', twenty: '스무고개', riddle: '수수께끼·속담', route: '길 찾기' };
+export const RANK_NAMES = { lipread: '독화 퀴즈', twenty: '스무고개', riddle: '수수께끼·속담', route: '길 찾기' };
 /** 경기마다 다른 말. first 는 처음 온 사람에게 보여 주는 규칙 */
 export const RANK_RULES = {
   lipread: { go: '60초 경기 시작', rule: '모두 소리를 끄고 60초 동안 풀어요', first: '소리 없이 입 모양만 보고 60초 동안 풀어요' },
@@ -201,7 +160,7 @@ export const leagueAt = (tier) => RANK_LEAGUES[Math.max(0, Math.min(RANK_LEAGUES
 const joinKey = (g) => (g === 'lipread' ? 'liplab.rank.join' : `liplab.rank.join.${g}`);
 /** 별명 보이기는 꺼진 채로 시작하고, 저절로 켜지지 않는다: 고른 적이 없으면 꺼짐으로 적어 둔다 */
 export function keepNickOff() {
-  try { RANK_GAME_ORDER.forEach((g) => { if (localStorage.getItem(joinKey(g)) === null) setGameRankJoined(g, false); }); } catch { /* 저장 못 해도 계속 */ }
+  try { RANK_GAME_ORDER.forEach((g) => { if (localStorage.getItem(joinKey(g)) === null) localStorage.setItem(joinKey(g), '0'); }); } catch { /* 저장 못 해도 계속 */ }
 }
 /** 이 경기를 해 본 적이 있는지(앱에 든 예시 점수는 치지 않는다) */
 export function hasRecord(game) {
@@ -214,7 +173,23 @@ export const myBest = (game) => (hasRecord(game) ? getGameRankRecord(game).bestS
 const SINCE = 'liplab.rank.since';
 /** 처음 한 주를 적어 둔다. 이번 주에 처음 왔다면 지난 주 기록은 보여 주지 않는다 */
 export const markSince = () => { try { if (!hasRecord('lipread') && !localStorage.getItem(SINCE)) localStorage.setItem(SINCE, THIS_WEEK); } catch { /* 저장 못 해도 계속 */ } };
+/** 로그인했으면 서버 순위표(받아 둔 값). 없으면 null → 기기 계산 */
+const srv = (game, period = 'this') => (serverRank() ? cachedBoard(normalizeRankGameId(game), period) : null);
+/** 서버 순위표 줄 → 화면 줄. 내 줄이 위 몇 명 밖이면 끝에 붙인다. 내 이름은 별명을 켰으면 별명, 아니면 '나' */
+const srvRows = (b) => {
+  const rows = b.top.map((r) => ({ nick: r.name, score: r.score, timeSec: r.timeSec, rank: r.rank, isMe: !!r.me }));
+  if (b.me && !rows.some((r) => r.isMe)) rows.push({ nick: b.me.name, score: b.me.score, timeSec: b.me.timeSec, rank: b.me.rank, isMe: true });
+  return rows;
+};
+/** 다음 주에 올라가는 사람 수(서버: 리그 인원으로 정함, 기기: 5) */
+export const rankPromote = (game, period = 'this') => { const b = srv(game, period); return b ? b.promote : 5; };
+/** 남은 날(서버 값이 있으면 그것) */
+/** 서버가 준 주 이름('12월 셋째 주'), 없으면 null */
+export const rankWeekName = (game, period = 'this') => srv(game, period)?.week?.label ?? null;
+export const rankDaysLeft = (game) => srv(game)?.week?.daysLeft ?? RANK_SEASON.daysLeft;
 export const pastWeeks = (game) => {
+  const b = srv(game);
+  if (b) return b.myWeeks.map((w) => ({ week: w.label, league: w.league, score: w.score }));
   try { if (game !== 'lipread' || !hasRecord(game) || localStorage.getItem(SINCE) === THIS_WEEK) return []; } catch { return []; }
   return [...(RANK_SEASON.history || [])].reverse();
 };
@@ -223,11 +198,13 @@ const LAST_COPPER = [['잔잔한 들판 68', 17], ['시원한 이슬 07', 16], [
 /** 순위표 줄. 내 줄은 별명을 켰고 기록이 있을 때만 */
 export function rankList(game, period = 'this') {
   const g = normalizeRankGameId(game);
+  const b = srv(g, period);
+  if (b) return srvRows(b);
   const past = pastWeeks(g); const lastMine = past[past.length - 1];
   const keep = getGameRankJoined(g) && hasRecord(g) && (period === 'this' || !!lastMine);
   let list = getGameLeague(g, period).filter((p) => !p.isMe || keep);
   if (period === 'last' && lastMine) {
-    list = LAST_COPPER.map(([nick, score]) => ({ nick, score, isMe: false }));
+    list = (isExhibit() ? LAST_COPPER : []).map(([nick, score]) => ({ nick, score, isMe: false }));
     if (keep) { const i = list.findIndex((p) => p.score < lastMine.score); list.splice(i < 0 ? list.length : i, 0, { nick: getRankNickname(), score: lastMine.score, isMe: true }); }
   }
   return list.map((p, i) => ({ ...p, rank: i + 1 }));
@@ -235,20 +212,49 @@ export function rankList(game, period = 'this') {
 export const myRank = (game) => rankList(game).find((p) => p.isMe)?.rank ?? null;
 /** 내가 있는 리그. 아직 기록이 없거나 이번 주에 처음 왔으면 새싹 리그부터 */
 export const rankLeague = (game, period = 'this') => {
+  const b = srv(game, period);
+  if (b) return b.league;
   const past = pastWeeks(game);
   if (period === 'last' && past.length) return past[past.length - 1].league;
   if (!hasRecord(game) || (game === 'lipread' && !past.length)) return RANK_LEAGUES[0].name;
   return RANK_GAMES[game].league;
 };
+/**
+ * 랭킹전 화면이 열릴 때: 남은 판 보내기 → 별명 맞추기 → 순위표(이번 주·지난주)·명예의 전당 받기.
+ * 새 값이 오면 redraw() 를 부른다. 돌려주는 함수로 멈춘다.
+ */
+export function watchRank(getGame, redraw, { last = true, hof = true } = {}) {
+  if (!serverRank()) return () => {};
+  let alive = true; let timer = 0;
+  const onChange = () => { if (!alive) return; clearTimeout(timer); timer = setTimeout(() => { if (alive) redraw(); }, 30); };
+  window.addEventListener(RANK_EVENT, onChange);
+  (async () => {
+    await flushRounds();
+    const p = await syncProfile(localProfile());
+    if (p && alive) { const before = JSON.stringify(localProfile()); applyServerProfile(p); if (JSON.stringify(localProfile()) !== before) onChange(); }
+    const g = normalizeRankGameId(getGame());
+    await Promise.all([fetchBoard(g, 'this'), last ? fetchBoard(g, 'last') : null, hof ? fetchHof(g) : null]);
+  })().catch(() => { /* 받지 못하면 받아 둔 값·기기 값 그대로 */ });
+  return () => { alive = false; clearTimeout(timer); window.removeEventListener(RANK_EVENT, onChange); };
+}
+/** 경기를 바꿨을 때 그 경기 순위표 받기 */
+export function fetchRankGame(game) {
+  if (!serverRank()) return;
+  const g = normalizeRankGameId(game);
+  Promise.all([fetchBoard(g, 'this'), fetchBoard(g, 'last'), fetchHof(g)]).catch(() => {});
+}
 const ROUND = 'liplab.rank.round';
 /** 랭킹전 한 판을 적는다. 처음이면 앱에 든 예시 점수(16)가 아니라 이번 점수가 첫 기록이 된다 */
-export function saveLipRound({ score, missed, hits }) {
+/** server: false 면 서버 순위로 보내지 않는다(시연용 짧은 시간) */
+export function saveLipRound({ score, missed, hits }, { server = true } = {}) {
   keepNickOff(); markSince();
   const first = !hasRecord('lipread') || !myBest('lipread'); const prev = first ? 0 : (myBest('lipread') || 0);
   try {
     if (first) localStorage.setItem('liplab.rank.rec.lipread', JSON.stringify({ bestScore: score, bestTime: 60, lastScore: score, lastTime: 60, hasPlayed: true }));
   } catch { /* 저장 못 해도 계속 */ }
-  setRankLastScore(score);
+  const idOf = new Map(RANK_SET_ITEMS.map((it) => [it.w, it.id]));
+  const items = [...hits, ...missed.map((m) => m.w)].map((w) => idOf.get(w)).filter(Boolean);
+  setRankLastScore(score, { items, server });
   setRankHardWords(missed.length ? missed.slice(0, 3).map((m) => m.w) : hits.slice(0, 3));
   try { sessionStorage.setItem(ROUND, JSON.stringify({ score, prev, first, missed: missed.slice(0, 3), hits: hits.slice(0, 3) })); } catch { /* 결과 화면은 저장된 점수로 그린다 */ }
 }
@@ -256,10 +262,13 @@ export const lastRound = () => { try { return JSON.parse(sessionStorage.getItem(
 
 /** 계단 위의 옆얼굴. 태블릿 순위표는 위에 글이 가까워 얼굴만 작은 쪽을 쓴다 */
 const SHOULDER = SIDE_FACE.match(/<path [^>]*d="M1\.95 330[^>]*\/>/)?.[0] || '';
-const ME_HEAD = `${svg(228, 310, `<g transform="translate(0 -20)">${SIDE_FACE}</g>`, 'xMidYMax meet')}${svg(228, 310, `<g transform="translate(110 310) scale(.745) translate(-110 -330)">${SIDE_FACE.replace(SHOULDER, '')}</g><g transform="translate(0 310) scale(1 .76) translate(0 -330)">${SHOULDER}</g>`, 'xMidYMax meet')}`;
+// 어깨(x 1.95~218.37)만 가로로 늘려 0~228 에 딱 맞춘다: 아래 단상과 옆선이 한 줄로 이어지게
+const SH_X = 228 / (218.37 - 1.95);
+const SHOULDER_FIT = `<g transform="scale(${SH_X.toFixed(5)} 1) translate(-1.95 0)">${SHOULDER}</g>`;
+export const ME_HEAD = `${svg(228, 310, `<g transform="translate(0 -20)">${SIDE_FACE.replace(SHOULDER, SHOULDER_FIT)}</g>`, 'xMidYMax meet')}${svg(228, 310, `<g transform="translate(110 310) scale(.745) translate(-110 -330)">${SIDE_FACE.replace(SHOULDER, '')}</g><g transform="translate(0 310) scale(${SH_X.toFixed(5)} .76) translate(-1.95 -330)">${SHOULDER}</g>`, 'xMidYMax meet')}`;
 /** 계단. cols: [{top, name, score, me, week}] 왼쪽(낮은 칸)부터. 내 칸은 검은색이고 옆얼굴이 올라간다 */
 export function nStairs(cols, { label, cls = '' }) {
-  return `<div class="npl-stairs${cls ? ` ${cls}` : ''}" role="img" aria-label="${esc(label)}">${cols.map((c, i) => `<div class="npl-stair${c.me ? ' is-me' : ''}" style="--s:${i}">${c.me ? `<span class="npl-stair__me">${ME_HEAD}</span>` : ''}<span class="npl-stair__body">${c.top ? `<strong class="n-t-title">${esc(c.top)}</strong>` : ''}<span class="npl-stair__foot">${c.name ? `<span class="npl-stair__name">${esc(c.name)}</span>` : ''}${c.low ? `<span class="npl-stair__low">${esc(c.low)}</span>` : ''}</span></span></div>`).join('')}</div>`;
+  return `<div class="npl-stairs${cls ? ` ${cls}` : ''}" role="img" aria-label="${esc(label)}">${cols.map((c, i) => `<div class="npl-stair${c.me ? ' is-me' : ''}${c.ghost ? ' is-ghost' : ''}" style="--s:${i}"${c.ghost ? ' aria-hidden="true"' : ''}>${c.me ? `<span class="npl-stair__me">${ME_HEAD}</span>` : ''}<span class="npl-stair__body">${c.top ? `<strong class="n-t-title">${esc(c.top)}</strong>` : ''}<span class="npl-stair__foot">${c.name ? `<span class="npl-stair__name">${esc(c.name)}</span>` : ''}${c.low ? `<span class="npl-stair__low">${esc(c.low)}</span>` : ''}</span></span></div>`).join('')}</div>`;
 }
 /** '11월 셋째 주'는 좁은 화면에서 두 줄로 나뉜다 */
 const twoLines = (s) => { const m = s.match(/^(\S+월) (.+)$/); return m ? `<span>${esc(m[1])} </span><span>${esc(m[2])}</span>` : `<span>${esc(s)}</span>`; };
@@ -286,21 +295,24 @@ export async function needLogin() {
 }
 
 /* ───────── 입 모양을 보고 낱말 고르기 (입모양 퀴즈 · 랭킹전 경기) ───────── */
-/** 시간은 틀린 답을 보는 동안과 설정을 여는 동안 멈춘다. best: 위쪽에 함께 보여 줄 말(점수를 받아 글을 돌려준다) */
-export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = false, no3d = false, exit, rate = 1, best, isLong = () => false, settings, hint, onDone }) {
-  const OK_MS = 700; const MISS_MS = 2400;
+/** 시간은 틀린 답을 보는 동안과 설정을 여는 동안 멈춘다. best: 위쪽에 함께 보여 줄 말(점수를 받아 글을 돌려준다)
+ *  calm: 놀이(랭킹전 아님) — 맞으면 1.6초 보여 주고, 틀리면 정답을 보여 준 채 '다음 문제'를 누를 때까지 멈춘다(그동안 시간도 멈춤) */
+export function runLipQuiz(slot, { items, calm = false, loop = false, startSec = 60, bonus = false, no3d = false, exit, rate = 1, best, isLong = () => false, settings, hint, onDone }) {
+  const OK_MS = 700; const MISS_MS = 2400; const QA = /[?&]qa=1/.test(location.search + location.hash);
   let idx = 0; let score = 0; let combo = 0; let sec = startSec; let locked = false; let review = false; let inSettings = false; let over = false;
-  let timer = 0; const missed = []; const hits = [];
+  let timer = 0; let hold = () => {}; const missed = []; const hits = []; const wrongs = [];
+  let trans = false; let qTok = 0; let step = () => {}; // trans: 전환 화면이 덮는 중(시간·답 누르기 멈춤). qTok: 문제 번호 토큰(늦게 온 것이 새 문제를 덮지 못하게)
   const item = () => items[idx % items.length];
   const answers = () => item().o.map((o) => nAnswer({ label: o, size: 'title' })).join('');
   const bestTxt = () => (best ? best(score) : '');
   slot.innerHTML = `<div class="n-focus npl npl-play" data-phase="play" tabindex="-1">
-    <section class="n-stage" aria-label="입 모양 보기">
+    <section class="n-stage" aria-label="독화">
       <div class="n-topbar">${nQuit({ href: exit })}<p class="npl-count npl-small"><span class="npl-count__num" data-score>0개 맞혔어요</span>${best ? `<span class="n-t-sub n-c-sub" data-best>${esc(bestTxt())}</span>` : ''}</p>${best ? `<span class="npl-big n-t-body-b n-c-sub" data-best>${esc(bestTxt())}</span>` : ''}</div>
       <h1 class="n-stage__q n-t-title npl-q" data-q></h1>
       <div class="npl-clock npl-small"><span class="npl-clock__sec" data-sec>${sec}초</span>${nTicks(sec)}</div>
       ${nFacePlayer({ id: 'npl-face' })}
       ${hint ? '<p class="npl-hint n-t-sub" data-hint hidden></p>' : ''}
+      ${calm ? nMiss({ id: 'npl-miss' }) : ''}
     </section>
     <section class="n-choose">
       <div class="npl-clock npl-big"><span class="npl-clock__sec" data-sec>${sec}초</span><span class="npl-clock__score n-t-card" data-score>0개 맞혔어요</span>${nTicks(sec)}</div>
@@ -313,7 +325,7 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
   const box = $('#npl-opts'); const status = $('#npl-say');
   const tiles = () => [...box.querySelectorAll('.n-answer')];
   const paintTime = () => { setAll(slot, '[data-sec]', `${sec}초`); setTicks(slot, Math.min(60, sec)); };
-  const paintHint = () => { const h = $('[data-hint]'); if (h) { h.hidden = !hint.on(); h.textContent = hint.text(item().w); } };
+  const paintHint = () => { const h = $('[data-hint]'); if (h) { h.hidden = !hint.on(); h.textContent = hint.text(item().w, item().o); } }; // 보기와 견주어 정답만 가리키는 힌트(lip-hint.js)
   const fit = () => {
     const long = box.classList.contains('is-rows');
     fitAnswers(box, isPhone() ? (long ? ['body-b'] : ['title', 'card', 'body-b']) : (long ? ['card', 'body-b'] : ['title', 'card', 'body-b']));
@@ -322,21 +334,43 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
     const long = isLong(item());
     locked = false; review = false;
     box.classList.toggle('is-rows', long);
-    box.innerHTML = answers(); fit(); paintHint(); status.textContent = '';
+    box.innerHTML = answers(); fit(); paintHint(); status.textContent = ''; hideMiss($('#npl-miss'));
     $('[data-q]').textContent = long ? '무슨 말일까요?' : '어떤 낱말일까요?';
+    if (QA) { slot.firstElementChild.dataset.qaN = String(idx + 1); slot.firstElementChild.dataset.qaWord = item().w; } // 시험용(?qa=1 일 때만): 지금 문제 번호와 얼굴이 보여 줘야 할 말
   };
   show();
   slot.firstElementChild.focus({ preventScroll: true });
-  const face = playFace($('#npl-face'), { text: () => item().w, rate, no3d });
-  const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits }); };
+  const face = playFace($('#npl-face'), { text: () => item().w, rate, no3d, hold: () => trans });
+  const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits, wrongs }); };
   const next = () => {
-    clearTimeout(timer); if (over) return;
+    clearTimeout(timer); hold(); if (over) return;
     idx += 1;
-    if (!loop && idx >= items.length) { finish(); return; }
-    show(); face.setText(item().w); face.play();
+    if (!loop && idx >= items.length) { trans = true; locked = true; face.neutral(); step = stepTo({ last: true, swap: finish }); return; } // 마지막 문제 뒤에는 '결과' 전환
+    // 문제가 바뀌는 순간: 이전 재생(소리 포함)을 바로 멈추고, 문제 사이 전환 화면(nd-step.js)으로 덮은 채 다음 입 움직임을 미리 준비한다.
+    // 걷히면 새 입 움직임이 처음부터 재생된다. 덮는 동안은 시간도 멈춘다(전환 시간이 점수에 안 들어간다).
+    const mine = ++qTok;
+    trans = true; locked = true;
+    face.neutral();
+    step = stepTo({
+      n: idx + 1, total: loop ? 0 : items.length,
+      swap: () => {
+        if (mine !== qTok || over) return;
+        show(); locked = true; // show() 가 풀어 둔 답 누르기를 전환 화면이 걷힐 때까지 다시 잠근다
+        status.textContent = `다음 문제 ${idx + 1}번`;
+        face.setText(item().w); face.neutral(); // 새 말을 준비한 뒤에도 입은 다문 중립 얼굴(setText 가 대표 입 모양을 잠깐 남기지 않게)
+        face.prefetch(items[(idx + 1) % items.length].w);
+      },
+      done: () => {
+        if (mine !== qTok || over) return;
+        trans = false; locked = false;
+        face.play();
+      },
+    });
   };
   const judge = (el) => {
-    if (!el || locked || over) return;
+    if (!el || locked || over || trans) return;
+    face.answered(); // 답을 고르면 입 되풀이를 멈춘다(키보드 1~4로 골라도)
+    face.answered(); // 답을 고르면 입 되풀이를 멈춘다(키보드 1~4로 골라도)
     locked = true;
     const it = item(); const picked = el.dataset.answer; const ok = picked === it.w;
     tiles().forEach((t) => { t.disabled = true; });
@@ -349,32 +383,41 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
     } else {
       combo = 0; review = true;
       if (!missed.some((m) => m.w === it.w)) missed.push({ w: it.w, picked });
+      wrongs.push({ answer: it.w, picked });
       markAnswer(tiles().find((t) => t.dataset.answer === it.w), 'reveal');
+      if (calm) showMiss($('#npl-miss'), it.w, picked);
+    }
+    if (calm) {
+      review = true; // 정답을 보는 동안은 시간이 가지 않는다
+      status.textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.w}. 다음 문제 단추를 누르면 넘어가요`;
+      hold = afterAnswer({ ok, host: slot.querySelector('.n-choose'), next });
+      return;
     }
     status.textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.w}`;
     timer = setTimeout(next, ok ? OK_MS : MISS_MS);
   };
   const tick = setInterval(() => {
-    if (over || review || inSettings) return;
+    if (over || review || inSettings || trans || isGateOpen()) return; // 얼굴 로딩 화면이 덮고 있는 동안은 시간이 가지 않는다
     sec = Math.max(0, sec - 1); paintTime();
     if (sec === 0) finish();
   }, 1000);
   const onClick = (e) => {
     const gear = e.target.closest('.n-gear');
     if (gear) { settings(gear, { onCam: (v) => face.setCamera(v), onHint: paintHint, onOpen: () => { inSettings = true; }, onClose: () => { inSettings = false; } }); return; }
+    if (e.target.closest('[data-miss-again]')) { if (!trans && !over) face.play(); return; } // 틀린 뒤 '다시 보기'
     judge(e.target.closest('#npl-opts .n-answer'));
   };
   const onKey = (e) => {
     if (over || overOpen()) return;
     if (e.code === 'Space' && !e.target.closest?.('button, a')) { e.preventDefault(); face.play(); }
     else if (/^[1-4]$/.test(e.key)) judge(tiles()[Number(e.key) - 1]);
-    else if (e.key === 'Enter' && locked) { e.preventDefault(); next(); }
+    else if (e.key === 'Enter' && locked && !trans) { e.preventDefault(); next(); }
   };
   slot.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', fit);
   function destroy() {
-    over = true; clearInterval(tick); clearTimeout(timer); face.destroy(); closeNdOverlays();
+    over = true; qTok += 1; clearInterval(tick); clearTimeout(timer); hold(); step(); face.destroy(); closeNdOverlays();
     slot.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit);
   }
   return destroy;

@@ -16,7 +16,6 @@ from ...security.edge import read_capped
 from ...security.ratelimit import ip_limit
 from ..privacy.service import cancel_deletion
 from .models import AuthSession, User
-from .email_flow import send_verification
 from .router_util import session_out, user_out
 from .tokens import make_app_code
 from .oauth import (
@@ -44,13 +43,15 @@ from .schemas import (
     OAuthProvidersOut,
     OAuthStartIn,
     OAuthStartOut,
-    PasswordResetRequestIn,
+    PasswordChangeIn,
+    PasswordChangeOut,
     RestoreIn,
     SessionOut,
     SignupIn,
     UserOut,
 )
 from .service import (
+    change_password,
     list_identities,
     list_sessions,
     login,
@@ -135,7 +136,6 @@ def _wants_html(request: Request) -> bool:
 async def auth_signup(body: SignupIn, request: Request, response: Response, ctx: Ctx = Depends(get_anon_ctx)) -> AuthOut:
     check_origin_if_present(request, ctx.settings)
     user, session, token, email = await signup(ctx, body.email, body.password, body.kind, body.client, body.display_name)
-    await send_verification(ctx, user, email)
     return await _auth_out(ctx, user, email, session, token, response, ctx.settings)
 
 
@@ -157,16 +157,6 @@ async def auth_restore(body: RestoreIn, request: Request, ctx: Ctx = Depends(get
     await cancel_deletion(ctx.db, user)
     await ctx.db.commit()
     await ctx.audit("privacy.delete_cancel", actor_id=user.id, target=f"user:{user.id}")
-    return OkOut()
-
-
-@router.post("/password-reset/request", response_model=OkOut, dependencies=[Depends(ip_limit("auth.reset"))])
-async def auth_password_reset_request(
-    body: PasswordResetRequestIn, request: Request, ctx: Ctx = Depends(get_anon_ctx)
-) -> OkOut:
-    """Anti-enumeration password reset request (always returns 200 without revealing account existence)."""
-    check_origin_if_present(request, ctx.settings)
-    await ctx.audit("auth.password_reset_request", target="email:redacted")
     return OkOut()
 
 
@@ -201,6 +191,18 @@ async def auth_logout_all(response: Response, ctx: Ctx = Depends(get_ctx)) -> Ok
     _clear_cookie(response, ctx.settings)
     await ctx.audit("auth.logout_all", target=f"user:{ctx.user.id}", detail={"revoked": n})
     return OkOut()
+
+
+@router.post("/password", response_model=PasswordChangeOut, dependencies=[Depends(user_rate_limit)])
+async def auth_change_password(body: PasswordChangeIn, response: Response, ctx: Ctx = Depends(get_ctx)) -> PasswordChangeOut:
+    """Change the password while signed in; every other device is logged out (see service.change_password)."""
+    forbid_demo(ctx)
+    revoked, session, token = await change_password(ctx, body.current_password, body.new_password)
+    out = PasswordChangeOut(signed_out_others=revoked)
+    if session is not None and token is not None:
+        _set_cookie(response, ctx.settings, token)
+        out.csrf_token = csrf_token(session.csrf_secret, session.id)
+    return out
 
 
 @router.get("/sessions", response_model=list[SessionOut], dependencies=[Depends(user_rate_limit)])

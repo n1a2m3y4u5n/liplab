@@ -1,8 +1,9 @@
-// P9-2 · 대화 만드는 중: 적은 문장을 그대로 두고 아래에 얼마나 걸리는지 보여 준다.
+// P9-2 · 대화 만드는 중: 적은 상황을 그대로 두고 아래에 얼마나 걸리는지 보여 준다.
 // 다 만들면 바로 대화로 들어가고, 못 만들면 '다시 만들기'와 '문장 고치기'.
-import { nButton, nIcon, appear } from '../nd.js';
-import { p9State, generateDialogue } from './p9-data.js';
-import { sentence, fitSentence, blanksFull } from './p9-setup.js';
+import { nButton, nIcon, appear, esc } from '../nd.js';
+import { p9State, generateDialogue, setupNow } from './p9-data.js';
+import { readyToMake } from './p9-setup.js';
+import { composeText, maskPII } from './situation-input.js';
 
 export const nd = true;
 export const layout = 'sub'; // 메뉴가 있는 화면
@@ -17,18 +18,18 @@ function why() {
   if (/너무 자주/.test(n)) return '잠시 뒤에 다시 만들어 주세요';
   return '';
 }
-const failed = () => `<div>${why() ? `<p class="nk-wait__why n-t-body n-c-sub">${why()}</p>` : ''}<div class="nk-make__acts is-stack">${nButton({ label: '다시 만들기', kind: 'main', id: 'nk-retry' })}${nButton({ label: '문장 고치기', id: 'nk-fix', cls: 'nk-make__sub' })}</div></div>`;
+const failed = () => `<div>${why() ? `<p class="nk-wait__why n-t-body n-c-sub">${why()}</p>` : ''}<div class="nk-make__acts is-stack">${nButton({ label: '다시 만들기', kind: 'main', id: 'nk-retry' })}${nButton({ label: '상황 고치기', id: 'nk-fix', cls: 'nk-make__sub' })}</div></div>`;
 
 export function render() {
   return `<div class="n-page nk-make">
     <header class="n-head"><h1 class="n-head__title n-t-title" id="nk-title" tabindex="-1">대화를 만들고 있어요</h1></header>
-    ${sentence()}
+    <p class="n-t-practice nk-echo">${esc(maskPII(composeText(setupNow())).text)}</p>
     <div data-foot>${waiting()}</div>
   </div>`;
 }
 
 export function mount(root, ctx) {
-  if (!blanksFull()) { location.replace(SETUP); return undefined; }
+  if (!readyToMake()) { location.replace(SETUP); return undefined; }
   document.querySelectorAll('[data-tab="practice"]').forEach((el) => { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); });
   const foot = root.querySelector('[data-foot]');
   const head = root.querySelector('.n-head'); const title = root.querySelector('#nk-title');
@@ -60,9 +61,5 @@ export function mount(root, ctx) {
     });
   }
   start();
-  fitSentence(root);
-  document.fonts?.ready.then(() => { if (!dead) fitSentence(root); });
-  const onResize = () => fitSentence(root);
-  window.addEventListener('resize', onResize);
-  return () => { dead = true; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+  return () => { dead = true; cancelAnimationFrame(raf); };
 }

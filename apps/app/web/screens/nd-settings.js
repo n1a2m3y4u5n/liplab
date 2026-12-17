@@ -1,6 +1,6 @@
 // 프로필·설정·문의 화면이 같이 쓰는 작은 부품 (모양은 nd-settings.css 의 ns-)
 import { esc, at, nIcon, nPick, nSwitch, openAsk } from '../nd.js';
-import { prefs, setPref } from './dc1-extra.js';
+import { prefs, setPref, TEXT_SIZES } from './dc1-extra.js';
 import { USER } from '../data.js';
 import { haptic } from '../motion.js';
 import authClient from '../auth-client.js';
@@ -13,7 +13,7 @@ export function nsHead({ title = '', back = '#/settings', plainBack = false, lin
 const MORE = nIcon('more', { cls: 'ns-row__more' });
 const tagOf = (href) => (href ? 'a' : 'button');
 /** 이름 한 줄 */
-export const nsRow = ({ icon = '', label, href, id, attrs = {} }) => `<${tagOf(href)} class="ns-row"${at({ href, id, type: href ? undefined : 'button', ...attrs })}>${icon ? nIcon(icon) : ''}<span class="ns-row__name">${esc(label)}</span>${MORE}</${tagOf(href)}>`;
+export const nsRow = ({ icon = '', label, note = '', href, id, attrs = {} }) => `<${tagOf(href)} class="ns-row"${at({ href, id, type: href ? undefined : 'button', ...attrs })}>${icon ? nIcon(icon) : ''}<span class="ns-row__name">${esc(label)}</span>${note ? `<span class="ns-row__note">${esc(note)}</span>` : ''}${MORE}</${tagOf(href)}>`;
 /** 작은 이름 위, 값 아래 */
 export const nsRow2 = ({ label, value, href, id, attrs = {} }) => `<${tagOf(href)} class="ns-row is-two"${at({ href, id, type: href ? undefined : 'button', ...attrs })}><span class="ns-row__text"><span class="ns-row__label">${esc(label)}</span><span class="ns-row__value">${esc(value)}</span></span>${MORE}</${tagOf(href)}>`;
 export const nsSwitchRow = ({ label, on, id, attrs = {} }) => `<div class="ns-row ns-switchrow"><span class="ns-row__name">${esc(label)}</span>${nSwitch({ on, label, id, attrs })}</div>`;
@@ -21,17 +21,19 @@ export const nsSwitchRow = ({ label, on, id, attrs = {} }) => `<div class="ns-ro
 export const nsCells = ({ options, value, label, id, n = 2 }) => nPick({ options, value, label, id, cls: `ns-cells${n ? '' : ' is-list'}` }).replace('<div ', `<div style="--ns-n:${n || 1}" `);
 export const nsToggle = (o) => nPick({ ...o, cls: `ns-toggle${o.cls ? ` ${o.cls}` : ''}` });
 
-/** 글자 보통 · 글자 크게 */
+/** 글자 크기 5칸(작게 90 · 보통 100 · 조금 크게 120 · 크게 150 · 아주 크게 200). 칸마다 '가'를 그 크기로 보이고, 아래 미리보기 문장이 바로 바뀐다 */
 export function nsSizes() {
-  const big = !!prefs().big;
-  const cell = (on, v, name) => `<button type="button" class="ns-size${v === 'big' ? ' is-big' : ''}" data-ns-size="${v}" aria-pressed="${on}"><span class="ns-size__a" aria-hidden="true">가</span><span class="ns-size__line" aria-hidden="true">천천히 말해 주세요</span><span class="n-t-body-b">${name}</span></button>`;
-  return `<div class="ns-sizes" role="group" aria-label="글자 크기">${cell(!big, 'normal', '글자 보통')}${cell(big, 'big', '글자 크게')}</div>`;
+  const now = prefs().size;
+  const cell = (t) => `<button type="button" class="ns-size" data-ns-size="${t.value}" style="--ns-pct:${t.value}" aria-pressed="${t.value === now}" aria-label="글자 ${esc(t.label)} ${t.value}%"><span class="ns-size__a" aria-hidden="true">가</span><span class="ns-size__name" aria-hidden="true">${esc(t.label)}</span></button>`;
+  return `<div class="ns-sizebox"><div class="ns-sizes" role="group" aria-label="글자 크기">${TEXT_SIZES.map(cell).join('')}</div><p class="ns-size__preview n-t-body" id="ns-size-preview">천천히 말해 주세요. 이 크기로 글자가 보여요.</p></div>`;
 }
+/** 지금 글자 크기 이름 (나 화면의 '보기·접근성' 줄에 보인다) */
+export const sizeName = () => { const v = prefs().size; return v === '100' ? '글자 보통' : `글자 ${TEXT_SIZES.find((t) => t.value === v)?.label ?? '보통'}`; };
 /** 글자 크기 칸과 [data-ns-pref] 켜고 끄기를 붙인다. 떼는 함수를 돌려준다 */
 export function bindPrefs(root, after) {
   const onClick = (e) => {
     const b = e.target.closest('[data-ns-size]'); if (!b) return;
-    setPref('big', b.dataset.nsSize === 'big');
+    setPref('size', b.dataset.nsSize);
     root.querySelectorAll('[data-ns-size]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     haptic('select');
   };
@@ -100,7 +102,7 @@ export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 
 /* ───────── 이름 · 날짜 ───────── */
 export function userName(snap = authClient.getCachedSession()) {
-  return snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : USER.name;
+  return snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : (USER.name || '내 계정');
 }
 const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 export function dateWord(iso) {

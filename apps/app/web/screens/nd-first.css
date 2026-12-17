@@ -62,17 +62,21 @@ div.nf-form { gap: 12px; } /* 단추만 있는 묶음 */
   .nf-auth__side, .nf-auth.is-start .nf-auth__side { grid-template-columns: minmax(0, 400px); padding: 24px 32px; }
 }
 
-/* 회사 로그인 단추: 색은 회사마다 정해진 값 */
+/* 회사 로그인 단추: 바탕·글자·테두리·로고는 각 사 브랜드 가이드 값(출처는 brand-logos.js 머리말).
+   로고는 왼쪽에 고정, 글자는 단추 가운데. 세 단추는 높이·모서리가 같다(.n-btn). */
 .nf-social { display: flex; flex-direction: column; gap: 8px; }
 @media (min-width: 600px) { .nf-social { gap: 12px; } }
-.nf-social .n-btn { width: 100%; background: var(--nf-co-bg); color: var(--nf-co-ink); }
-.nf-social .n-btn[data-provider="kakao"] { --nf-co-bg: #FEE500; --nf-co-ink: #191919; }
-.nf-social .n-btn[data-provider="naver"] { --nf-co-bg: #02853C; --nf-co-ink: #FFFFFF; }
-.nf-social .n-btn[data-provider="google"] { --nf-co-bg: #FFFFFF; --nf-co-ink: #1F1F1F; box-shadow: inset 0 0 0 1.5px #747775; }
-.nf-social .n-btn[data-provider="apple"] { --nf-co-bg: #000000; --nf-co-ink: #FFFFFF; }
-.nf-social .n-btn:active:not(:disabled) { background: var(--nf-co-bg); }
+.nf-social .n-btn { position: relative; width: 100%; min-height: 52px; padding: 0 56px; border-radius: 8px; font-weight: 500; background: var(--nf-co-bg); color: var(--nf-co-ink); box-shadow: inset 0 0 0 1px var(--nf-co-line, transparent); font-size: 1rem; transition: filter 120ms var(--n-ease); }
+.nf-social .nf-co-logo { position: absolute; left: 24px; top: 50%; translate: 0 -50%; flex: none; }
+.nf-social .n-btn[data-provider="naver"] .nf-co-logo { left: 26px; } /* N은 16px: 다른 로고(20px)와 가운데 선을 맞춘다 */
+.nf-social .n-btn[data-provider="kakao"] { --nf-co-bg: #FEE500; --nf-co-ink: rgba(0, 0, 0, 0.85); }
+.nf-social .n-btn[data-provider="naver"] { --nf-co-bg: #03C75A; --nf-co-ink: #FFFFFF; }
+.nf-social .n-btn[data-provider="google"] { --nf-co-bg: #FFFFFF; --nf-co-ink: #1F1F1F; --nf-co-line: #747775; }
+/* 입체 그림자·그라데이션·눌림 이동 없음(motion.css 에서도 [data-provider] 는 뺐다). 누르면 살짝 어두워지기만 */
+.nf-social .n-btn:active:not(:disabled) { background: var(--nf-co-bg); transform: none; filter: brightness(0.93); }
 .nf-social .n-btn:disabled { background: var(--n-line); color: var(--n-ink-sub); box-shadow: none; }
-@media (hover: hover) { .nf-social .n-btn:hover:not(:disabled) { background: var(--nf-co-bg); filter: brightness(0.96); } .nf-social .n-btn[data-provider="apple"]:hover:not(:disabled) { filter: none; opacity: 0.86; } }
+.nf-social .n-btn:disabled .nf-co-logo { opacity: 0.45; }
+@media (hover: hover) { .nf-social .n-btn:hover:not(:disabled) { background: var(--nf-co-bg); filter: brightness(0.96); } }
 
 .nf-or { display: flex; align-items: center; gap: 12px; }
 .nf-or::before, .nf-or::after { content: ""; flex: 1; height: 1px; background: var(--n-line); }
@@ -101,6 +105,16 @@ div.nf-form { gap: 12px; } /* 단추만 있는 묶음 */
 }
 @media (min-width: 600px) { .nf-done__hello { font-size: calc(var(--n-fs-practice) * 0.889); } }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nf-done__hello { top: 76.7%; font-size: calc(var(--n-fs-practice) * 0.955); } }
+/* 넘어가는 단추: 저절로 넘어가지 않는다. 엄지가 닿는 아래쪽 */
+.nf-done:has(.nf-done__go:not([hidden])) .nf-done__hello { top: auto; bottom: calc(var(--n-safe-b) + 32px + var(--n-btn-h) + 32px); }
+.nf-done__go { position: absolute; left: 20px; right: 20px; bottom: calc(var(--n-safe-b) + 32px); max-width: 480px; margin: 0 auto; --mo-y: 12px; animation: mo-in var(--mo-tab, 240ms) var(--mo-ease-out, ease-out) both; }
+.nf-done__go[hidden] { display: none; }
+@media (min-width: 600px) { .nf-done__go { bottom: calc(var(--n-safe-b) + 56px); } .nf-done:has(.nf-done__go:not([hidden])) .nf-done__hello { bottom: calc(var(--n-safe-b) + 56px + var(--n-btn-h) + 40px); } }
+/* 도카 인사: 통통 2번, 한 번만(손 흔들기는 12-16에 뺌) */
+.nf-greet { transform-box: fill-box; transform-origin: 50% 100%; animation: nf-hop 900ms var(--mo-ease-out, ease-out) 200ms both; }
+@keyframes nf-hop { 0%, 100% { transform: none; } 22% { transform: translateY(-14px); } 44% { transform: none; } 64% { transform: translateY(-7px); } 82% { transform: none; } }
+/* 움직임 줄이기: 통통 없이 가만히 */
+html.mo-rm .nf-greet { animation: none !important; }
 
 /* ---------- 시작 질문 쪽 ---------- */
 .view.is-entering:has(> .nf-auth, > .nf-first, > .nf-done) { overflow: clip; } /* 들어올 때 잠깐 생기는 스크롤 막대를 막는다 */
@@ -213,7 +227,7 @@ div.nf-form { gap: 12px; } /* 단추만 있는 묶음 */
 .nf-chart__card { fill: var(--n-screen); stroke: var(--n-line); stroke-width: 1.5; }
 .nf-chart__col { fill: var(--n-card); stroke: var(--n-blue); stroke-width: 2; }
 .nf-chart__grid { stroke: var(--n-line); stroke-width: 1; }
-.nf-chart text { fill: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.nf-chart text { fill: var(--n-ink-sub); font-size: min(var(--n-fs-sub), 19px); /* 그림 안 글자라 칸 폭이 정해져 있다: 글자 크기 200%에서 숫자끼리 겹치지 않게 상한 */ font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .nf-chart text.is-on { fill: var(--n-ink); font-weight: 700; }
 .nf-chart__line { fill: none; stroke: var(--n-ink); stroke-opacity: 0.35; stroke-linejoin: round; stroke-linecap: round; }
 .nf-chart__line.is-on { stroke: var(--n-blue); stroke-opacity: 1; }
@@ -264,3 +278,69 @@ div.nf-form { gap: 12px; } /* 단추만 있는 묶음 */
 
 @media (prefers-reduced-motion: reduce) { .nf-loud__move, .nf-loud__bar, .nf-hear__time { transition: none; } }
 html[data-reduce-motion="true"] :is(.nf-loud__move, .nf-loud__bar, .nf-hear__time) { transition: none; }
+
+/* 최근 사용: 단추 안 오른쪽 끝, 꼬리가 왼쪽을 가리키는 검은 말풍선 */
+.nf-recent { position: absolute; right: 10px; top: 50%; translate: 0 -50%; padding: 5px 10px; border-radius: 8px; background: #1F2329; color: #FFFFFF; font-size: 0.8125rem; font-weight: 500; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); pointer-events: none; }
+.nf-recent::before { content: ""; position: absolute; left: -5px; top: 50%; translate: 0 -50%; border: 5px solid transparent; border-left: 0; border-right-color: #1F2329; }
+@media (max-width: 359.98px) { .nf-recent { padding: 4px 7px; font-size: 0.75rem; right: 6px; } .nf-recent::before { display: none; } }
+/* 다른 방법으로 로그인: 가는 선 + 둥근 아이콘 단추(이메일) */
+.nf-or + .nf-alts { margin-top: 12px; }
+.nf-alts { display: flex; justify-content: center; gap: 20px; }
+.nf-alt { display: grid; justify-items: center; gap: 4px; min-width: 56px; color: var(--n-ink); text-decoration: none; }
+.nf-alt__btn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; box-shadow: inset 0 0 0 1px #747775; background: #FFFFFF; color: var(--n-ink); transition: filter 120ms var(--n-ease); }
+.nf-alt__t { font-size: var(--n-fs-sub); color: var(--n-ink-sub); }
+.nf-alt:active .nf-alt__btn { filter: brightness(0.93); }
+@media (hover: hover) { .nf-alt:hover .nf-alt__btn { filter: brightness(0.96); } }
+.nf-social + .nf-or { margin-top: 16px; }
+
+/* 시작하기 아래 약관 한 줄(법적 고지): 이용약관·개인정보 처리방침은 새 탭의 서버 페이지 */
+.nf-legal { margin: 0; color: var(--n-ink-sub); text-align: center; text-wrap: pretty; word-break: keep-all; }
+.nf-legal__a { color: var(--n-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.nf-agree + .nf-legal { text-align: left; margin-top: -8px; }
+@media (hover: hover) { .nf-legal__a:hover { color: var(--n-blue); } }
+.nf-legal + .nf-or { margin-top: 16px; }
+.nf-social + .nf-legal { margin-top: -4px; }
+
+/* ---------- 로그인 첫 화면(au-start): 위아래 두 덩어리 ---------- */
+.nf-gate { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.nf-gate__hero { flex: 55 1 auto; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(var(--n-top, 0px) + 24px) var(--n-pad-x) 16px; text-align: center; }
+.nf-gate__logo { display: block; width: auto; height: 76px; }
+.nf-gate__line { margin: 0; font-size: var(--n-fs-card); font-weight: 700; line-height: 1.4; letter-spacing: -0.03em; color: var(--n-ink); text-wrap: balance; }
+.nf-gate__doka { display: block; margin-top: 12px; line-height: 0; }
+.nf-gate__bottom { flex: 45 0 auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px var(--n-pad-x) calc(var(--n-safe-b) + 20px); }
+.nf-gate .nf-auth__body { gap: 12px; }
+@media (min-width: 600px) {
+  .nf-gate { align-items: center; }
+  .nf-gate__hero, .nf-gate__bottom { width: 100%; max-width: 440px; padding-inline: 0; }
+  .nf-gate__logo { height: 88px; }
+  .nf-gate__bottom { padding-bottom: 48px; }
+  .nf-gate .nf-auth__body { gap: 16px; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nf-auth.nf-gate { display: flex; grid-template-columns: none; }
+}
+/* 로그인 첫 화면, 휴대폰: 장면은 PC처럼 둘레를 띄운 둥근 판(화면 높이 약 52%), 아래는 로고·단추 묶음을 남은 높이 가운데에 두어 위아래 여백을 같게 */
+@media (max-width: 599.98px) {
+  .nf-auth.is-start { height: 100vh; height: 100dvh; min-height: 560px; }
+  .nf-auth.is-start .nf-wave { flex: 0 1 40dvh; height: auto; min-height: 200px; margin: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0; border-radius: var(--n-r-card); }
+  .nf-auth.is-start .nf-auth__side { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 20px var(--n-pad-x) calc(var(--n-safe-b) + 20px); }
+}
+/* 로그인 첫 화면(폰): 로고와 첫 단추 사이 띄움(로고 붙음 지적 12-15) */
+@media (max-width: 599.98px) {
+  /* 휴대폰 첫 화면: 장면 약 40%, 아래는 숨 쉬게(로고·단추·안내 사이 여백 넉넉히) */
+  .nf-auth.is-start .nf-auth__body { gap: 0; }
+  .nf-auth.is-start .nf-auth__top { margin-bottom: 28px; }
+  .nf-auth.is-start .nf-auth__top > .nf-logo { margin: 0; }
+  .nf-auth.is-start .nf-social { gap: 12px; }
+  .nf-auth.is-start .nf-social + .nf-legal { margin-top: 20px; font-size: calc(15px * var(--n-ts)); line-height: 1.55; }
+  .nf-auth.is-start .nf-legal ~ .nf-links, .nf-auth.is-start .nf-legal + * { margin-top: 24px; }
+}
+/* 로그인 첫 화면, 태블릿·PC 오른쪽 칸: 로고·단추·약관·문의를 위아래로 여유 있게(뭉쳐 보이지 않게) */
+@media (min-width: 600px) {
+  .nf-auth.is-start .nf-auth__body { gap: 0; }
+  .nf-auth.is-start .nf-auth__top { margin-bottom: 48px; }
+  .nf-auth.is-start .nf-auth__top > .nf-logo { height: 48px; width: auto; margin: 0; }
+  .nf-auth.is-start .nf-social { gap: 16px; }
+  .nf-auth.is-start .nf-social + .nf-legal { margin-top: 28px; }
+  .nf-auth.is-start .nf-legal ~ .nf-links, .nf-auth.is-start .nf-legal + * { margin-top: 48px; }
+}

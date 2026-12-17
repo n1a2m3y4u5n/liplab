@@ -19,12 +19,14 @@ from fastapi import APIRouter, Depends, Query, Request
 from ...deps import Ctx, get_ctx, user_limit, user_rate_limit
 from ...errors import AppError
 from ...security.edge import read_capped
+from ...security.ratelimit import ip_limit
 from ..entitlements.service import release_use, reserve_use
 from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
-from .schemas import SpeakingCheckOut
+from .schemas import SpeakingCheckOut, SpeakingHeardOut
 from ...health import wait_for_scorer
-from .scorer_client import UNAVAILABLE, scorer_for
+from .recognizer_client import recognizer_for
+from .scorer_client import UNAVAILABLE, UNAVAILABLE_HEARD, scorer_for
 
 router = APIRouter(tags=["speaking"], dependencies=[Depends(user_rate_limit)])
 MAX_BYTES = 1024 * 1024
@@ -80,11 +82,26 @@ def analyze(data: bytes) -> dict[str, Any]:
 
 
 QUOTA = "speaking.precise_scores_per_day"
+MAX_EXPECTED = 5
+
+
+def clean_expected(items: list[str]) -> list[str]:
+    """Candidate sentences as sent on: whitespace squeezed, blanks/duplicates dropped, ≤ 5, each ≤ 80 characters."""
+    out: list[str] = []
+    for t in items:
+        t = " ".join((t or "").split())[:MAX_TEXT_CHARS]
+        if any("가" <= c <= "힣" for c in t) and t not in out:
+            out.append(t)
+        if len(out) == MAX_EXPECTED:
+            break
+    return out
 
 
 @router.post(
     "/learners/{learner_id}/speaking/check",
-    dependencies=[Depends(user_limit("speaking.score")), Depends(user_limit("speaking.score.day"))],
+    dependencies=[
+        Depends(ip_limit("speaking.score.ip")), Depends(user_limit("speaking.score")), Depends(user_limit("speaking.score.day"))
+    ],
     response_model=SpeakingCheckOut,
     openapi_extra={"requestBody": {"content": {"audio/wav": {"schema": {"type": "string", "format": "binary"}}}, "required": True}},
 )
@@ -124,3 +141,46 @@ async def speaking_check(
         if reserved and (scored is None or scored.status != "scored"):
             await release_use(ctx, QUOTA)
     return SpeakingCheckOut(**stats, scorer=scored, reference_only=True)
+
+
+@router.post(
+    "/learners/{learner_id}/speaking/heard",
+    dependencies=[Depends(user_limit("speaking.score")), Depends(user_limit("speaking.score.day"))],
+    response_model=SpeakingHeardOut,
+    openapi_extra={"requestBody": {"content": {"audio/wav": {"schema": {"type": "string", "format": "binary"}}}, "required": True}},
+)
+async def speaking_heard(
+    request: Request,
+    expected: list[str] = Query(
+        default=[], max_length=5,
+        description="Sentences the learner was expected to say (the answer, or the likely answers; up to 5, each ≤ 80 characters).",
+    ),
+    learner: LearnerProfile = Depends(require_learner("speaking")),
+    ctx: Ctx = Depends(get_ctx),
+) -> SpeakingHeardOut:
+    """'이렇게 들렸어요' (conversation answers, free repetition): what was said, and with ``?expected=…`` (repeatable, ≤ 5) whether
+    it matches one of those sentences (``recognition.expected``: match / differ / unsure).
+
+    With the GPU recognizer configured (LIPLAB_RECOGNIZER_URL) the text is normal spelled Korean (``engine: "whisper"``) and the
+    verdict comes from reading the recording twice, freely and with the sentences as context. Without it the scorer's own CTC
+    reading is returned (``engine: "ctc"``, written as pronounced, **not reliable: do not show it**, no verdict). If a configured
+    recognizer is down the answer is ``abstain: "unavailable"``, never the CTC text. Same recording rules, gate, rate limits and daily
+    cap as ``/speaking/check``; not metered as a precise score. The text is derived from speech: returned here only, never
+    logged or stored; the expected sentences come in the query string, which the access-log filter drops."""
+    media = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if media not in ("audio/wav", "audio/x-wav", "audio/wave"):
+        raise AppError(415, "UNSUPPORTED_MEDIA")
+    data = await read_capped(request, MAX_BYTES)
+    try:
+        async with ctx.state.scoring_gate.slot(ctx.settings.scoring_wait_s):
+            stats = await asyncio.to_thread(ctx.state.speaking_analyzer, data)
+            recognizer = recognizer_for(ctx.state)
+            if getattr(recognizer, "configured", False):
+                result = await recognizer.recognize(data, clean_expected(expected))
+            elif await wait_for_scorer(request, ctx.settings.scorer_ready_wait_s) == "loading":
+                result = UNAVAILABLE_HEARD
+            else:
+                result = await scorer_for(ctx.state).recognize(data)
+    finally:
+        del data
+    return SpeakingHeardOut(**stats, recognition=result)

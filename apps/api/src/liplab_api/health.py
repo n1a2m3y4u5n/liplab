@@ -12,6 +12,27 @@ from . import ENGINE_VERSION, __version__
 
 router = APIRouter(tags=["system"])
 SCORER_CACHE_S = 5.0
+DB_CACHE_S = 1.0  # a liveness probe need not hit the DB on every call; cap it so a /health flood can't drain the pool
+
+
+async def db_ok_state(request: Request) -> bool:
+    """Is the database reachable? Cached ~1 s (like the scorer state) so an unauthenticated /health flood runs at most
+    about one ``SELECT 1`` per second instead of one per request — otherwise a probe loop drains the connection pool
+    (prod) or serialises on the single SQLite writer (dev). A dead DB is still noticed within the cache window, fast
+    enough for a load balancer that polls every several seconds."""
+    state = request.app.state
+    cached = getattr(state, "db_health_cache", None)
+    now = time.monotonic()
+    if cached and now - cached[0] < DB_CACHE_S:
+        return cached[1]
+    ok = True
+    try:
+        async with state.sessionmaker() as db:
+            await db.execute(text("SELECT 1"))
+    except Exception:  # noqa: BLE001 - reported, not raised
+        ok = False
+    state.db_health_cache = (now, ok)
+    return ok
 
 
 async def scorer_state(request: Request, max_age: float = SCORER_CACHE_S) -> str:
@@ -41,14 +62,24 @@ async def wait_for_scorer(request: Request, wait_s: float) -> str:
     return state
 
 
+async def recognizer_state(request: Request) -> str:
+    """``ready`` | ``loading`` | ``down`` | ``off`` (no GPU recognizer configured). Cached like the scorer's."""
+    state = request.app.state
+    cached = getattr(state, "recognizer_health_cache", None)
+    now = time.monotonic()
+    if cached and now - cached[0] < SCORER_CACHE_S:
+        return cached[1]
+    from .modules.speaking.recognizer_client import recognizer_for
+
+    client = recognizer_for(state)
+    result = await client.health() if hasattr(client, "health") else "off"
+    state.recognizer_health_cache = (now, result)
+    return result
+
+
 @router.get("/health")
 async def system_health(request: Request) -> Any:
-    db_ok = True
-    try:
-        async with request.app.state.sessionmaker() as db:
-            await db.execute(text("SELECT 1"))
-    except Exception:  # noqa: BLE001 - reported, not raised
-        db_ok = False
+    db_ok = await db_ok_state(request)
     pack = request.app.state.content
     body = {
         "status": "ok" if db_ok else "degraded",
@@ -56,6 +87,7 @@ async def system_health(request: Request) -> Any:
         "engine": ENGINE_VERSION,
         "db": "ok" if db_ok else "error",
         "scorer": await scorer_state(request),
+        "recognizer": await recognizer_state(request),
         "content": f"{pack.pack}@{pack.version}",
     }
     # 503 when the database is gone so a load balancer / Fly check takes the instance out of rotation.

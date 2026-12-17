@@ -31,7 +31,7 @@ export const TODAY = {
   go: 'ㅅ·ㅈ 듣기 5분 시작',
   review: { line: '복습 예약 · 공·콩 외 2짝', pairs: [['공과 콩', '거센소리'], ['ㅍ과 ㅂ', '입술소리'], ['ㅅ과 ㅆ', '된소리']] },
   types: [
-    { id: 'listen', name: '듣기', icon: 'ear', step: '3단계', to: '#/practice/listen/units' },
+    { id: 'listen', name: '듣기', icon: 'ear', step: '3단계', to: '#/practice/stages?t=listen' },
     { id: 'lips', name: '독화', icon: 'lips', step: '1단계', to: '#/practice/lipread' },
     { id: 'speak', name: '말하기', icon: 'mic', step: '선택', to: '#/practice/speak' },
     { id: 'talk', name: '상황 대화', icon: 'chat', step: '병원', to: '#/practice/situation' },
@@ -284,14 +284,13 @@ export const AUDIOGRAM_HZ = [250, 500, 1000, 2000, 4000, 8000];
 
 /* ── 기록·설정 (ia.md 2절, 4절) ──────────────────────────────────── */
 export const RECORD_TOOLS = [
-  { title: '어려웠던 말 모음', value: '6개', to: '#/records/hard-words', icon: 'notebook' },
-  { title: '병원에 보여 줄 보고서', value: '최근 4주', to: '#/records/report', icon: 'file' },
+  { title: '복습', value: '6개', to: '#/practice/review', icon: 'notebook' },
 ];
 export const SETTINGS_QUICK = ['글자 크게', '큰 버튼', '소리 없이 화면으로만', '기본 속도', '움직임 줄이기', '진동'];
 export const PLANS = [
   { title: '베타', line: '지금은 모든 기능이 무료예요.' },
   { title: '기본', line: '대화 카드와 소통 도구는 영구 무료예요.' },
-  { title: '플러스', line: '모든 연습과 기록 보고서' },
+  { title: '플러스', line: '모든 연습과 기록' },
   { title: '가족', line: '가족 4명까지 함께' },
   { title: '치료사', line: '숙제 배정과 진행 확인' },
   { title: '나눔', line: '형편에 맞춰 무료로 써요' },
@@ -326,7 +325,7 @@ export const WEEKLY_THEME = {
 };
 
 export const PLAY_GAMES = [
-  { id: 'quiz', title: '60초 입모양 퀴즈', tag: '입모양 연습 · 60초', best: '최고 14문제', illust: 'intro-feat-lipread', type: 'lips', href: '#/play/quiz' },
+  { id: 'quiz', title: '60초 독화 퀴즈', tag: '독화 연습 · 60초', best: '최고 14문제', illust: 'intro-feat-lipread', type: 'lips', href: '#/play/quiz' },
   { id: 'ball', title: '목소리 공 띄우기', tag: '높낮이 조절', best: '최고 180m', illust: 'intro-feat-speak', type: 'speak', href: '#/play/ball' },
   { id: 'situation', title: '소음 속 손님 응대', tag: '가게 8곳 · 소음', best: '가게 8곳 · 최고 12손님', illust: 'place-restaurant', type: 'talk', href: '#/play/cafe' },
 ];
@@ -366,5 +365,5 @@ export const EXPLORE_AREAS = [
   { id: 'bank', name: '은행·관공서', count: '36문항', icon: 'bank', href: '#/practice/situation?place=bank', type: 'listen' },
   { id: 'work', name: '직장·회의', count: '44문항', icon: 'users', href: '#/practice/situation?place=meeting', type: 'listen' },
   { id: 'phone', name: '전화·안내 방송', count: '32문항', icon: 'phone', href: '#/practice/situation?place=phone', type: 'lips' },
-  { id: 'daily', name: '교통·쇼핑·여행', count: '54문항', icon: 'car', href: '#/practice/listen/units', type: 'speak' },
+  { id: 'daily', name: '교통·쇼핑·여행', count: '54문항', icon: 'car', href: '#/practice/stages?t=listen', type: 'speak' },
 ];

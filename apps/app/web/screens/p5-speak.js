@@ -6,11 +6,15 @@ import { nQuit, nProgress, setNProgress, nRound, nButton, nIcon, appear, esc } f
 import { nFacePlayer, bindFace } from '../nd-face.js';
 import { toast } from '../components.js';
 import { haptic, setRecording } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { SPEAK_SESSION_ITEMS } from './practice-extra.js';
-import { stop as stopTts, preload, getKnownDuration } from '../tts-play.js';
-import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot } from '../speak-rec.js';
+import { stop as stopTts, preload, getKnownDuration, say } from '../tts-play.js';
+import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot, RETRY_WAIT_MS, RETRY_MAX } from '../speak-rec.js';
 import { beginSession, logAttempt, recordVoice } from '../learn-store.js';
+import { mountReportCorner } from '../feedback-ui.js';
+import { questionId } from '../feedback-plan.js';
 import { speakLog, BAND_LABEL } from './p8-complete.js';
+import { recheckView, noMarkLine, paceOf, loudOf } from '../speak-feedback.js';
 
 export const nd = true;
 
@@ -72,19 +76,24 @@ function scoreHTML(r) {
   if (BAND_LABEL[r.band]) return `<span class="n-t-body-b n-c-sub">참고 점수</span><strong class="n-t-card">${BAND_LABEL[r.band]}</strong>`;
   return '';
 }
-/* '다시 들어 볼 소리'(결정 0030): 점수 없이, 서버가 가리킨 글자 하나에 밑줄 + 한 줄 제안. 맞다 틀리다는 말하지 않는다 */
-const RE_PART = { o: '첫소리', n: '모음', c: '받침' };
+/** 점수가 안 나왔을 때: 이유와 할 일을 점수 자리에 그대로 남긴다(알림만으로는 금방 사라져 '채점이 안 된다'로 보였다) */
+function noteHTML(r) {
+  if (!r?.text) return '';
+  return `<span class="n-t-body-b n-c-sub">참고 점수를 못 냈어요</span><span class="nspk-note n-t-body">${esc(r.text)}</span>`;
+}
+/* '다시 들어 볼 소리'(결정 0030, FEEDAUD 12-17): 서버가 가리킨 글자 하나에 밑줄, 아래 칸에 '앱에는 ㅅ이 ㄷ처럼 들렸어요' 한 줄과
+   그 부분 내 소리·본보기·입 모양 견주기. 글자가 없으면 아무 글자도 짚지 않는다(거짓 표시를 줄이는 채점기 문턱 그대로). 맞다 틀리다는 말하지 않는다 */
 function clearRecheck() {
   const line = document.getElementById('nspk-line');
   line?.querySelectorAll('.nspk-re').forEach((el) => el.replaceWith(document.createTextNode(el.textContent)));
   line?.normalize();
-  document.querySelectorAll('.nspk-re-msg').forEach((el) => el.remove());
 }
+/** 문장 줄에서 n번째 한글 음절에 밑줄. 찾으면 true */
 export function markRecheck(res) {
   clearRecheck();
   const hit = res?.recheck?.[0];
   const line = document.getElementById('nspk-line');
-  if (!hit || !line) return '';
+  if (!hit || !line) return false;
   let n = 0; let found = null;
   const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node && !found; node = walker.nextNode()) {
@@ -93,22 +102,29 @@ export function markRecheck(res) {
       if (/[가-힣]/.test(txt[i])) { if (n === hit.syllable) { found = { node, i }; break; } n += 1; }
     }
   }
-  if (!found) return '';
+  if (!found) return false;
   const { node, i } = found; const ch = node.nodeValue[i];
   const after = node.splitText(i + 1); node.splitText(i);
   const mark = document.createElement('span'); mark.className = 'nspk-re'; mark.textContent = ch;
   after.parentNode.insertBefore(mark, after); node.nextSibling?.remove?.();
-  const part = RE_PART[String(hit.token || '')[0]] || '소리';
-  const msg = document.createElement('span'); msg.className = 'nspk-re-msg n-t-body n-c-sub';
-  msg.textContent = `‘${ch}’의 ${part}를 한 번 더 들어 볼까요?`;
-  document.getElementById('nspk-score')?.appendChild(msg);
-  return msg.textContent;
+  return true;
+}
+/** 말한 뒤 아래 칸: 글자 한 줄(참고) + 단추 + 크기·빠르기 */
+function fbHTML(view, note, meta) {
+  const btns = view ? `<div class="nspk-fb__btns">
+      <button type="button" class="n-btn is-white nspk-fb__btn" id="nspk-fb-mine" aria-label="‘${esc(view.ch)}’ 부분 내 목소리 듣기">${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}<span>내 ‘${esc(view.ch)}’</span></button>
+      <button type="button" class="n-btn is-white nspk-fb__btn" id="nspk-fb-model" aria-label="본보기 ‘${esc(view.word)}’ 듣기, 기계 생성 음성">${nIcon('sound')}<span>본보기<span class="nspk-fb__q"> ‘${esc(view.word)}’</span></span></button>
+      ${view.altCh ? `<a class="n-btn is-white nspk-fb__btn" href="#/practice/lipread/compare?a=${encodeURIComponent(view.ch)}&amp;b=${encodeURIComponent(view.altCh)}" aria-label="${esc(`${view.ch}, ${view.altCh} 입 모양 견주기`)}">${nIcon('lips')}<span><span class="nspk-fb__q">${esc(view.ch)}·${esc(view.altCh)} </span>입 모양</span></a>` : ''}
+    </div>` : '';
+  const one = view ? view.line : note;
+  return `${one ? `<p class="nspk-fb__line n-t-body"><span class="nspk-fb__tag">참고</span> ${esc(one)}</p>` : ''}${btns}${meta ? `<p class="nspk-fb__meta n-t-body">${esc(meta)}</p>` : ''}`;
 }
 function actHTML(st, r) {
   if (st === 'nomic') return `<h2 class="n-t-card">마이크를 쓸 수 없어요</h2><div class="n-btns">${nButton({ label: '건너뛰기', id: 'nspk-skip' })}${nButton({ label: '마이크 켜기', kind: 'main', id: 'nspk-mic-on' })}</div>`;
   if (st === 'rec') return `<div class="nspk-mic">${nRound({ id: 'nspk-stop', label: '녹음 멈추기', icon: 'stop', kind: 'recording' })}</div>`;
   if (st === 'after') {
     return `<div class="nspk-act__row"><button type="button" class="nspk-hear" id="nspk-hear" aria-label="내 목소리 듣기">${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}<span>내 목소리</span><i aria-hidden="true"></i></button><p class="nspk-score" id="nspk-score">${scoreHTML(r)}</p></div>
+      <div class="nspk-fb" id="nspk-fb" hidden></div>
       <div class="n-btns">${nButton({ label: '다시 말하기', id: 'nspk-again' })}${nButton({ label: '다음', kind: 'main', id: 'nspk-next' })}</div>`;
   }
   return `<div class="nspk-mic">${nRound({ id: 'nspk-start', label: '말하기 시작', icon: 'mic' })}</div>`;
@@ -168,7 +184,7 @@ function trimQuiet(samples) {
 
 export function mount(root, ctx) {
   const $ = (s) => root.querySelector(s);
-  let idx = 0; let st = 'ready'; let gone = false; let seq = 0; let told = false; let opening = false;
+  let idx = 0; let st = 'ready'; let gone = false; let seq = 0; let told = false; let opening = false; let step = () => {};
   let rec = null; let offPitch = null; let levels = [];
   let take = null; // 지금 문장에서 마지막으로 말한 것 { entry, ms, result, logged }
   let audio = null;
@@ -177,6 +193,7 @@ export function mount(root, ctx) {
   beginSession('speak');
   preload(ITEMS.map(textOf));
   const face = bindFace($('#nspk-face'), { text: () => textOf(ITEMS[idx]), sound: true, autoplay: false });
+  const offReport = mountReportCorner(root, () => ({ kind: 'speak', id: questionId('speak', textOf(ITEMS[idx])) })); // 구석 '이 문제 알리기'
   const modelBtn = $('#nspk-face [data-n-play]');
   const tell = (t) => { $('#nspk-say').textContent = t; };
 
@@ -200,14 +217,16 @@ export function mount(root, ctx) {
     if (next === 'after' || next === 'nomic') appear($('#nspk-act'), { y: 0, ms: 180 });
   };
   const stopMine = () => { if (audio) { audio.pause(); audio = null; } $('#nspk-hear')?.classList.remove('is-playing'); };
-  const quiet = () => { if (face.isPlaying()) face.stop(); else stopTts(); stopMine(); };
+  let seg = null; // 글자 부분 재생 { ac, src }
+  const stopSeg = () => { if (seg) { const x = seg; seg = null; try { x.src.stop(); } catch { /* 이미 멈춤 */ } try { x.ac.close(); } catch { /* 이미 닫힘 */ } } $('#nspk-fb-mine')?.classList.remove('is-playing'); };
+  const quiet = () => { if (face.isPlaying()) face.stop(); else stopTts(); stopMine(); stopSeg(); };
 
   /* 말한 것을 기록에 한 번만 남긴다. 참고 점수가 나오기 전에 넘어가도 빠지지 않게 */
   const commit = (t) => {
     if (!t || t.logged) return;
     t.logged = true;
     const band = t.result?.band;
-    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: band ? { band } : {} });
+    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: band ? { band } : {}, heard: typeof t.result?.heard === 'string' ? t.result.heard : '' });
   };
 
   async function start() {
@@ -249,12 +268,13 @@ export function mount(root, ctx) {
     setRecording(false);
     if (gone || my !== seq) { URL.revokeObjectURL(got.url); return; }
     if (got.durationMs < 400) {
-      URL.revokeObjectURL(got.url); clearChart(); setAct('ready'); toast('너무 짧게 녹음됐어요. 한 번 더 말해 볼까요?');
+      URL.revokeObjectURL(got.url); clearChart(); setAct('ready'); toast('너무 짧게 녹음됐어요. 한 번 더 말해 볼까요?', { icon: 'info' });
       return;
     }
     let entry = speakLog.find((x) => x.text === text);
-    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
-    const mine = { entry, ms: got.durationMs, result: { kind: 'checking' }, logged: false };
+    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; delete entry.re; delete entry.note; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
+    const mine = { entry, ms: got.durationMs, result: { kind: 'checking' }, logged: false, samples: null, meta: '', view: null };
+    const avgLevel = levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : null;
     take = mine;
     drawVol(levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : got.peak || null);
     setAct('after', mine.result); tell('녹음을 마쳤어요');
@@ -265,21 +285,50 @@ export function mount(root, ctx) {
       commit(mine);
       if (take !== mine || st !== 'after') return;
       const html = scoreHTML(res);
-      $('#nspk-score').innerHTML = html;
-      const reMsg = markRecheck(res);
+      const box = $('#nspk-score');
+      box.innerHTML = html || noteHTML(res);
+      box.classList.toggle('is-note', !html);
+      box.dataset.kind = res.kind || '';
+      // 어느 글자·어느 소리(참고): 화면 줄에서 그 글자를 찾았을 때만 말한다
+      const view = recheckView(text, res.recheck?.[0]);
+      const shownView = view && markRecheck(res) ? view : null;
+      const note = shownView ? '' : noMarkLine(res);
+      const meta = [loudOf(avgLevel, res.level)?.text, mine.meta].filter(Boolean).join(' · ');
+      mine.view = shownView;
+      if (take === mine || entry.url === got.url) { entry.re = shownView ? shownView.line : ''; entry.note = note; }
+      const fb = $('#nspk-fb');
+      if (fb) {
+        fb.innerHTML = fbHTML(shownView, note, meta); fb.hidden = !fb.innerHTML.trim();
+        if (!fb.hidden) {
+          appear(fb, { y: 0, ms: 180 });
+          // 휴대폰: 아래 칸이 생겨 '다음' 단추가 화면 밖으로 밀리면 거기까지만 살짝 내린다
+          const nb = $('#nspk-next');
+          if (nb && nb.getBoundingClientRect().bottom > innerHeight) nb.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+      }
+      const reMsg = shownView?.line || note;
       if (html) { haptic(res.band === 'low' ? 'select' : 'ok'); tell(`참고 점수 ${typeof res.score === 'number' ? `${res.score}점` : BAND_LABEL[res.band]}${reMsg ? `. ${reMsg}` : ''}`); return; }
       tell(res.text || '');
       // 서버나 로그인 때문에 점수가 없을 때는 한 번만, 다시 말하면 되는 때는 그때마다 알린다
       const once = res.kind === 'down' || res.kind === 'login' || res.kind === 'off';
-      if (res.text && !(once && told)) { toast(res.text); told = told || once; }
+      if (res.text && !(once && told)) { toast(res.text, { icon: 'info' }); told = told || once; }
     };
     let wav = null;
     try { wav = await toWav16k(got.blob); } catch { put({ kind: 'invalid', text: '녹음을 읽지 못했어요. 한 번 더 말해 볼까요?' }); return; }
     try { recordVoice(voiceSnapshot(wav.samples, text)); } catch { /* 목소리 기록(첫 녹음·최근 녹음)은 덤 */ }
-    const pts = pointsOf(pitchPath(trimQuiet(wav.samples)).d);
+    mine.samples = wav.samples; // 밑줄 친 글자 부분만 다시 들을 때 쓴다(이 화면에서만, 남기지 않는다)
+    const spoken = trimQuiet(wav.samples);
+    mine.meta = paceOf(spoken.length / 16000, getKnownDuration(text))?.text || '';
+    const pts = pointsOf(pitchPath(spoken).d);
     if (pts.length && !gone && take === mine && st === 'after') drawMine(pts);
-    let res;
-    try { res = await checkSentence(wav.bytes, text); } catch { res = { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' }; }
+    const ask = async () => { try { return await checkSentence(wav.bytes, text); } catch { return { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' }; } };
+    let res = await ask();
+    // 채점기가 막 켜지는 중이거나 바쁠 때: 같은 녹음으로 잠시 뒤 다시 물어본다(점수 자리에는 '살펴보는 중'이 이어진다)
+    for (let n = 0; n < RETRY_MAX && res.retry; n += 1) {
+      await new Promise((ok) => { setTimeout(ok, RETRY_WAIT_MS); });
+      if (gone || take !== mine || st !== 'after') return;
+      res = await ask(); // eslint-disable-line no-await-in-loop
+    }
     put(res);
   }
 
@@ -293,21 +342,50 @@ export function mount(root, ctx) {
     btn.classList.add('is-playing');
     const done = () => { if (audio === a) { audio = null; btn.classList.remove('is-playing'); } };
     a.onended = done;
-    a.play().catch(() => { if (audio === a) toast('녹음을 재생하지 못했어요'); done(); });
+    a.play().catch(() => { if (audio === a) toast('녹음을 재생하지 못했어요', { icon: 'info' }); done(); });
   };
 
+  /* 밑줄 친 글자 부분만 내 목소리로: 채점기가 준 구간(t0~t1) 앞뒤를 조금 넉넉히 */
+  const hearPart = () => {
+    if (seg) { stopSeg(); return; }
+    quiet();
+    const s = take?.samples; const hit = take?.result?.recheck?.[0];
+    if (!s || !hit) return;
+    const sr = 16000; const pad = 0.3;
+    const a = typeof hit.t0 === 'number' ? Math.max(0, Math.floor((hit.t0 - pad) * sr)) : 0;
+    const b = typeof hit.t1 === 'number' ? Math.min(s.length, Math.ceil((hit.t1 + pad) * sr)) : s.length;
+    if (b - a < 800) return;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = ac.createBuffer(1, b - a, sr); buf.copyToChannel(s.subarray(a, b), 0);
+      const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+      const me = { ac, src }; seg = me;
+      $('#nspk-fb-mine')?.classList.add('is-playing');
+      src.onended = () => { if (seg === me) stopSeg(); };
+      src.start();
+    } catch { toast('녹음을 재생하지 못했어요', { icon: 'info' }); stopSeg(); }
+  };
+  const hearModel = () => { const v = take?.view; if (!v) return; quiet(); say(v.word); };
+
   const next = () => {
+    if (stepBusy()) return;
     quiet(); commit(take); take = null; seq += 1;
     haptic('select');
-    if (idx >= ITEMS.length - 1) { ctx.go(speakLog.length ? '#/practice/complete?from=speak' : '#/practice'); return; }
-    idx += 1;
-    const it = ITEMS[idx];
-    setNProgress($('#nspk-progress'), idx + 1, ITEMS.length);
-    $('#nspk-line').innerHTML = lineHTML(it);
-    $('#nspk-board').innerHTML = chartHTML(it);
-    appear($('#nspk-line')); appear($('#nspk-board'));
-    face.setText(textOf(it));
-    setAct(st === 'nomic' ? 'nomic' : 'ready');
+    // 문장 사이 전환 화면(nd-step.js): 덮인 동안 다음 문장을 그린다
+    if (idx >= ITEMS.length - 1) { step = stepTo({ last: true, swap: () => ctx.go(speakLog.length ? '#/practice/complete?from=speak' : '#/practice') }); return; }
+    step = stepTo({
+      n: idx + 2, total: ITEMS.length,
+      swap: () => {
+        if (gone) return;
+        idx += 1;
+        const it = ITEMS[idx];
+        setNProgress($('#nspk-progress'), idx + 1, ITEMS.length);
+        $('#nspk-line').innerHTML = lineHTML(it);
+        $('#nspk-board').innerHTML = chartHTML(it);
+        face.setText(textOf(it));
+        setAct(st === 'nomic' ? 'nomic' : 'ready');
+      },
+    });
   };
   const micOn = async () => {
     haptic('select');
@@ -321,7 +399,7 @@ export function mount(root, ctx) {
     setAct('ready');
   };
 
-  const ACT = { 'nspk-start': start, 'nspk-stop': finish, 'nspk-again': start, 'nspk-next': next, 'nspk-skip': next, 'nspk-mic-on': micOn, 'nspk-hear': hear };
+  const ACT = { 'nspk-start': start, 'nspk-stop': finish, 'nspk-again': start, 'nspk-next': next, 'nspk-skip': next, 'nspk-mic-on': micOn, 'nspk-hear': hear, 'nspk-fb-mine': hearPart, 'nspk-fb-model': hearModel };
   const onClick = (e) => { const b = e.target.closest('#nspk-act button'); if (b) ACT[b.id]?.(); };
   const onKey = (e) => {
     if (document.querySelector('#overlay-root .n-over, #overlay-root .scrim') || e.target.closest?.('button, a, input, textarea')) return;
@@ -343,12 +421,12 @@ export function mount(root, ctx) {
   }
 
   return () => {
-    gone = true; seq += 1;
+    gone = true; seq += 1; step(); offReport();
     commit(take);
     setRecording(false);
     offPitch?.();
     try { rec?.cancel(); } catch { /* 이미 멈춤 */ }
-    stopMine(); face.destroy(); stopTts();
+    stopMine(); stopSeg(); face.destroy(); stopTts();
     root.removeEventListener('click', onClick);
     document.removeEventListener('keydown', onKey);
   };

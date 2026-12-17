@@ -58,7 +58,7 @@ export function installExhibitStyle() {
   if (document.getElementById('exh-style')) return;
   const st = document.createElement('style');
   st.id = 'exh-style';
-  st.textContent = '.theme-fab,#btn-theme-switcher,.au-dev-tag,.howto-hide,#s6-del-panel,#s6-json,#s6-csv{display:none !important}'
+  st.textContent = '.au-dev-tag,.howto-hide,#s6-del-panel,#s6-json,#s6-csv{display:none !important}'
     + '.v4-hub-lanes.is-two{grid-template-columns:minmax(0,1fr) !important}';
   document.head.appendChild(st);
 }
@@ -91,8 +91,19 @@ function baseLs() {
   return out;
 }
 
+/** 전시 모드가 시안 기록을 넣어 둔 표시. 실제 서비스 모드로 열렸을 때 이 표시가 있으면 시안 기록을 지운다 */
+export const SEEDED_MARK = 'liplab.exh.seeded';
+export function purgeSeededRecords() {
+  try {
+    if (localStorage.getItem(SEEDED_MARK) !== '1') return false;
+    for (const k of Object.keys(localStorage)) if (k.startsWith('liplab.')) localStorage.removeItem(k);
+    return true;
+  } catch { return false; }
+}
+
 export function applyBaseRecords({ overwrite = false } = {}) {
   try {
+    localStorage.setItem(SEEDED_MARK, '1');
     for (const [k, v] of Object.entries(baseLs())) {
       if (overwrite || localStorage.getItem(k) === null) localStorage.setItem(k, v);
     }

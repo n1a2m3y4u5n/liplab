@@ -11,12 +11,14 @@ from datetime import timedelta
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from ...config import Settings
 from ...deps import Ctx, token_hash
 from ...errors import AppError
 from ...ids import utcnow, uuid7
 from ...security.crypto import blind_index
+from ...security.device import request_device
 from ...security.keyring import OWNER_LEARNER, OWNER_USER
 from ...security.passwords import check_policy
 from ...security.ratelimit import ip_subject
@@ -25,10 +27,21 @@ from ..learners.service import create_learner
 from ..privacy.service import record_consent
 from .models import AuthIdentity, AuthSession, LoginAttempt, User
 
-TERMS_VERSION = "2026-12"
+TERMS_VERSION = "2026-12-15-3"  # 이용약관·개인정보 처리방침 판(modules/legal/pages.py VERSIONS 의 key 와 같게)
+
+# A social sign-in that returns no email (Kakao without the email consent) still needs a unique, never-mailed address for
+# the account row. It is shown to nobody: user_out hides it and account deletion asks for DELETE_CONFIRM_WORD instead.
+PLACEHOLDER_EMAIL_DOMAIN = "social.liplab.local"
+DELETE_CONFIRM_WORD = "삭제"
 
 
-async def create_session(db: AsyncSession, settings: Settings, user_id: uuid.UUID, client: str) -> tuple[AuthSession, str]:
+def is_placeholder_email(email: str | None) -> bool:
+    return bool(email) and email.strip().lower().endswith("@" + PLACEHOLDER_EMAIL_DOMAIN)
+
+
+async def create_session(
+    db: AsyncSession, settings: Settings, user_id: uuid.UUID, client: str, request: Request | None = None
+) -> tuple[AuthSession, str]:
     """256-bit opaque token; only its SHA-256 is stored. Keeps at most N live sessions (oldest revoked)."""
     token = secrets.token_urlsafe(32)
     now = utcnow()
@@ -41,6 +54,7 @@ async def create_session(db: AsyncSession, settings: Settings, user_id: uuid.UUI
         last_seen_at=now,
         idle_expires_at=now + timedelta(days=settings.session_idle_days),
         expires_at=now + timedelta(days=settings.session_absolute_days),
+        device_name=request_device(request, client),
     )
     db.add(session)
     await db.flush()
@@ -120,7 +134,7 @@ async def signup(ctx: Ctx, email: str, password: str, kind: str, client: str, di
         await record_consent(ctx.db, user_id, consent_kind, TERMS_VERSION, True)
     if kind == "self":
         await create_learner(ctx.db, ctx.keys, user_id, "self", display_name or "나")
-    session, token = await create_session(ctx.db, settings, user_id, client)
+    session, token = await create_session(ctx.db, settings, user_id, client, request=ctx.request)
     try:
         await ctx.db.commit()
     except IntegrityError as exc:  # concurrent sign-up with the same email
@@ -179,7 +193,7 @@ async def login(ctx: Ctx, email: str, password: str, client: str):
     if user.status != "active":
         await ctx.db.commit()
         raise AppError(403, "ACCOUNT_PENDING_DELETION")
-    session, token = await create_session(ctx.db, ctx.settings, user.id, client)
+    session, token = await create_session(ctx.db, ctx.settings, user.id, client, request=ctx.request)
     await ctx.db.commit()
     await ctx.audit("auth.login", actor_id=user.id, target=f"user:{user.id}", detail={"client": client})
     return user, session, token
@@ -254,3 +268,55 @@ async def revoke_all(db: AsyncSession, user_id: uuid.UUID) -> int:
         update(AuthSession).where(AuthSession.user_id == user_id, AuthSession.revoked_at.is_(None)).values(revoked_at=utcnow())
     )
     return result.rowcount or 0
+
+
+async def change_password(ctx: Ctx, current_password: str, new_password: str) -> tuple[int, AuthSession | None, str | None]:
+    """Signed-in password change. Returns (other sessions revoked, new web session or None, its raw token or None).
+
+    The current password goes through ``verify_credentials`` so it counts toward the same login lock (5 per network,
+    50 per account per window) as a login: a stolen session cannot be used to guess the password here. The new password
+    follows the sign-up policy. Every other session of the user is revoked, which also kills their refresh tokens (rotate
+    refuses a revoked session) and access tokens (every request loads the session row). A web cookie session is replaced
+    by a fresh one (a copied cookie dies too); an app device keeps its session and tokens."""
+    p = ctx.principal
+    assert p is not None
+    user = p.user
+    if not user.password_hash:  # social-only account: the row is hidden in the app, nothing to change
+        raise AppError(409, "NO_PASSWORD")
+    email = await user_email(ctx, user)
+    # The policy is public, so check it before spending a lock attempt on the current password.
+    check_policy(new_password, None if is_placeholder_email(email) else email)
+    try:
+        await verify_credentials(ctx, email, current_password)
+    except AppError as exc:
+        if exc.code == "INVALID_CREDENTIALS":
+            raise AppError(403, "REAUTH_FAILED") from exc
+        raise
+    await ctx.db.commit()  # keep the cleared lock counters even if the change stops below
+    if hmac.compare_digest(current_password.encode(), new_password.encode()):
+        raise AppError(422, "SAME_PASSWORD")
+    new_hash = await ctx.state.passwords.hash(new_password)
+    now = utcnow()
+    async with ctx.state.user_locks.get(user.id):
+        user = await ctx.db.get(User, user.id)
+        assert user is not None
+        user.password_hash = new_hash
+        keep = p.session.id if p.session.client != "web" else None
+        q = update(AuthSession).where(AuthSession.user_id == user.id, AuthSession.revoked_at.is_(None))
+        if keep is not None:
+            q = q.where(AuthSession.id != keep)
+        result = await ctx.db.execute(q.values(revoked_at=now))
+        revoked = result.rowcount or 0
+        new_session: AuthSession | None = None
+        token: str | None = None
+        if keep is None:  # web: the old cookie is revoked above, hand this browser a fresh one
+            revoked = max(0, revoked - 1)
+            new_session, token = await create_session(ctx.db, ctx.settings, user.id, "web", request=ctx.request)
+        await ctx.db.commit()
+    await ctx.audit(
+        "auth.password_change", actor_id=user.id, target=f"user:{user.id}",
+        detail={"client": p.session.client, "revoked_others": revoked},
+    )
+    # No notice mail: no flow sends mail (사장님 결정 2026-12-14, tests/test_log_privacy.py).
+    return revoked, new_session, token
+

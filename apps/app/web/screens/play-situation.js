@@ -1,10 +1,15 @@
 // G3 · 손님 응대 (피그마 '놀이' 94:14521 시작 · 92:8494 주문받기 · 92:15532 설정 · 94:14744 끝)
 // 가게 여덟 곳의 손님 말을 시끄러운 곳에서 알아듣는다. 두 명마다 소음이 커지고 말이 빨라진다. 세 번 틀리면 끝난다.
 // 자막은 꺼진 채로 시작하고(답이 먼저 보이지 않게), 답을 고른 뒤에는 손님이 한 말을 글로 보여 준다.
-import { nButton, nQuit, nAnswer, markAnswer, nPick, nSwitchRow, esc, appear } from '../nd.js';
+// 가게는 고르지 않는다: 안 해 본 가게·최근에 안 한 가게·헷갈린 소리를 보고 자동으로 고르고 '다른 가게로'만 남긴다.
+// 단계(?stage=1~4, docs/app/curriculum-ui.md)는 시작 소음 단계다. 없으면 추천 단계.
+import { nButton, nQuit, nAnswer, markAnswer, afterAnswer, nSwitchRow, esc, appear } from '../nd.js';
 import { nFacePlayer, faceSpeed } from '../nd-face.js';
 import { haptic } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { SITUATION_LIST } from './play-gm1-data.js';
+import { stageFor, stageTag, logRound, pickPlace, recentOf } from '../curriculum.js';
+import { TOP_CONFUSED } from './dc3-extra.js';
 import { getBest, setBest, preloadSpeech, createAmbientNoise } from './play-gm1-shared.js';
 import {
   PERSON, NOISE_WORD, setAll, nLives, setLives, nRules, nBest, playStart, playDone, nWords, bindWords,
@@ -14,8 +19,6 @@ import {
 export const nd = true;
 
 const EXIT = '#/play';
-const OK_MS = 1600;
-const MISS_MS = 3200;
 const STAGE_CFG = [
   { stage: 1, rate: 0.9, noiseLv: 0, k: 0.3 },
   { stage: 2, rate: 1.0, noiseLv: 1, k: 1 },
@@ -37,14 +40,21 @@ const rest = (text, pre) => (pre ? text.slice(pre.length + 1) : text);
 const man = (cx, cy, r, top, w, fill) => `<g fill="${fill}"><circle cx="${cx}" cy="${cy}" r="${r}"/><path d="M${cx - w / 2} ${top + w / 2}A${w / 2} ${w / 2} 0 0 1 ${cx + w / 2} ${top + w / 2}V1500H${cx - w / 2}Z"/></g>`;
 const queue = (cls, w, y, first, others) => `<svg class="${cls}" viewBox="0 ${y} ${w} 800">${man(...first, 'var(--n-ink)')}${others.map((o) => man(...o, 'var(--n-blue-soft)')).join('')}</svg>`;
 const START_ART = `<div class="npl-order-art" aria-hidden="true"><div class="npl-order-say"><span class="npl-say__first">따뜻한${NOISE_WORD}</span><span>두 잔이요</span></div><div class="npl-queue">${queue('npl-big', 880, 640, [238, 707, 67, 797, 238], [510, 700, 890].map((x) => [x, 750, 51, 818, 180]))}${queue('npl-small npl-notphone', 834, 531, [198, 583, 52, 653, 186], [410, 558, 708].map((x) => [x, 617, 40, 671, 143]))}${queue('npl-onlyphone', 390, 295, [82, 317, 22, 346, 76], [199, 269, 339].map((x) => [x, 329, 17, 352, 61]))}</div></div>`;
-const startHtml = (sit) => {
+/** 가게 자동 고르기: 안 해 본 가게 → 최근에 안 한 가게, 내 헷갈린 소리가 자주 나오는 가게에 점수. not: 빼고 고를 가게 */
+const weak = () => [...new Set(TOP_CONFUSED.flatMap((c) => [c.a, c.b]).filter((x) => /^[ㄱ-ㅣ]$/.test(x || '')))];
+function autoSit(not = []) {
+  const p = pickPlace(SITUATION_LIST.map((x) => ({ id: x.id, text: x.items.map((it) => it.t).join(' ') })), { recent: recentOf('order'), weak: weak(), not });
+  return findSit(p?.id) || SITUATION_LIST[0];
+}
+const startHtml = (sit, stage) => {
   const best = getBest(`sit_${sit.id}`, 0);
   return playStart({
     title: '손님 응대', exit: EXIT, art: START_ART, h: 372, ht: 700, cls: 'npl-order-start',
+    under: `<p class="npl-stagetag n-t-body-b">${esc(stageTag('order', stage))}</p>`,
     parts: [
       `<div id="gs-best">${best > 0 ? nBest({ label: `${sit.shortName} 최고 기록`, value: `${best}명` }) : ''}</div>`,
-      `<div><h2 class="npl-label n-t-body-b">가게 고르기</h2>${nPick({ id: 'gs-shop', cls: 'npl-shops', label: '가게 고르기', value: sit.id, options: SITUATION_LIST.map((s) => ({ value: s.id, label: s.shortName })) })}</div>`,
-      `<div class="npl-go">${nRules([{ text: '손님이 늘수록 주변이 시끄러워져요', pc: true }, '세 번 틀리면 끝나요'])}<div class="npl-acts">${nButton({ label: `${sit.shortName}에서 시작`, kind: 'main', id: 'gs-start' })}</div></div>`,
+      `<div class="npl-shopnow"><p class="n-t-body"><span id="gs-shopname" class="n-t-card">${esc(sit.shortName)}</span> 손님을 맞이해요.</p>${nButton({ label: '다른 가게로', kind: 'white', icon: 'again', id: 'gs-reroll' })}</div>`,
+      `<div class="npl-go">${nRules([{ text: '손님이 늘수록 주변이 시끄러워져요', pc: true }, '소리는 편한 크기로 맞춰요', '세 번 틀리면 끝나요'])}<div class="npl-acts">${nButton({ label: `${sit.shortName}에서 시작`, kind: 'main', id: 'gs-start' })}</div></div>`,
     ],
   });
 };
@@ -73,15 +83,19 @@ const peopleRow = ({ served, best, prev }) => {
   return `<div class="npl-people${prev ? ' has-prev' : ''}${total > 12 ? ' is-many' : ''}" role="img" aria-label="이번 ${served}명${best > served ? `, 최고 ${best}명` : ''}">${Array.from({ length: total }, (_, i) => `${prev && i === prev ? '<b></b>' : ''}<span${i < served ? ' class="is-on"' : ''}>${PERSON}</span>`).join('')}</div>`;
 };
 
-const firstSit = (ctx) => findSit(ctx?.query?.get('sit') || '') || SITUATION_LIST[0];
-export const render = (ctx) => `<div id="gs-slot">${startHtml(firstSit(ctx))}</div>`;
+const firstSit = (ctx) => findSit(ctx?.query?.get('shop') || ctx?.query?.get('sit') || '') || autoSit();
+let firstShop = null;
+export const render = (ctx) => { firstShop = firstSit(ctx); return `<div id="gs-slot">${startHtml(firstShop, stageFor(ctx, 'order'))}</div>`; };
 
 export function mount(root, ctx) {
   const slot = root.querySelector('#gs-slot');
-  let sit = firstSit(ctx);
+  let sit = firstShop || firstSit(ctx);
+  const stage = stageFor(ctx, 'order');
+  const base = (stage - 1) * 2; // 시작 소음 단계: 두 명마다 한 단계 오르는 규칙에서 그만큼 앞에서 시작
+  const cfg = () => getStageCfg(served + base);
   let phase = 'start'; let pool = []; let idx = 0; let served = 0; let lives = 3;
   let captionOn = false; let locked = false; let inSettings = false; let face = null; let timer = 0; let pre = '';
-  let missed = [];
+  let missed = []; let hold = () => {}; let lastOk = true; let step = () => {};
   const noise = createAmbientNoise();
   const $ = (s) => slot.querySelector(s);
   const item = () => pool[idx % pool.length];
@@ -89,28 +103,29 @@ export function mount(root, ctx) {
 
   const buildOrderPool = (s) => {
     const out = [];
-    for (let b = 1; b <= 4; b += 1) {
+    for (const b of [1, 2, 3, 4].map((x) => ((x - 1 + stage - 1) % 4) + 1)) { // 시작 단계의 손님부터
       const part = s.items.filter((it) => it.b === b);
       for (let i = part.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [part[i], part[j]] = [part[j], part[i]]; }
       out.push(...part);
     }
     return out.length ? out : s.items.slice();
   };
-  const clear = () => { clearTimeout(timer); timer = 0; noise.setLevel(0); face?.destroy(); face = null; };
+  const clear = () => { hold(); clearTimeout(timer); timer = 0; noise.setLevel(0); face?.destroy(); face = null; };
 
   const showStart = () => {
     clear(); phase = 'start';
-    slot.innerHTML = startHtml(sit);
+    slot.innerHTML = startHtml(sit, stage);
     window.scrollTo(0, 0); appear(slot.firstElementChild);
   };
   const showResult = () => {
     clear(); phase = 'result';
     const prev = getBest(`sit_${sit.id}`, 0); const isNew = served > 0 && setBest(`sit_${sit.id}`, served);
     if (served > 0) setBest('situation', served);
+    if (served + missed.length > 0) logRound({ k: 'order', s: stage, n: served + missed.length, ok: served, x: sit.id });
     const rows = missed.slice(0, 3).map((m) => ({ text: m.t, note: `${withEul(m.picked)} 골랐어요` }));
     slot.innerHTML = playDone({
       title: isNew ? '새 최고 기록이에요!' : served ? '차분히 맞이했어요!' : '천천히 감을 잡았어요',
-      under: `<p class="npl-done__under n-t-body-b">소음 ${getStageCfg(served).stage}단계까지 갔어요</p>`,
+      under: `<p class="npl-done__under n-t-body-b">소음 ${cfg().stage}단계까지 갔어요</p>`,
       big: served ? `${served}명` : '', unit: served ? '맞이했어요' : '',
       best: prev ? `${sit.shortName} ${isNew ? '지난 ' : ''}최고 기록 ${prev}명` : '', bestShort: prev && isNew ? `지난 최고 ${prev}명` : '',
       art: peopleRow({ served, best: prev, prev: isNew ? prev : 0 }),
@@ -123,7 +138,7 @@ export function mount(root, ctx) {
 
   const paintCaption = () => { const c = $('.npl-cap'); if (c) { c.textContent = item().t; c.hidden = !(captionOn || locked); } };
   const paintHud = () => {
-    const st = getStageCfg(served); const on = served ? ((served - 1) % 10) + 1 : 0;
+    const st = cfg(); const on = served ? ((served - 1) % 10) + 1 : 0;
     setAll(slot, '[data-served]', `${served}명 맞이했어요`); setAll(slot, '[data-served-n]', `${served}명`); setAll(slot, '[data-noise]', `소음 ${st.stage}단계`);
     slot.querySelectorAll('.npl-crowd').forEach((c) => [...c.children].forEach((x, i) => x.classList.toggle('is-on', i < on)));
     slot.querySelectorAll('.npl-hum').forEach((h) => h.style.setProperty('--k', st.k));
@@ -134,7 +149,7 @@ export function mount(root, ctx) {
     fitAnswers(box, isPhone() ? (pre ? ['card', 'body-b'] : ['body-b']) : ['title', 'card', 'body-b']);
   };
   const showCustomer = () => {
-    const it = item(); const st = getStageCfg(served); locked = false;
+    const it = item(); const st = cfg(); locked = false;
     pre = commonStart(it.o);
     const p = $('#gs-pre'); p.hidden = !pre; p.textContent = pre;
     const box = $('#gs-opts'); box.classList.toggle('is-rows', !pre);
@@ -144,12 +159,20 @@ export function mount(root, ctx) {
     noise.setLevel(st.noiseLv);
   };
   const next = () => {
-    clearTimeout(timer);
+    clearTimeout(timer); hold();
     if (phase !== 'play') return;
-    if (lives <= 0) { showResult(); return; }
-    idx += 1; showCustomer();
-    face.setText(item().t); face.play();
+    if (stepBusy()) return;
+    // 손님 사이 전환 화면(nd-step.js): 정해진 수가 없어 번호만. 마지막(목숨이 다함)은 '결과'
+    const last = lives <= 0;
+    face?.stop?.();
+    step = stepTo({
+      n: idx + 2, last,
+      swap: () => { if (phase !== 'play') return; if (last) { showResult(); return; } idx += 1; showCustomer(); face.setText(item().t); },
+      done: () => { if (!last && phase === 'play') face.play(); },
+    });
   };
+  /** 정답을 보여 준 뒤: 맞으면 1.6초 뒤 저절로, 틀리면 '다음 문제'를 누를 때까지(nd.js afterAnswer) */
+  const wait = () => { hold(); hold = afterAnswer({ ok: lastOk, host: slot.querySelector('.n-choose'), next }); };
   const judge = (el) => {
     if (!el || locked || phase !== 'play') return;
     const it = item(); const picked = el.dataset.answer; const ok = picked === it.ans;
@@ -159,8 +182,8 @@ export function mount(root, ctx) {
     if (ok) served += 1;
     else { lives -= 1; missed.push({ t: it.t, picked: rest(picked, pre) }); markAnswer(tiles().find((t) => t.dataset.answer === it.ans), 'reveal'); }
     paintHud(); paintCaption();
-    $('#gs-say').textContent = ok ? `맞았어요. ${it.t}` : `틀렸어요. ${it.t}`;
-    timer = setTimeout(next, ok ? OK_MS : MISS_MS);
+    $('#gs-say').textContent = ok ? `맞았어요. ${it.t}` : `틀렸어요. ${it.t}. 다음 문제 단추를 누르면 넘어가요`;
+    lastOk = ok; wait();
   };
 
   const startPlay = () => {
@@ -172,26 +195,26 @@ export function mount(root, ctx) {
     slot.firstElementChild.focus({ preventScroll: true });
     $('.n-facebox').insertAdjacentHTML('beforeend', `${hum('l', HUM_L)}${hum('r', HUM_R)}<p class="npl-cap" hidden></p>`);
     showCustomer();
-    face = playFace($('#gs-face'), { text: () => item().t, rate: () => getStageCfg(served).rate * Number(faceSpeed()), sound: true, speaker: 'ming_f_adult' });
+    face = playFace($('#gs-face'), { text: () => item().t, rate: () => cfg().rate * Number(faceSpeed()), sound: true, speaker: 'ming_f_adult' });
   };
 
   const onClick = (e) => {
     if (e.target.closest('#gs-start, #gs-retry')) { haptic('select'); startPlay(); return; }
+    if (e.target.closest('#gs-reroll')) { sit = autoSit([sit.id]); haptic('select'); paintShop(); $('#gs-reroll')?.focus({ preventScroll: true }); return; }
     const gear = e.target.closest('.n-gear');
     if (gear) {
       const o = openPlaySettings(gear, {
         timed: false, extra: nSwitchRow({ id: 'gs-cap-on', label: '자막 보기', on: captionOn }), onCam: (v) => face?.setCamera(v),
-        onOpen: () => { inSettings = true; if (locked) clearTimeout(timer); },
-        onClose: () => { if (!inSettings) return; inSettings = false; if (locked && phase === 'play') timer = setTimeout(next, 800); },
+        onOpen: () => { inSettings = true; if (locked) { clearTimeout(timer); hold(); } },
+        onClose: () => { if (!inSettings) return; inSettings = false; if (locked && phase === 'play') wait(); },
       });
       o?.win.querySelector('#gs-cap-on')?.addEventListener('n-switch', (ev) => { captionOn = ev.detail.on; paintCaption(); });
       return;
     }
     judge(e.target.closest('#gs-opts .n-answer'));
   };
-  const onPick = (e) => {
-    if (!e.target.closest('#gs-shop')) return;
-    sit = findSit(e.detail.value) || sit; haptic('select');
+  const paintShop = () => {
+    $('#gs-shopname').textContent = sit.shortName;
     const best = getBest(`sit_${sit.id}`, 0);
     $('#gs-best').innerHTML = best > 0 ? nBest({ label: `${sit.shortName} 최고 기록`, value: `${best}명` }) : '';
     $('#gs-start span').textContent = `${sit.shortName}에서 시작`;
@@ -203,7 +226,6 @@ export function mount(root, ctx) {
     else if (e.key === 'Enter' && locked) { e.preventDefault(); next(); }
   };
   slot.addEventListener('click', onClick);
-  slot.addEventListener('n-pick', onPick);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', fit);
   const unbind = bindWords(slot);
@@ -211,7 +233,7 @@ export function mount(root, ctx) {
   if (ctx.query.get('auto') === 'play') startPlay();
 
   return () => {
-    phase = 'gone'; clear(); noise.stop(); unbind();
+    phase = 'gone'; step(); clear(); noise.stop(); unbind();
     document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit);
   };
 }

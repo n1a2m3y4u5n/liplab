@@ -111,4 +111,47 @@ html:is([data-text-scale], [data-big-text]) .np-pair__set { flex-wrap: wrap; whi
 /* 소리가 아직 다 없는 짝: 누를 수 없고 '곧 열려요'만 보인다. 색이 아니라 글로 알린다 */
 .np-pair.is-soon { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line); color: var(--n-ink); }
 .np-pair__soon { font-weight: 500; }
-.lq-tag { margin-top: 8px; }
+.lq-tag { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+
+/* ---------- 한 화면 맞추기: 태블릿·PC·폰 가로만(폰 세로는 내려서 본다). 글자 200%는 글자가 먼저라 넘치면 스크롤 ---------- */
+@media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
+  .np-menu { min-height: 100dvh; }
+  .np-menu__grid { flex: 1 1 0; min-height: 0; grid-auto-rows: auto; grid-template-rows: repeat(3, minmax(var(--fit-row, 132px), 1fr)); }
+  .np-cell { min-height: 0; overflow: hidden; }
+  .np-cell__art { min-height: 0; }
+  .np-art { max-height: 100%; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px), (min-width: 600px) and (orientation: landscape) and (max-height: 640px) {
+  .np-menu__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(var(--fit-row, 132px), 1fr)); }
+}
+@media (min-width: 768px) and (max-height: 760px), (min-width: 600px) and (orientation: landscape) and (max-height: 760px) { .np-menu { padding-top: 20px; } .np-menu__grid { gap: 12px; margin-top: 12px; } .np-cell { padding: 12px 16px; } }
+@media (min-width: 600px) and (orientation: landscape) and (max-height: 640px) {
+  .np-menu { padding-top: 8px; }
+  .np-menu .n-head { min-height: 32px; }
+  .np-menu .n-head__title { font-size: var(--n-fs-card); }
+  .np-menu__grid { gap: 8px; margin-top: 8px; }
+  .np-cell { padding: 8px 12px; }
+  .np-cell__name { font-size: var(--n-fs-sub); line-height: 1.25; }
+}
+
+@media (min-width: 600px) and (max-height: 760px) { .np-pairs { grid-auto-rows: minmax(clamp(96px, 16dvh, 192px), auto); gap: 12px; margin-top: 16px; } .np-steps { margin-top: 12px; } }
+
+/* ---------- 입 모양 3단계 문장 읽기(P3S, p3-lipread-sentence.js) ----------
+   보기가 문장이라 한 줄에 하나씩 네 줄. 재생 줄은 [천천히 보기] (다시 보기) [보기 설정]. 문제 전환 카드는 nd-play.css 의 .npl-trans 를 그대로 쓴다 */
+.nps .nps-answers { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(60px, auto); gap: 12px; }
+.nps .nps-answers .n-answer { min-height: 60px; padding: 8px 16px; gap: 4px; }
+.nps .nps-answers .n-answer__text { word-break: keep-all; overflow-wrap: anywhere; }
+.nps .n-playrow > .n-btn { justify-self: end; white-space: nowrap; }
+.nps .n-playrow > .n-btn:disabled, .nps .n-playrow > .n-round:disabled { opacity: 0.5; }
+/* 태블릿·PC: 낱말 고르기와 같은 보기 칸(간격 20px, 칸이 남은 높이를 나눠 가짐)에 문장 글자도 제목 크기로 채운다 */
+@media (min-width: 600px) { .nps .nps-answers { grid-auto-rows: minmax(96px, 1fr); gap: 20px; } .nps .nps-answers .n-answer { min-height: 96px; padding: 12px 24px; } .nps .nps-answers .n-answer__text { font-size: var(--n-fs-title); line-height: 1.28; letter-spacing: -0.045em; } }
+@media (min-width: 600px) { html[data-text-scale] .nps .nps-answers .n-answer__text { font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; } }
+/* 끝 화면의 헷갈린 문장 짝: 한 줄에 한 문장 */
+.nfin-words.is-long { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+/* 입 모양 비교: 짝의 차이 한 줄 · 할 일 한 줄 · 얼굴 눌러 하나만 보기 (FIXP 2026-12-15) */
+.np-cmp__diff { margin-top: 12px; text-align: center; color: var(--n-ink); }
+.np-cmp__how { margin-bottom: 12px; color: var(--n-ink); }
+.np-face2 .n-facebox[role="button"] { cursor: pointer; }
+.np-face2 .n-facebox[role="button"]:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+@media (min-width: 600px) { .np-cmp__diff { margin-top: 16px; } .np-cmp__how { margin-bottom: 20px; } }

@@ -1,8 +1,11 @@
 """Outer ASGI middleware: request id, security headers (§6.6), per-IP anonymous rate limit, body-size cap."""
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import json
 import math
+import time
 
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
@@ -10,7 +13,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..errors import problem_body
 from ..ids import uuid7
-from .ratelimit import ip_subject
+from .ratelimit import hit_ip
 
 API_CSP = (
     "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; "
@@ -32,6 +35,13 @@ SECURITY_HEADERS = [
     (b"cross-origin-opener-policy", b"same-origin"),
     (b"cross-origin-resource-policy", b"same-site"),
 ]
+
+
+class BodyTimeout(HTTPException):
+    """408 ``REQUEST_TIMEOUT``: the body stalled (slowloris) or took too long overall (Settings.body_idle_s/body_total_s)."""
+
+    def __init__(self) -> None:
+        super().__init__(status_code=408)
 
 
 class BodyTooLarge(HTTPException):
@@ -58,10 +68,35 @@ async def read_capped(request: Request, limit: int) -> bytes:
     return b"".join(parts)
 
 
+class CorsCredentialsTidy:
+    """Drop a lone ``Access-Control-Allow-Credentials`` when there is no ``Access-Control-Allow-Origin``. Starlette's
+    CORSMiddleware sends ACAC: true even for a disallowed origin (harmless — without ACAO a browser shares nothing — but
+    untidy, RED 2026-12-15). Must sit OUTSIDE CORSMiddleware so it sees the final CORS headers."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def tidy(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = message["headers"]
+                has_acao = any(k.lower() == b"access-control-allow-origin" for k, _ in headers)
+                if not has_acao:
+                    message = {**message, "headers": [(k, v) for k, v in headers if k.lower() != b"access-control-allow-credentials"]}
+            await send(message)
+
+        await self.app(scope, receive, tidy)
+
+
 class EdgeMiddleware:
     def __init__(self, app: ASGIApp, docs_prefix: str = "/api/v1/docs") -> None:
         self.app = app
         self.docs_prefix = docs_prefix
+        self.inflight = 0  # API requests being handled right now (one process; see Settings.max_inflight)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -89,6 +124,12 @@ class EdgeMiddleware:
                     if frame_self and k == b"x-frame-options":
                         v = b"SAMEORIGIN"
                     headers.append((k, v))
+            # 공개 HTML 화면(/terms·/privacy·/contact·/account/*): Cloudflare 가 분석 비컨·봇 검사 스크립트를 끼워 넣지 않게
+            # no-transform 을 붙인다(끼워 넣은 스크립트는 CSP 에 막혀 콘솔 오류만 낸다. 앱 화면은 serve.py 가 같은 일을 함).
+            ctype = next((v for k, v in headers if k.lower() == b"content-type"), b"")
+            if ctype.startswith(b"text/html"):
+                headers = [(k, v + b", no-transform") if k.lower() == b"cache-control" and b"no-transform" not in v else (k, v)
+                           for k, v in headers]
             headers.append((b"content-security-policy", csp.encode()))
             headers.append((b"x-request-id", request_id.encode()))
             message["headers"] = headers
@@ -109,22 +150,64 @@ class EdgeMiddleware:
             await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
             return
 
+        # Rate limit before routing. A request that carries a credential is counted per credential first (one account's
+        # flood stops at its own bucket and barely touches the IP's), then against a per-IP ceiling that grows with the
+        # verified accounts behind that IP (a school on one Wi-Fi). Without a credential: the per-IP anon bucket.
+        # A made-up credential only gets its own bucket and still meets the ceiling, which grows only with accounts
+        # the API verified (deps.current_principal). Fine-grained per-account limits run in the routes.
         ip = _client_ip(scope, headers, settings.trusted_ip_header)
-        allowed, retry = fastapi_app.state.limiter.hit("anon.default", ip_subject(ip))
+        state = fastapi_app.state
+        cred = _credential(headers, settings.cookie_name)
+        if cred is not None:
+            allowed, retry = state.limiter.hit("edge.cred", hashlib.sha256(cred).hexdigest()[:32])
+            if allowed:
+                allowed, retry = hit_ip(state, settings, "edge.ip", ip)
+        else:
+            allowed, retry = hit_ip(state, settings, "anon.default", ip)
         if not allowed:
             await _problem(send_with_headers, 429, "RATE_LIMITED", request_id, retry_after=retry)
             return
 
+        # In-flight cap: past it, answer at once (503 + Retry-After) instead of queueing without bound. Health stays open
+        # so the watchdog does not restart a server that is only busy.
+        cap = getattr(settings, "max_inflight", 0)
+        if cap and self.inflight >= cap and not scope["path"].endswith("/health"):
+            await _problem(send_with_headers, 503, "SERVER_BUSY", request_id, retry_after=2)
+            return
+
         received = 0
         started = False
+        body_done = False
+        idle_s = getattr(settings, "body_idle_s", 0) or None
+        total_s = getattr(settings, "body_total_s", 0) or None
+        deadline: float | None = None
 
         async def capped_receive() -> Message:
-            nonlocal received
-            message = await receive()
+            # Slow bodies (slowloris): every chunk must come within idle_s and the whole body within total_s. After the
+            # body is complete, receive() only waits for a disconnect, which must never time out.
+            nonlocal received, body_done, deadline
+            if body_done or (idle_s is None and total_s is None):
+                message = await receive()
+            else:
+                now = time.monotonic()
+                if deadline is None and total_s is not None:
+                    deadline = now + total_s
+                wait = idle_s
+                if deadline is not None:
+                    left = deadline - now
+                    wait = left if wait is None else min(wait, left)
+                try:
+                    message = await asyncio.wait_for(receive(), max(wait, 0.001))
+                except TimeoutError:
+                    raise BodyTimeout() from None
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
                 if received > limit:
                     raise BodyTooLarge()
+                if not message.get("more_body", False):
+                    body_done = True
+            else:
+                body_done = True
             return message
 
         async def send_tracked(message: Message) -> None:
@@ -133,13 +216,34 @@ class EdgeMiddleware:
                 started = True
             await send_with_headers(message)
 
+        self.inflight += 1
         try:
             await self.app(scope, capped_receive, send_tracked)
-        except BodyTooLarge:
+        except (BodyTooLarge, BodyTimeout) as exc:
             # Normally the route's exception handler renders it; this covers a read outside a route.
             if started:
                 raise
-            await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
+            if isinstance(exc, BodyTimeout):
+                await _problem(send_with_headers, 408, "REQUEST_TIMEOUT", request_id)
+            else:
+                await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
+        finally:
+            self.inflight -= 1
+
+
+def _credential(headers: dict[bytes, bytes], cookie_name: str) -> bytes | None:
+    """The Bearer token or the session cookie value as sent (not verified here), or None."""
+    auth = headers.get(b"authorization")
+    if auth and auth[:7].lower() == b"bearer " and auth[7:].strip():
+        return auth[7:].strip()
+    cookie = headers.get(b"cookie")
+    if cookie:
+        prefix = cookie_name.encode() + b"="
+        for part in cookie.split(b";"):
+            part = part.strip()
+            if part.startswith(prefix) and len(part) > len(prefix):
+                return part[len(prefix):]
+    return None
 
 
 def _client_ip(scope: Scope, headers: dict[bytes, bytes], trusted: str | None) -> str:

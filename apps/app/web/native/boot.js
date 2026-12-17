@@ -4,13 +4,13 @@
 //   · 로그인·가입·로그아웃은 토큰 경로(/auth/token/*)로 바꿔 보내고 토큰을 보안 저장소에 넣고
 //   · 소셜 로그인은 외부 브라우저+딥링크 교환으로 하고
 //   · 401 이면 새로고침 토큰으로 한 번 갱신한 뒤 다시 보낸다.
-import { isNativeApp, platform, secureToken, setupChrome, installBackButton, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin } from './native.js';
+import { isNativeApp, platform, secureToken, setupChrome, hideSplash, installBackButton, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, installAuthCallback, notifications, review } from './native.js';
 import { API_ORIGIN, EXHIBIT_BUILD } from './config.js';
 import * as assets from './assets.js';
 import { installAssetUi, assetUi } from './asset-ui.js';
 import { runVersionCheck } from './version-check.js';
 
-export const native = { isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, assets };
+export const native = { hideSplash, isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, assets, notifications, review };
 
 if (typeof window !== 'undefined') window.LiplabNative = native;
 if (typeof window !== 'undefined' && EXHIBIT_BUILD && isNativeApp()) window.LIPLAB_EXHIBIT = true;
@@ -61,17 +61,19 @@ function installNative() {
   }
 
   // 소셜 로그인: 시작 응답은 비워 돌려주고(화면이 페이지를 옮기지 않게) 외부 브라우저 흐름은 따로 진행
+  const goNext = (n) => { location.hash = `#${typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/today'}`; location.reload(); };
+  const failed = (detail) => window.dispatchEvent(new CustomEvent('liplab:login-failed', { detail }));
+  // 로그인 중 앱이 내려갔다가 딥링크로 새로 켜진 경우: 기다리던 화면이 없으니 여기서 마무리한다
+  installAuthCallback({ origin, onResult: (res) => {
+    if (res.ok) goNext(res.next);
+    else location.hash = `#/auth?oauth_error=${res.reason === 'cancelled' ? 'cancelled' : 'failed'}`;
+  } });
   async function oauth(provider, init) {
     const b = bodyOf(init);
     if (b.mode === 'link') return null; // 연결은 로그인 상태에서 일반 경로로
-    openLogin(provider, { origin }).then((res) => {
-      if (res.ok) {
-        const next = typeof b.next === 'string' && b.next.startsWith('/') ? b.next : '/today';
-        location.hash = `#${next}`;
-        location.reload();
-      } else {
-        window.dispatchEvent(new CustomEvent('liplab:login-failed', { detail: res }));
-      }
+    openLogin(provider, { origin, next: b.next, onClosed: () => failed({ ok: false, reason: 'closed' }) }).then((res) => {
+      if (res.ok) goNext(res.next || b.next);
+      else failed(res);
     });
     return json({ provider, mode: 'login', authorizeUrl: '' });
   }
@@ -113,12 +115,19 @@ function installNative() {
     return res;
   };
 
-  // 안드로이드 출시 범위에서는 애플 로그인을 뺀다(화면 코드는 그대로 두고 버튼만 가린다)
-  if (client === 'android') { const st = document.createElement('style'); st.textContent = '[data-provider="apple"],[data-link="apple"]{display:none !important}'; document.head.appendChild(st); }
   // 화면 열기 딥링크: kr.liplab.app://open/<경로> → 앱 안 해시 경로로 이동(영문·숫자·-·/ 만 허용)
   const goto = (u) => { const m = /^kr\.liplab\.app:\/\/open(\/[a-z0-9\-/]*)$/.exec(u || ''); if (m) location.hash = `#${m[1]}`; };
   try { window.Capacitor.Plugins.App.addListener('appUrlOpen', ({ url }) => goto(url)); window.Capacitor.Plugins.App.getLaunchUrl?.().then((r) => goto(r?.url)).catch(() => {}); } catch { /* 앱 플러그인 없음 */ }
+  // 약관·개인정보 처리방침·로그인 전 문의(legal-links.js 의 a[data-external]): 앱 안 브라우저로 연다(웹뷰가 앱 밖 페이지로 넘어가지 않게)
+  document.addEventListener('click', (e) => {
+    const a = e.target?.closest?.('a[data-external]');
+    const B = window.Capacitor?.Plugins?.Browser;
+    if (!a || !B || !/^https:\/\//.test(a.href)) return;
+    e.preventDefault();
+    B.open({ url: a.href }).catch(() => { location.href = a.href; });
+  });
   setupChrome();
+  setTimeout(hideSplash, 12000); // 첫 화면이 안 그려져도(오류) 로고가 영원히 남지 않게. 보통은 app.js 가 첫 화면 뒤에 바로 숨긴다
   installAssetUi();
   setTimeout(() => runVersionCheck({ origin, realFetch }).catch(() => {}), 2500); // 시작 때 한 번 앱 버전 확인(오프라인이면 건너뜀)
   // 와이파이면 이 기기에 맞는 3D 얼굴과 기본 음성을 조용히 미리 받는다(없으면 처음 쓸 때 받음)

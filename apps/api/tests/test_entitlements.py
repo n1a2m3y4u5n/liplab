@@ -57,7 +57,7 @@ def test_basic_plan_after_beta(harness_factory: Harness) -> None:
     assert r.status_code == 403 and r.json()["feature"] == "profiles.max_learners"
 
     # Always-free features keep working on the basic plan.
-    assert u.put(f"/learners/{lid}/hearing-profile", {"comm": "speech"}).status_code == 200
+    assert u.put(f"/learners/{lid}/hearing-profile", {"minutes": 5}).status_code == 200
     assert u.post(f"/learners/{lid}/sound-checks", {"kind": "ling6", "detected": 6}).status_code == 201
     assert u.get(f"/learners/{lid}/review/due").status_code == 200
     assert u.get(f"/learners/{lid}/progress").status_code == 200

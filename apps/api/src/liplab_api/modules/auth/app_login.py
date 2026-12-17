@@ -17,7 +17,6 @@ from ...errors import AppError
 from ...schemas import OkOut
 from ...security.ratelimit import ip_limit
 from .models import AuthSession, User
-from .email_flow import send_verification
 from .router_util import session_out, user_out
 from .schemas import ExchangeIn, RefreshIn, TokenDemoIn, TokenLoginIn, TokenOut, TokenSignupIn
 from .service import create_session, login, signup, user_email
@@ -54,7 +53,7 @@ async def token_demo(body: TokenDemoIn, ctx: Ctx = Depends(get_anon_ctx)) -> Tok
     from .exhibit import ensure_demo_user  # exhibit 이 이 모듈을 부르지 않지만, 라우터 묶음 순서를 건드리지 않게 늦게 가져온다
 
     user = await ensure_demo_user(ctx)
-    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client)
+    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client, request=ctx.request)
     promote_app_session(ctx.settings, session, body.device_name)
     pair = await issue_pair(ctx.db, ctx.settings, session)
     await ctx.db.commit()
@@ -67,7 +66,6 @@ async def token_signup(body: TokenSignupIn, ctx: Ctx = Depends(get_anon_ctx)) ->
     user, session, _legacy, email = await signup(
         ctx, body.email, body.password, body.kind, body.client, body.display_name
     )
-    await send_verification(ctx, user, email)
     promote_app_session(ctx.settings, session, body.device_name)
     pair = await issue_pair(ctx.db, ctx.settings, session)
     await ctx.db.commit()
@@ -96,7 +94,7 @@ async def token_exchange(body: ExchangeIn, ctx: Ctx = Depends(get_anon_ctx)) -> 
     user = await ctx.db.get(User, user_id)
     if user is None or user.status != "active":
         raise AppError(400, "APP_CODE_INVALID")
-    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client)
+    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client, request=ctx.request)
     promote_app_session(ctx.settings, session, body.device_name)
     pair = await issue_pair(ctx.db, ctx.settings, session)
     await ctx.db.commit()

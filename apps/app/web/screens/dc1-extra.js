@@ -1,7 +1,7 @@
 // DC1 도우미: 전용 CSS 붙이기 · 그림 · 답 저장 · 보기 설정 적용
 import { icon, esc, toast } from '../components.js';
-import { enableReminder, startReminder } from '../reminder.js';
 import { DC1_ILLUST } from './dc1-illust.js';
+import { usage } from '../usage-log.js';
 
 let cssOn = false;
 export function useCss() {
@@ -35,54 +35,46 @@ export function set(k, v) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...read(), [k]: v })); } catch { /* 저장 못 해도 계속 */ }
 }
 
-/* ───────── 매일 연습 알림 (P8·H1 공용, 기본 꺼짐) ───────── */
-export const NOTIFY_TIMES = ['오전 9시', '오후 2시', '저녁 8시'];
-export function getNotifyTime() {
-  try {
-    return localStorage.getItem('liplab.notify.time') || '';
-  } catch {
-    return '';
-  }
-}
-export function setNotifyTime(time) {
-  try {
-    if (time) localStorage.setItem('liplab.notify.time', time);
-    else localStorage.removeItem('liplab.notify.time');
-  } catch { /* 저장 못 해도 계속 */ }
-  if (time) {
-    // 알림 권한은 누른 직후에 한 번 묻는다. 막혀 있으면 허용하는 법을 알려 준다.
-    enableReminder().then((p) => {
-      if (p === 'denied') toast('브라우저에서 알림이 막혀 있어요. 주소창의 자물쇠에서 알림을 허용해 주세요', { icon: 'info', duration: 4200 });
-      else if (p === 'unsupported') toast('이 브라우저는 알림을 지원하지 않아요', { icon: 'info' });
-    });
-  }
-}
-startReminder();
+// 없앤 설정의 저장값을 지운다: '출시 소식 한 번 받기'(launchNews, 2026-12-15 사장님 결정으로 스위치 삭제)
+try { const o = read(); if ('launchNews' in o) { delete o.launchNews; localStorage.setItem(KEY, JSON.stringify(o)); } } catch { /* 저장소 없음 */ }
+
+/* 연습 알림은 notify.js(똑똑한 연습 알림)가 맡는다. 예전 '시간 직접 고르기'는 없앴다. */
 
 /* ───────── 보기 설정 (H1·S2 공용) ───────── */
 export const PREF_DEFAULT = { big: false, bigbtn: false, silent: false, slow: false, autoplay: true, calm: false, vib: true, size: '100', balance: 0 };
 export const PREF_LABEL = {
   big: '글자 크게', bigbtn: '큰 버튼', silent: '소리 없이 화면으로만', slow: '기본 속도', autoplay: '문제 시작 때 자동 재생', calm: '움직임 줄이기', vib: '진동',
 };
-export function prefs() { return { ...PREF_DEFAULT, ...get('prefs', {}) }; }
+/** 글자 크기 5단계(%): 작게 · 보통 · 조금 크게 · 크게 · 아주 크게 */
+export const TEXT_SIZES = [
+  { value: '90', label: '작게' }, { value: '100', label: '보통' }, { value: '120', label: '조금 크게' }, { value: '150', label: '크게' }, { value: '200', label: '아주 크게' },
+];
+/** 예전 저장값(보통·크게 두 가지, 크게는 '125')을 5단계로 옮긴다: 보통 → 100, 크게 → 150 */
+export function sizeOf(p) {
+  const v = String(p.size ?? '');
+  if (TEXT_SIZES.some((t) => t.value === v)) return v === '100' && p.big ? '150' : v;
+  return p.big || v === '125' ? '150' : '100';
+}
+export function prefs() { const p = { ...PREF_DEFAULT, ...get('prefs', {}) }; p.size = sizeOf(p); p.big = p.size !== '100'; return p; }
 export function setPref(k, v) {
   const next = { ...prefs(), [k]: v };
-  if (k === 'big') {
-    next.size = v ? (next.size === '100' ? '125' : next.size) : '100';
-  } else if (k === 'size') {
-    next.big = String(v) !== '100';
-  } else if (k === 'slow') {
+  if (k === 'big') next.size = v ? '150' : '100';
+  else if (k === 'size') { next.size = sizeOf({ size: v }); next.big = next.size !== '100'; }
+  else if (k === 'slow') {
     try { localStorage.setItem('liplab.speed', v ? '0.75' : '1'); } catch { /* ignore */ }
   }
   set('prefs', next);
   applyPrefs();
+  // 사용 기록: 보기 설정(글자 크기·진동 등, PREF_DEFAULT 에 있는 이름)만 이름과 고른 값으로. 청각 관련 답(lv*·hcConsent·audiogram·check)은
+  // 사용 기록에 절대 넣지 않는다(처리방침 제8조, docs/app/consent-flow.md 5절). 서버 catalog 도 같은 목록 밖 이름은 버린다.
+  if (Object.hasOwn(PREF_DEFAULT, k)) usage.setting(`pref.${k}`, typeof v === 'boolean' ? (v ? 'on' : 'off') : v);
 }
 export function applyPrefs() {
   const p = prefs();
   const el = document.documentElement;
-  const scale = String(p.size || (p.big ? '125' : '100'));
-  if (scale !== '100') el.dataset.textScale = scale;
-  else delete el.dataset.textScale;
+  const scale = String(p.size);
+  if (Number(scale) > 100) el.dataset.textScale = scale; else delete el.dataset.textScale;
+  if (scale === '90') el.dataset.textSmall = '1'; else delete el.dataset.textSmall;
   el.dataset.dc1Bigbtn = String(!!p.bigbtn);
   el.dataset.haptic = p.vib ? 'on' : 'off';
   el.dataset.slow = String(!!p.slow);

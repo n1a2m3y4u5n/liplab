@@ -312,5 +312,79 @@ def test_oauth_and_reset_rate_limits(harness_factory: Harness) -> None:
     codes = [u.post("/auth/oauth/kakao/start", {"mode": "login"}).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429]
 
-    r_codes = [u.post("/auth/password-reset/request", {"email": f"x{i}@example.com"}).status_code for i in range(3)]
-    assert r_codes == [200, 200, 429]
+    # 비밀번호 찾기는 없앴다(소셜 로그인 전용, 2026-12-15): 옛 경로는 남아 있지 않다
+    assert u.post("/auth/password-reset/request", {"email": "x@example.com"}).status_code in (404, 405)
+
+
+def _kakao_harness(harness_factory: Harness, **over) -> Harness:
+    harness_factory.start(
+        make_settings(harness_factory.db_path, env="test", oauth_kakao_client_id="kakao-rest-key", oauth_kakao_client_secret="kakao-secret-value", **over)
+    )
+    return harness_factory
+
+
+def test_kakao_asks_for_nickname_only_by_default_and_scope_is_configurable(harness_factory: Harness) -> None:
+    dh = _kakao_harness(harness_factory)
+    url = User(dh).post("/auth/oauth/kakao/start", {"mode": "login"}).json()["authorizeUrl"]
+    assert url.startswith("https://kauth.kakao.com/oauth/authorize?")
+    assert parse_qs(urlparse(url).query)["scope"] == ["profile_nickname"]
+    assert "account_email" not in url
+
+
+def test_kakao_scope_override_from_settings(tmp_path, harness_factory: Harness) -> None:
+    dh = _kakao_harness(harness_factory, oauth_kakao_scope="profile_nickname account_email")
+    url = User(dh).post("/auth/oauth/kakao/start", {"mode": "login"}).json()["authorizeUrl"]
+    assert parse_qs(urlparse(url).query)["scope"] == ["profile_nickname account_email"]
+
+
+def test_kakao_signup_without_email_works_end_to_end(harness_factory: Harness) -> None:
+    """Kakao app without the email consent: only an id and a nickname come back. Sign-up, repeat login and deletion still work."""
+    dh = _kakao_harness(harness_factory)
+    seen: dict[str, str] = {}
+
+    async def fake_exchanger(ctx, provider, code, verifier):
+        assert provider == "kakao" and len(verifier) >= 43
+        return OAuthUserInfo(provider="kakao", subject=seen[code], email=None, display_name="민수")
+
+    dh.client.app.state.oauth_exchanger = fake_exchanger
+
+    u = User(dh)
+    s1 = u.post("/auth/oauth/kakao/start", {"mode": "login"}).json()
+    seen["code-1"] = "kakao-id-10001"
+    cb = u.get(f"/auth/oauth/kakao/callback?code=code-1&state={s1['state']}")
+    assert cb.status_code == 201, cb.text
+    u._take(cb)
+    user = cb.json()["user"]
+    assert user["email"] == ""  # the internal placeholder address is never shown
+    assert user["displayName"] == "민수" and user["hasPassword"] is False and user["emailVerified"] is False
+    assert user["providers"] == ["kakao"]  # the app shows the Kakao mark next to the name
+    uid = user["id"]
+    me = u.get("/auth/session")
+    assert me.status_code == 200 and me.json()["user"]["email"] == ""
+    assert b"social.liplab.local" not in dh.raw_bytes()  # sealed like any email
+
+    # same Kakao id logs in again as the same account
+    assert u.post("/auth/logout").status_code == 200
+    s2 = u.post("/auth/oauth/kakao/start", {"mode": "login"}).json()
+    seen["code-2"] = "kakao-id-10001"
+    cb2 = u.get(f"/auth/oauth/kakao/callback?code=code-2&state={s2['state']}")
+    assert cb2.status_code == 200, cb2.text
+    u._take(cb2)
+    assert cb2.json()["user"]["id"] == uid
+
+    # a different Kakao id is a different account (placeholder addresses never collide)
+    other = User(dh)
+    s3 = other.post("/auth/oauth/kakao/start", {"mode": "login"}).json()
+    seen["code-3"] = "kakao-id-20002"
+    cb3 = other.get(f"/auth/oauth/kakao/callback?code=code-3&state={s3['state']}")
+    assert cb3.status_code == 201, cb3.text
+    assert cb3.json()["user"]["id"] != uid
+
+    # the data download does not carry the placeholder address either
+    ex = u.post("/me/export")
+    assert ex.status_code == 200 and "social.liplab.local" not in ex.text and ex.json()["account"]["email"] is None
+
+    # deleting: there is no email to retype, so the word 삭제 confirms it (anything else is refused)
+    assert u.delete("/me", {"confirmEmail": "kakao-xxxx@social.liplab.local"}).status_code == 403
+    assert u.delete("/me", {}).status_code == 403
+    assert u.delete("/me", {"confirmEmail": "삭제"}).status_code == 202

@@ -1,9 +1,12 @@
 // G5 · 길 찾기 (피그마 '놀이' 페이지, PC는 지도 크게 · 휴대폰은 얼굴 크게)
 // 얼굴이 들려주는 안내 두 마디를 듣고 지도의 흰 건물을 바로 누른다 → 정답까지 가는 길이 그려진다.
 // 연습 다섯 곳 · 랭킹전 이번 주 여덟 곳(소리 없이, 찾은 수가 같으면 빠른 쪽이 위)
-import { nAnswer, markAnswer, appear } from '../nd.js';
+import { nAnswer, markAnswer, afterAnswer, appear } from '../nd.js';
+import { stageFor, logRound } from '../curriculum.js';
 import { getAutoplayEnabled } from '../components.js';
 import { haptic } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
+import { isGateOpen, whenGateClear } from '../loading.js';
 import { WAYFINDING_ITEMS } from './play-gm2-data.js';
 import { getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
@@ -16,8 +19,6 @@ export const nd = true;
 
 const PRACTICE_LEN = 5;
 const RANK_LEN = 8;
-const RIGHT_MS = 1600;
-const WRONG_MS = 2400;
 const WEEKLY_ROUTE_SET = Array.from({ length: RANK_LEN }, (_, i) => WAYFINDING_ITEMS[(i * 5 + 1) % WAYFINDING_ITEMS.length]);
 
 /* ───────── 지도 ─────────
@@ -116,13 +117,17 @@ export function mount(view, ctx) {
   clearStaleToasts();
   const root = view.querySelector('#np2-route');
   const rank = ctx.query.get('mode') === 'rank';
+  // 단계(docs/app/curriculum-ui.md): 1 조용한 길 · 2 카페 소음 · 3 지하철 소음 · 4 마스크 쓴 안내 = 문항 band. 랭킹전은 그대로
+  const stage = stageFor(ctx, 'route');
+  const POOL = WAYFINDING_ITEMS.filter((x) => x.band === stage);
   const total = rank ? RANK_LEN : PRACTICE_LEN;
   let how = ctx.query.get('sound') === '0' ? 'lips' : 'caption'; // caption 소리와 글 | lips 입 모양만(소리 없음)
   let show = true; let offset = 0; let items = []; let idx = 0; let oks = []; let missed = []; let now = null; let judged = false;
   let startedAt = 0; let sec = 0; let face = null; let timer = 0; let tick = 0;
 
   const silent = () => rank || how === 'lips';
-  const clear = () => { clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
+  let hold = () => {}; let step = () => {};
+  const clear = () => { hold(); step(); clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
   const score = () => oks.filter(Boolean).length;
   const note = () => `${idx + 1}/${total} · ${Math.floor(sec)}초`;
 
@@ -147,7 +152,7 @@ export function mount(view, ctx) {
   /* ── 놀이 ── */
   const begin = () => {
     clear();
-    items = rank ? WEEKLY_ROUTE_SET.slice() : pickSessionItems(WAYFINDING_ITEMS, PRACTICE_LEN, offset);
+    items = rank ? WEEKLY_ROUTE_SET.slice() : pickSessionItems(POOL.length ? POOL : WAYFINDING_ITEMS, PRACTICE_LEN, offset);
     idx = 0; oks = []; missed = []; judged = false; startedAt = performance.now(); sec = 0;
     show = rank || (how === 'caption' && textShown('route'));
     root.innerHTML = `<div class="n-focus np2 np2-route" data-phase="play">
@@ -167,7 +172,8 @@ export function mount(view, ctx) {
       textLabel: rank ? '' : '안내 글 보기', textOn: () => show, onText: (on) => { show = on; guide(); },
     });
     draw();
-    if (rank) tick = setInterval(() => { sec = (performance.now() - startedAt) / 1000; root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); }, 250);
+    const t0 = startedAt; whenGateClear().then(() => { if (startedAt === t0) startedAt = performance.now(); }); // 얼굴 로딩 화면이 걷힌 때부터 잰다
+    if (rank) tick = setInterval(() => { if (stepBusy() || isGateOpen()) return; sec = (performance.now() - startedAt) / 1000; root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); }, 250);
   };
   const guide = () => {
     const [a, b] = items[idx].steps; const on = show || judged;
@@ -204,13 +210,20 @@ export function mount(view, ctx) {
     haptic(ok ? 'ok' : 'err');
     root.querySelector('#np2-say').textContent = ok ? `맞았어요. ${it.destination}` : `틀렸어요. 정답은 ${it.destination}`;
     count(); guide();
-    timer = setTimeout(next, rank ? (ok ? 650 : 850) : ok ? RIGHT_MS : WRONG_MS);
+    if (rank) timer = setTimeout(next, ok ? 650 : 850); // 랭킹전은 빠르게
+    else hold = afterAnswer({ ok, host: root.querySelector('.n-choose'), next }); // 맞으면 1.6초, 틀리면 '다음 문제'까지 멈춤
   };
   const next = () => {
-    clearTimeout(timer);
-    if (idx + 1 >= total) { done(); return; }
-    idx += 1; judged = false; face.say(null, { play: false }); draw();
-    if (getAutoplayEnabled()) face.play();
+    clearTimeout(timer); hold();
+    if (stepBusy()) return;
+    // 문제 사이 전환 화면(nd-step.js). 덮는 동안 걸린 시간은 랭킹전 시간에 넣지 않는다
+    const last = idx + 1 >= total; const t = performance.now();
+    face?.stop();
+    step = stepTo({
+      n: idx + 2, total, last,
+      swap: () => { if (last) { startedAt += performance.now() - t; done(); return; } idx += 1; judged = false; face?.say(null, { play: false }); draw(); },
+      done: () => { if (last) return; startedAt += performance.now() - t; if (getAutoplayEnabled()) face?.play(); },
+    });
   };
 
   /* ── 끝 ── */
@@ -218,9 +231,10 @@ export function mount(view, ctx) {
     const used = Math.max(1, (performance.now() - startedAt) / 1000);
     clear();
     const n = score(); const all = n === total;
+    if (!rank && oks.length) logRound({ k: 'route', s: stage, n: oks.length, ok: n });
     let o;
     if (rank) {
-      const saved = saveGameRankResult('route', n, used);
+      const saved = saveGameRankResult('route', n, used, { items: items.map((x) => x.id) });
       o = { title: saved.isNewBest ? '새 최고 기록이에요!' : '끝까지 잘 찾아갔어요!', best: `내 최고 기록 ${saved.bestScore}곳`, links: `<div class="np2-done__link">${boardLink('route')}</div>` };
     } else {
       const old = getBest('route', 0); const { best, isNew } = saveBest('route', n);
@@ -239,7 +253,7 @@ export function mount(view, ctx) {
     if (onSaveClick(e)) return;
     const t = e.target.closest('button'); if (!t) return;
     if (t.id === 'np2-start') { haptic('select'); begin(); window.scrollTo(0, 0); }
-    else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % WAYFINDING_ITEMS.length; begin(); window.scrollTo(0, 0); }
+    else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % (POOL.length || WAYFINDING_ITEMS.length); begin(); window.scrollTo(0, 0); }
     else if (t.dataset.answer) judge(t);
   };
   const onPick = (e) => { if (e.target.id === 'np2-how') how = e.detail.value; };

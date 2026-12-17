@@ -14,9 +14,9 @@
 .npl-hub { display: grid; gap: 12px; margin-top: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(200px, auto); grid-template-areas: "quiz quiz" "route twenty" "hidden order" "ball ball" "riddle rank"; }
 /* 부드러운 볼록(사장님 12-14 시안 B): 올리면 2px 뜨고, 누르면 1px 가라앉는다 */
 .npl-cell { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; padding: 20px; border-radius: var(--n-r-card); background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); color: var(--n-ink); transition: var(--n-raise-move); }
-@media (hover: hover) { .npl-cell:hover { transform: translateY(-2px); box-shadow: var(--n-raise-shadow-up); } }
+/* 칸은 마우스를 올려도 움직이지 않는다. 누를 때만 살짝 눌린다 */
 .npl-cell:active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
-@media (prefers-reduced-motion: reduce) { .npl-cell, .npl-cell:hover, .npl-cell:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .npl-cell, .npl-cell:active { transform: none; } }
 .npl-cell__pic { position: relative; flex: 1 1 72px; min-height: 72px; container-type: inline-size; }
 .npl-cell__pic > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .npl-cell__name { display: block; font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; }
@@ -307,6 +307,7 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 
 /* ---------- 랭킹전 계단 ---------- */
 .npl-stairs { display: flex; align-items: flex-end; gap: 6px; width: 100%; height: 100%; }
+.npl-stair.is-ghost { visibility: hidden; }
 .npl-stair { position: relative; flex: 1 1 0; min-width: 0; height: calc(41.7% + 14.58% * var(--s)); }
 .npl-stairs.is-league .npl-stair { height: calc(32.7% + 16.8% * var(--s)); }
 .npl-stairs .npl-stair.is-me { --up: 48px; height: calc(41.7% + 14.58% * var(--s) + var(--up)); }
@@ -314,7 +315,9 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 .npl-stairs .npl-stair.is-me:last-child, .npl-stairs.is-league .npl-stair.is-me:last-child { --up: 0px; }
 .npl-stair__body { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; width: 100%; height: 100%; padding: 14px 4px; border-radius: var(--n-r-btn); background: var(--n-blue-soft); text-align: center; }
 .npl-stair.is-me .npl-stair__body { background: var(--n-ink); color: var(--n-ink-on); }
-.npl-stair__me { position: absolute; left: -2%; width: 104%; bottom: calc(100% - 9px); aspect-ratio: 228 / 310; }
+.npl-stair__me { position: absolute; left: 0; width: 100%; bottom: calc(100% - 1px); aspect-ratio: 228 / 310; pointer-events: none; }
+/* 내 칸: 어깨가 위 실루엣을 대신하므로 단상 위 두 모서리는 각지게(어깨 끝과 옆선이 한 줄) */
+.npl-stair.is-me .npl-stair__body { border-top-left-radius: 0; border-top-right-radius: 0; }
 .npl-stair__me svg { width: 100%; height: 100%; display: block; }
 .npl-stair__me svg + svg { display: none; }
 .npl-stair__foot { margin-top: auto; width: 100%; display: flex; flex-direction: column; word-break: keep-all; }
@@ -324,7 +327,7 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 .npl-stairs.is-league .npl-stair__body { padding: 8px 2px; }
 @media (max-width: 599.98px) { .npl-stairs .npl-stair.is-me { --up: 18px; } }
 /* 랭킹전: 내 얼굴이 위 제목 글씨에 닿지 않게 폰에서는 조금 작게, 계단 칸 위쪽에 여유 */
-@media (max-width: 599.98px) { .npl-rankin .npl-stair__me { left: 8%; width: 84%; } .npl-rankin .npl-stairs { max-height: calc(100% - 24px); margin-top: 24px; } }
+@media (max-width: 599.98px) { .npl-rankin .npl-stair__me svg { display: none; } .npl-rankin .npl-stair__me svg + svg { display: block; } .npl-rankin .npl-stairs { max-height: calc(100% - 24px); margin-top: 24px; } }
 .npl-rankin .n-stage { padding-bottom: 20px; }
 .npl-rankin .npl-start__art { display: flex; align-items: flex-end; overflow: visible; }
 .npl-rankin .npl-stairs { height: min(100%, 132px); }
@@ -442,7 +445,7 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 }
 @media (min-width: 600px) {
   .npl-board .n-stage { flex: 0 0 min(700px, 58.6dvh); min-height: 560px; padding-bottom: 40px; }
-  .npl-board__head { position: relative; display: block; margin-top: 20px; }
+  .npl-board__head { position: relative; z-index: 1; display: block; margin-top: 20px; } /* 1위 내 머리가 탭에 닿아도 탭이 위에 보이고 눌림 */
   .npl-board__sub { margin-top: 4px; }
   .npl-tabs { position: absolute; right: 0; top: 10px; margin: 0; }
   .npl-tabs .n-pick__opt { min-width: 104px; padding: 8px 16px; }
@@ -477,6 +480,15 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
   .npl-board .npl-stair__me svg { display: none; }
   .npl-board .npl-stair__me svg + svg { display: block; }
 }
+/* 순위표(태블릿·PC): 내 머리가 늘 계단 칸 안에. 맨 위 칸 높이를 머리 높이만큼 낮추고(가장 낮은 칸 41.7%는 그대로, 사이 간격만 줄임)
+   머리 높이 = 그려진 머리(상자의 74%: 머리카락 꼭대기 y 80.5 ~ 310) = 칸 폭 × 310/228 × 0.74 ≈ 칸 폭 × 1.01. 칸 폭 = (폭 - 사이 4칸) / 5 */
+@media (min-width: 600px) {
+  .npl-board .npl-stairs:has(.is-me) { container-type: size; }
+  .npl-board .npl-stairs:has(.is-me) .npl-stair { --head: calc((100cqw - 40px) / 5 * 1.01); height: calc(41.7cqh + var(--s) * (58.3cqh - var(--head)) / 4); }
+  .npl-board .npl-stairs:has(.is-me) .npl-stair.is-me:not(:last-child) { height: min(calc(41.7cqh + var(--s) * (58.3cqh - var(--head)) / 4 + var(--up)), calc(100cqh - var(--head) - 12px)); }
+}
+/* PC 는 머리가 큰 첫 그림(머리카락 꼭대기 y 2 ~ 310): 칸 폭 × 310/228 ≈ 1.36 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-board .npl-stairs:has(.is-me) .npl-stair { --head: calc((100cqw - 40px) / 5 * 1.36); } }
 /* 순위표 설정 창의 줄 */
 .npl-boardset .n-switchrow__name { font-weight: 700; }
 .npl-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 51px; }
@@ -492,3 +504,85 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 /* 기기 글자가 아주 클 때: 순위표 탭이 줄을 바꿔 화면 안에 남는다 */
 html:is([data-text-scale], [data-big-text]) .npl-tabs { flex-wrap: wrap; }
 html:is([data-text-scale], [data-big-text]) .npl-tabs .n-pick__opt { white-space: normal; }
+
+/* 같이 겨루는 사람이 아직 없을 때(순위표가 비어 있음): 공용 .n-empty 를 쓴다 */
+.npl-board__empty { margin: auto 0; min-height: 0; }
+.npl-board__art:has(.n-empty) { flex: 1; min-height: 0; display: flex; margin-top: 0; }
+/* 빈 순위표: 도카·제목은 작게(제목 한 줄), 빈 목록 자리는 빼고 단추 줄은 늘 화면 맨 아래 */
+.npl-board:has(.npl-board__empty) .n-stage { flex: 1 1 auto; padding-bottom: 24px; }
+.npl-board:has(.npl-board__empty) .n-choose { flex: 0 0 auto; }
+.npl-board .npl-board__empty .n-empty__t { font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; white-space: nowrap; }
+html[data-text-scale] .npl-board .npl-board__empty .n-empty__t { white-space: normal; }
+.npl-board .npl-board__empty { padding: 20px 0; }
+.npl-board:has(.npl-board__empty) .npl-list { display: none; }
+.npl-board:has(.npl-board__empty) .npl-nick { margin-top: 0; }
+@media (min-width: 600px) { .npl-board:has(.npl-board__empty) .n-stage { flex: 1 1 auto; min-height: 0; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .npl-board:has(.npl-board__empty) .n-stage { min-height: 100dvh; padding-bottom: 56px; }
+  .npl-board:has(.npl-board__empty) .n-choose { flex: 1 1 auto; justify-content: flex-end; padding-bottom: 56px; }
+}
+/* ---------- 한 화면 맞추기: 태블릿·PC·폰 가로만(폰 세로는 내려서 본다) ---------- */
+@media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
+  .npl-hubpage { min-height: 100dvh; }
+  .npl-hub { flex: 1 1 0; min-height: 0; grid-template-rows: repeat(4, minmax(var(--fit-row, 112px), 1fr)); grid-auto-rows: auto; }
+  .npl-cell { min-height: 0; overflow: hidden; }
+  .npl-cell__pic { flex: 1 1 0; min-height: 0; }
+}
+@media (min-width: 1280px) { .npl-hub { grid-template-rows: repeat(3, minmax(var(--fit-row, 112px), 1fr)); } }
+@media (min-width: 768px) and (max-height: 760px), (min-width: 600px) and (orientation: landscape) and (max-height: 760px) { .npl-hubpage { padding-top: 20px; } .npl-hub { gap: 12px; margin-top: 12px; } .npl-cell { padding: 12px 16px; gap: 4px; } }
+/* 폰 가로: 4열 두 줄, 제목 줄은 작게 */
+@media (min-width: 600px) and (orientation: landscape) and (max-height: 640px) {
+  .npl-hub { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "quiz route twenty hidden" "order ball riddle rank"; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .npl-hubpage { padding-top: 8px; }
+  .npl-hubpage .n-head { min-height: 32px; }
+  .npl-hubpage .n-head__title { font-size: var(--n-fs-card); }
+  .npl-cell { padding: 8px 12px; gap: 2px; }
+  .npl-cell__name { font-size: var(--n-fs-sub); line-height: 1.25; }
+}
+/* 칸이 낮아도 그림 안의 글이 이름을 덮지 않게: 그림 칸 안에서만 보이고, 말풍선·빈칸 글은 칸 크기에 맞춘다 */
+@media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
+  .npl-hubpage .npl-cell__pic { overflow: hidden; }
+  .npl-hubpage .npl-say { padding: 6px 12px; font-size: min(var(--n-fs-sub), 13cqi); line-height: 1.3; }
+  .npl-hubpage .npl-say::after { height: 9px; }
+  .npl-hubpage .npl-hush { height: 16px; }
+  .npl-hubpage .npl-blank { font-size: min(var(--n-fs-card), 19.6cqi); }
+}
+
+/* 한 화면 맞추기: 낮은 화면에서 오른쪽 칸 간격을 줄인다 */
+@media (min-width: 600px) and (max-height: 860px) {
+  .npl-start__side { gap: 8px; }
+  .npl-go { gap: 12px; }
+  .npl-rules > li { min-height: 40px; padding: 4px 0; }
+  .npl-best__num { font-size: var(--n-fs-card); }
+  .npl-start .n-choose { padding-top: 16px; padding-bottom: 16px; }
+}
+@media (min-width: 600px) and (max-height: 900px) {
+  .npl-res .npl-done__art { flex: 0 1 clamp(180px, 36dvh, 470px); min-height: 180px; max-height: 470px; }
+  .npl-res .n-stage { padding-bottom: 24px; }
+  .npl-weeks { min-height: 0; }
+  .npl-res .n-done__sum, .n-done__sum { padding-top: 24px; gap: 12px; }
+}
+/* 세로 태블릿: 위 칸이 남은 높이만큼만 차지해 아래 칸과 함께 한 화면에 */
+@media (min-width: 600px) and (max-height: 1100px) {
+  .npl-start .n-stage, .npl-res .n-stage { flex: 1 1 0; min-height: 0; }
+  .npl-start__art { min-height: 80px; }
+}
+
+/* 글자 150·200% 폰: 놀이 칸을 한 줄에 하나씩(그림 안 글자가 잘리지 않게) */
+@media (max-width: 599.98px) {
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .npl-hub { grid-template-columns: minmax(0, 1fr); grid-template-areas: "quiz" "route" "twenty" "hidden" "order" "ball" "riddle" "rank"; }
+}
+
+/* 글자 150·200% 폰: 주간 막대 아래 이름만 17px 로 고정(막대 칸이 정해진 높이라 네 줄로 내려가면 겹침). 본문 16px 이상은 지킴 */
+@media (max-width: 599.98px) {
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .npl-week__name { font-size: 17px; }
+}
+
+/* 문제 전환 카드(입모양 퀴즈·랭킹전): 다음 문제로 넘어가는 0.5초 동안 얼굴 칸을 덮고 '다음 문제 4'를 크게 보여 준다.
+   그동안 이전 재생은 멈추고, 카드가 걷히면 새 입 움직임이 처음부터 시작한다. 움직임 줄이기면 페이드 없이 바로 바뀐다. */
+.npl-trans { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--n-s-1); background: var(--n-card); color: var(--n-ink); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 120ms var(--n-ease), visibility 0s linear 120ms; }
+.npl-trans.is-on { opacity: 1; visibility: visible; transition: opacity 80ms var(--n-ease); }
+.npl-trans__s { margin: 0; color: var(--n-ink-sub); }
+.npl-trans__n { margin: 0; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .npl-trans, .npl-trans.is-on { transition: none; } }
+html[data-reduce-motion="true"] .npl-trans, html[data-reduce-motion="true"] .npl-trans.is-on { transition: none; }

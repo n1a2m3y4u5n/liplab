@@ -20,13 +20,18 @@ from ..hearing.models import HearingProfile, SoundCheck
 from ..homework.models import Homework
 from ..learners.models import LearnerProfile
 from ..learners.service import comm_mode_of
+from ..attempts.service import export_rows as export_attempts
 from ..practice.service import learner_rows, open_session
 from ..review.models import SrsCard
 from ..sharing.models import CareLink, LinkCode
+from ..feedback.service import export_user_feedback, purge_user_feedback
+from ..rank.service import export_user_rank, purge_user_rank
 from ..support.models import SupportAttachment, SupportTicket
 from ..support.service import export_user_tickets, purge_ticket
 from ...security.keyring import OWNER_ATTACHMENT, OWNER_LEARNER, OWNER_USER, KeyRing
 from ..training.models import Attempt, TrainingSession
+from ..usage.models import UsageEvent
+from ..usage.service import purge_for_learners as purge_usage_for_learners
 from .models import Consent
 
 PURGE_JOB = "account.purge"
@@ -114,7 +119,20 @@ def _plain(row: Any, skip: set[str] | None = None) -> dict[str, Any]:
     return out
 
 
+async def _review_state(db: AsyncSession, keys: KeyRing, learner_id: uuid.UUID) -> list[dict[str, Any]]:
+    import json
+
+    from ..reviewstate.models import ReviewState
+
+    row = await db.get(ReviewState, learner_id)
+    if row is None:
+        return []
+    return json.loads(await keys.open(OWNER_LEARNER, learner_id, "review_states", "payload_enc", learner_id, row.payload_enc))
+
+
 async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, Any]:
+    from ..auth.service import is_placeholder_email  # here, not at the top: auth.service imports this module
+
     email = await keys.open(OWNER_USER, user.id, "users", "email_enc", user.id, user.email_enc)
     learners_out = []
     learners = (await db.execute(select(LearnerProfile).where(LearnerProfile.owner_user_id == user.id))).scalars().all()
@@ -147,6 +165,16 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
             "staircases": await rows(Staircase, Staircase.track_key),
             "confusions": await rows(Confusion, Confusion.target_unit),
             "srs_cards": await rows(SrsCard, SrsCard.card_key),
+            # The review list (wrong items, counts, times, solved/hidden/deleted), decrypted.
+            "review_state": await _review_state(db, keys, lid),
+            # Every question record backed up by sync (docs/app/attempt-record.md), decrypted.
+            "attempt_records": await export_attempts(keys, db, lid),
+            # App usage events from this account (docs/ops/usage-log.md): what the app sent while signed in, newest 50,000.
+            "usage_events": [
+                _plain(r, skip={"learner_id"}) for r in reversed((await db.execute(
+                    select(UsageEvent).where(UsageEvent.learner_id == lid).order_by(UsageEvent.t.desc()).limit(50_000)
+                )).scalars().all())
+            ],
             # On-device practice sessions backed up by sync, decrypted into the web SessionLog shape (re-importable).
             "practice_log": [
                 {**_plain(r, skip={"payload_mac"}), "session": await open_session(keys, r)} for r in await learner_rows(db, lid)
@@ -198,7 +226,7 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         "format": EXPORT_FORMAT,
         "version": EXPORT_VERSION,
         "exported_at": utcnow().isoformat(),
-        "account": {**_plain(user, skip={"email_bidx"}), "email": email},
+        "account": {**_plain(user, skip={"email_bidx"}), "email": None if is_placeholder_email(email) else email},  # 이메일 없는 소셜 가입의 자리표시 주소는 내보내지 않는다
         "consents": [_plain(c) for c in consents],
         "entitlement_grants": [_plain(g) for g in grants],
         "usage_counts": [_plain(u) for u in usage],
@@ -206,6 +234,8 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         "auth_sessions": [_plain(s) for s in sessions],
         "auth_identities": identities_out,
         "support_tickets": await export_user_tickets(db, keys, user.id),
+        "feedback": await export_user_feedback(db, keys, user.id),
+        "rank": await export_user_rank(db, user.id),
         "learners": learners_out,
         "shared_with_me": viewing,
     }
@@ -250,11 +280,14 @@ async def purge_account(db: AsyncSession, keys: KeyRing, user_id: uuid.UUID) -> 
     if user is None:
         return False
     learner_ids = (await db.execute(select(LearnerProfile.id).where(LearnerProfile.owner_user_id == user_id))).scalars().all()
+    await purge_usage_for_learners(db, list(learner_ids))  # before the learners: also the same devices' earlier trial-time events
     for lid in learner_ids:
         await purge_learner(db, keys, lid)
     ticket_ids = (await db.execute(select(SupportTicket.id).where(SupportTicket.user_id == user_id))).scalars().all()
     for tid in ticket_ids:
         await purge_ticket(db, keys, tid)
+    await purge_user_feedback(db, keys, user_id)
+    await purge_user_rank(db, user_id)
     unattached = (
         await db.execute(select(SupportAttachment.id).where(SupportAttachment.uploader_user_id == user_id))
     ).scalars().all()

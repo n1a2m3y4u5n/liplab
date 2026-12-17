@@ -61,7 +61,7 @@ class TimestampMixin:
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, onupdate=utcnow, nullable=False)
 
 
-def make_engine(url: str, pool_size: int = 20, max_overflow: int = 20, pool_timeout_s: float = 10.0) -> AsyncEngine:
+def make_engine(url: str, pool_size: int = 15, max_overflow: int = 15, pool_timeout_s: float = 10.0) -> AsyncEngine:
     """PostgreSQL: a pool of ``pool_size`` (+ ``max_overflow``) connections; a request that cannot get one in
     ``pool_timeout_s`` is answered 503 (errors.py), not left hanging for SQLAlchemy's default 30 s."""
     is_sqlite = url.startswith("sqlite")

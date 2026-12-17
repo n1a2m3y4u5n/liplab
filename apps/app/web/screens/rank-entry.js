@@ -2,17 +2,16 @@
 // 왼쪽 계단은 리그 다섯 단계, 검은 칸이 내 자리. 별명 보이기는 꺼진 채로 시작하고 저절로 켜지지 않는다.
 import { nButton, nPick, nSwitch, esc } from '../nd.js';
 import { haptic } from '../motion.js';
-import { RANK_SEASON } from '../data.js';
 import { RANK_LEAGUES } from './play-gm1-data.js';
 import { RANK_GAME_ORDER, RANK_GAMES, normalizeRankGameId, getRankNickname, getGameRankJoined, setGameRankJoined } from './play-rank-data.js';
-import { playStart, nRules, nBest, nStairs, RANK_NAMES, RANK_RULES, THIS_WEEK, rankScore, rankLeague, tierOf, keepNickOff, myBest, needLogin } from './nd-play-parts.js';
+import { playStart, nRules, nBest, nStairs, RANK_NAMES, RANK_RULES, THIS_WEEK, rankScore, rankLeague, rankDaysLeft, watchRank, fetchRankGame, tierOf, keepNickOff, myBest, needLogin } from './nd-play-parts.js';
 
 export const nd = true;
 export const layout = 'focus';
 
 const html = (game) => {
   const best = myBest(game); const rule = RANK_RULES[game]; const tier = tierOf(rankLeague(game));
-  const left = `${RANK_SEASON.daysLeft}일 남았어요`; const names = RANK_LEAGUES.map((l) => l.name.replace(' 리그', ''));
+  const left = `${rankDaysLeft(game)}일 남았어요`; const names = RANK_LEAGUES.map((l) => l.name.replace(' 리그', ''));
   return playStart({
     title: '이번 주 랭킹전', exit: '#/play', h: 374, ht: 660, cls: 'npl-rankin',
     topSide: `<span class="npl-onlyphone n-t-body-b">${left}</span>`,
@@ -35,7 +34,7 @@ export function mount(root, ctx) {
   slot.addEventListener('n-pick', (e) => {
     if (!e.target.closest('#rk-game')) return;
     game = normalizeRankGameId(e.detail.value); haptic('select');
-    slot.innerHTML = html(game);
+    slot.innerHTML = html(game); fetchRankGame(game);
     slot.querySelector(`#rk-game [data-value="${game}"]`)?.focus({ preventScroll: true });
     history.replaceState(history.state, '', game === 'lipread' ? '#/rank' : `#/rank?game=${game}`);
   });
@@ -45,4 +44,10 @@ export function mount(root, ctx) {
     if (on && !(await needLogin())) { sw.setAttribute('aria-checked', 'false'); return; }
     setGameRankJoined(g, on);
   });
+  // 로그인했으면 서버의 내 리그·별명으로 다시 그린다(누르던 곳은 그대로)
+  return watchRank(() => game, () => {
+    const at = document.activeElement?.closest?.('[data-value]')?.dataset.value;
+    slot.innerHTML = html(game);
+    if (at) slot.querySelector(`#rk-game [data-value="${at}"]`)?.focus({ preventScroll: true });
+  }, { last: false, hof: false });
 }

@@ -189,55 +189,18 @@
     "title": "AttachmentUploadOut",
     "type": "object"
    },
-   "AttemptIn": {
-    "additionalProperties": false,
+   "AttemptIn-Output": {
     "properties": {
-     "clientAttemptId": {
-      "maxLength": 64,
-      "minLength": 8,
-      "pattern": "^[A-Za-z0-9_\\-:.]+$",
-      "title": "Clientattemptid",
+     "answer": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Answer",
       "type": "string"
      },
-     "itemKey": {
-      "maxLength": 160,
-      "minLength": 1,
-      "title": "Itemkey",
-      "type": "string"
-     },
-     "kind": {
-      "default": "answer",
-      "enum": [
-       "answer",
-       "ask_hint",
-       "confirm"
-      ],
-      "title": "Kind",
-      "type": "string"
-     },
-     "replays": {
-      "default": 0,
-      "maximum": 50.0,
-      "minimum": 0.0,
-      "title": "Replays",
-      "type": "integer"
-     },
-     "response": {
+     "cams": {
       "anyOf": [
        {
-        "maxLength": 32,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Response"
-     },
-     "rtMs": {
-      "anyOf": [
-       {
-        "maximum": 600000.0,
+        "maximum": 99.0,
         "minimum": 0.0,
         "type": "integer"
        },
@@ -245,14 +208,339 @@
         "type": "null"
        }
       ],
-      "title": "Rtms"
+      "title": "Cams"
+     },
+     "edits": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Edits"
+     },
+     "heard": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heard"
+     },
+     "hinted": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hinted"
+     },
+     "id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Id",
+      "type": "string"
+     },
+     "itemId": {
+      "maxLength": 120,
+      "title": "Itemid",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "listen",
+       "lips",
+       "speak",
+       "talk",
+       "review"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "ms": {
+      "anyOf": [
+       {
+        "maximum": 3600000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ms"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "options": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "type": "string"
+        },
+        "maxItems": 8,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Options"
+     },
+     "pair": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 8,
+         "type": "string"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pair"
+     },
+     "picked": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Picked",
+      "type": "string"
+     },
+     "plays": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plays"
+     },
+     "session": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session"
+     },
+     "shown": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Shown",
+      "type": "string"
+     },
+     "slow": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Slow"
+     },
+     "speed": {
+      "anyOf": [
+       {
+        "maximum": 4.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "t": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "T",
+      "type": "integer"
+     },
+     "turns": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Turn"
+        },
+        "maxItems": 12,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Turns"
+     },
+     "v": {
+      "const": 1,
+      "title": "V",
+      "type": "integer"
+     },
+     "where": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Where",
+      "type": "string"
      }
     },
     "required": [
-     "clientAttemptId",
-     "itemKey"
+     "v",
+     "id",
+     "t",
+     "kind",
+     "itemId",
+     "ok"
     ],
     "title": "AttemptIn",
+    "type": "object"
+   },
+   "AttemptResult": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "created",
+       "duplicate",
+       "conflict"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "status"
+    ],
+    "title": "AttemptResult",
+    "type": "object"
+   },
+   "AttemptsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "attempts": {
+      "items": {
+       "$ref": "#/components/schemas/liplab_api__modules__attempts__schemas__AttemptIn"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Attempts",
+      "type": "array"
+     }
+    },
+    "required": [
+     "attempts"
+    ],
+    "title": "AttemptsIn",
+    "type": "object"
+   },
+   "AttemptsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "conflict": {
+      "title": "Conflict",
+      "type": "integer"
+     },
+     "created": {
+      "title": "Created",
+      "type": "integer"
+     },
+     "duplicate": {
+      "title": "Duplicate",
+      "type": "integer"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/AttemptResult"
+      },
+      "title": "Results",
+      "type": "array"
+     }
+    },
+    "required": [
+     "results",
+     "created",
+     "duplicate",
+     "conflict"
+    ],
+    "title": "AttemptsOut",
+    "type": "object"
+   },
+   "AttemptsPage": {
+    "additionalProperties": false,
+    "properties": {
+     "hasMore": {
+      "title": "Hasmore",
+      "type": "boolean"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AttemptIn-Output"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "nextCursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nextcursor"
+     }
+    },
+    "required": [
+     "items",
+     "nextCursor",
+     "hasMore"
+    ],
+    "title": "AttemptsPage",
     "type": "object"
    },
    "AudiogramPoint": {
@@ -369,6 +657,114 @@
      "session"
     ],
     "title": "AuthOut",
+    "type": "object"
+   },
+   "BoardOut": {
+    "additionalProperties": false,
+    "properties": {
+     "game": {
+      "enum": [
+       "lipread",
+       "twenty",
+       "riddle",
+       "route"
+      ],
+      "title": "Game",
+      "type": "string"
+     },
+     "league": {
+      "title": "League",
+      "type": "string"
+     },
+     "me": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RankRow"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "myWeeks": {
+      "items": {
+       "$ref": "#/components/schemas/MyWeek"
+      },
+      "title": "Myweeks",
+      "type": "array"
+     },
+     "period": {
+      "enum": [
+       "this",
+       "last"
+      ],
+      "title": "Period",
+      "type": "string"
+     },
+     "played": {
+      "title": "Played",
+      "type": "boolean"
+     },
+     "promote": {
+      "title": "Promote",
+      "type": "integer"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     },
+     "tier": {
+      "title": "Tier",
+      "type": "integer"
+     },
+     "top": {
+      "items": {
+       "$ref": "#/components/schemas/RankRow"
+      },
+      "title": "Top",
+      "type": "array"
+     },
+     "week": {
+      "$ref": "#/components/schemas/WeekInfo"
+     }
+    },
+    "required": [
+     "game",
+     "period",
+     "week",
+     "league",
+     "tier",
+     "size",
+     "promote",
+     "top",
+     "me",
+     "played",
+     "myWeeks"
+    ],
+    "title": "BoardOut",
+    "type": "object"
+   },
+   "CandidateDistanceOut": {
+    "properties": {
+     "distance": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Distance",
+      "type": "number"
+     },
+     "index": {
+      "description": "Position in the ``expected`` list that was sent.",
+      "maximum": 4.0,
+      "minimum": 0.0,
+      "title": "Index",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "index",
+     "distance"
+    ],
+    "title": "CandidateDistanceOut",
     "type": "object"
    },
    "CatalogOut": {
@@ -512,6 +908,47 @@
      "redirectUrl"
     ],
     "title": "CheckoutOut",
+    "type": "object"
+   },
+   "ClearIn": {
+    "additionalProperties": false,
+    "properties": {
+     "deviceId": {
+      "pattern": "^[A-Za-z0-9_-]{8,40}$",
+      "title": "Deviceid",
+      "type": "string"
+     },
+     "deviceKey": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z0-9_-]{16,64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicekey"
+     }
+    },
+    "required": [
+     "deviceId"
+    ],
+    "title": "ClearIn",
+    "type": "object"
+   },
+   "ClearOut": {
+    "additionalProperties": false,
+    "properties": {
+     "deleted": {
+      "title": "Deleted",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "deleted"
+    ],
+    "title": "ClearOut",
     "type": "object"
    },
    "ConfusionOut": {
@@ -724,37 +1161,71 @@
     "title": "DeleteOut",
     "type": "object"
    },
-   "DeleteRequestIn": {
-    "additionalProperties": false,
+   "DeviceIn": {
+    "description": "What the person agreed to send along. Unknown keys are dropped, not rejected.",
     "properties": {
-     "email": {
-      "maxLength": 254,
-      "minLength": 3,
-      "title": "Email",
-      "type": "string"
-     }
-    },
-    "required": [
-     "email"
-    ],
-    "title": "DeleteRequestIn",
-    "type": "object"
-   },
-   "DeleteRequestOut": {
-    "additionalProperties": false,
-    "properties": {
-     "message": {
-      "default": "요청을 받았어요. 이 이메일로 가입한 계정이 있으면 확인 메일을 보내요. 메일의 확인 버튼을 눌러야 삭제가 시작돼요.",
-      "title": "Message",
-      "type": "string"
+     "appVersion": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appversion"
      },
-     "received": {
-      "default": true,
-      "title": "Received",
-      "type": "boolean"
+     "kind": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "locale": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locale"
+     },
+     "osVersion": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Osversion"
+     },
+     "platform": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Platform"
      }
     },
-    "title": "DeleteRequestOut",
+    "title": "DeviceIn",
     "type": "object"
    },
    "EffortOut": {
@@ -853,6 +1324,117 @@
     "title": "EntitlementsOut",
     "type": "object"
    },
+   "EventIn": {
+    "description": "Loose on purpose: a bad event is counted as rejected and the rest of the batch still counts (telemetry must\nnever be the reason something fails). ``props`` is checked key by key against ``catalog.EVENTS``.",
+    "properties": {
+     "n": {
+      "maxLength": 24,
+      "title": "N",
+      "type": "string"
+     },
+     "p": {
+      "additionalProperties": true,
+      "maxProperties": 40,
+      "title": "P",
+      "type": "object"
+     },
+     "s": {
+      "pattern": "^[A-Za-z0-9_-]{8,40}$",
+      "title": "S",
+      "type": "string"
+     },
+     "sc": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sc"
+     },
+     "t": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "T",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "t",
+     "n",
+     "s"
+    ],
+    "title": "EventIn",
+    "type": "object"
+   },
+   "EventsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "deviceId": {
+      "pattern": "^[A-Za-z0-9_-]{8,40}$",
+      "title": "Deviceid",
+      "type": "string"
+     },
+     "deviceKey": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z0-9_-]{16,64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicekey"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/EventIn"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Events",
+      "type": "array"
+     },
+     "level": {
+      "default": "full",
+      "enum": [
+       "full",
+       "errors"
+      ],
+      "title": "Level",
+      "type": "string"
+     }
+    },
+    "required": [
+     "deviceId",
+     "events"
+    ],
+    "title": "EventsIn",
+    "type": "object"
+   },
+   "EventsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "accepted": {
+      "title": "Accepted",
+      "type": "integer"
+     },
+     "rejected": {
+      "title": "Rejected",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "accepted",
+     "rejected"
+    ],
+    "title": "EventsOut",
+    "type": "object"
+   },
    "ExchangeIn": {
     "additionalProperties": false,
     "properties": {
@@ -897,6 +1479,296 @@
     "title": "ExchangeIn",
     "type": "object"
    },
+   "ExpectedOut": {
+    "description": "Did the learner say one of the expected sentences? ``match`` (yes, ``best`` is which), ``differ`` (clearly not),\n``unsure`` (say it once more; never shown as 'wrong'). ``distance``: syllable edit distance (0 same … 1 nothing shared)\nbetween the free reading and the closest candidate; ``candidates`` has one entry per sentence sent, in order.",
+    "properties": {
+     "best": {
+      "anyOf": [
+       {
+        "maximum": 4.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best"
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/CandidateDistanceOut"
+      },
+      "maxItems": 5,
+      "title": "Candidates",
+      "type": "array"
+     },
+     "distance": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Distance",
+      "type": "number"
+     },
+     "primedDistance": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Primeddistance"
+     },
+     "rule": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rule"
+     },
+     "verdict": {
+      "enum": [
+       "match",
+       "differ",
+       "unsure"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "verdict",
+     "distance"
+    ],
+    "title": "ExpectedOut",
+    "type": "object"
+   },
+   "FeedbackCreatedOut": {
+    "additionalProperties": false,
+    "properties": {
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "createdAt"
+    ],
+    "title": "FeedbackCreatedOut",
+    "type": "object"
+   },
+   "FeedbackIdOut": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "title": "FeedbackIdOut",
+    "type": "object"
+   },
+   "FeedbackIn": {
+    "additionalProperties": false,
+    "properties": {
+     "appBuild": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appbuild"
+     },
+     "body": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "context": {
+      "anyOf": [
+       {
+        "maxLength": 4000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Context"
+     },
+     "device": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DeviceIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "entry": {
+      "anyOf": [
+       {
+        "enum": [
+         "done",
+         "today",
+         "menu",
+         "sidebar",
+         "problem",
+         "ai"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entry"
+     },
+     "includeDevice": {
+      "default": false,
+      "title": "Includedevice",
+      "type": "boolean"
+     },
+     "itemId": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Itemid"
+     },
+     "kind": {
+      "enum": [
+       "practice",
+       "general",
+       "problem",
+       "ai_report"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "mood": {
+      "anyOf": [
+       {
+        "maximum": 3.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mood"
+     },
+     "practiceKind": {
+      "anyOf": [
+       {
+        "enum": [
+         "listen",
+         "lips",
+         "speak",
+         "talk",
+         "review"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Practicekind"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "enum": [
+         "sound",
+         "wrong_answer",
+         "picture",
+         "inappropriate",
+         "wrong_content",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "screen": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Screen"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "FeedbackIn",
+    "type": "object"
+   },
+   "FeedbackPatchIn": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Body",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "title": "FeedbackPatchIn",
+    "type": "object"
+   },
    "FinishIn": {
     "additionalProperties": false,
     "properties": {
@@ -933,6 +1805,58 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HeardOut": {
+    "description": "'이렇게 들렸어요': the scorer model's own free reading of the recording, written as Hangul **as pronounced**\n(밥을 → 바블), not spelled. Derived from the learner's speech: returned in this response only, never logged or stored.\nNo language model and no spelling step, so it can be misspelt; ``confidence`` (mean best-path probability, 0..1)\nand ``dropped`` (sounds that fit no syllable) tell how shaky the reading was.",
+    "properties": {
+     "confidence": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "dropped": {
+      "default": 0,
+      "maximum": 600.0,
+      "minimum": 0.0,
+      "title": "Dropped",
+      "type": "integer"
+     },
+     "form": {
+      "default": "pronounced",
+      "description": "'spelled' (recognizer, written as normal Korean) or 'pronounced' (CTC fallback, written as sounded).",
+      "enum": [
+       "pronounced",
+       "spelled"
+      ],
+      "title": "Form",
+      "type": "string"
+     },
+     "syllables": {
+      "maximum": 600.0,
+      "minimum": 0.0,
+      "title": "Syllables",
+      "type": "integer"
+     },
+     "text": {
+      "maxLength": 600,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "syllables"
+    ],
+    "title": "HeardOut",
     "type": "object"
    },
    "HearingProfileIn": {
@@ -1382,6 +2306,73 @@
      "updatedAt"
     ],
     "title": "HearingProfileOut",
+    "type": "object"
+   },
+   "HofOut": {
+    "additionalProperties": false,
+    "properties": {
+     "game": {
+      "enum": [
+       "lipread",
+       "twenty",
+       "riddle",
+       "route"
+      ],
+      "title": "Game",
+      "type": "string"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/HofRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "game",
+     "rows"
+    ],
+    "title": "HofOut",
+    "type": "object"
+   },
+   "HofRow": {
+    "additionalProperties": false,
+    "properties": {
+     "league": {
+      "title": "League",
+      "type": "string"
+     },
+     "me": {
+      "default": false,
+      "title": "Me",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "score": {
+      "title": "Score",
+      "type": "integer"
+     },
+     "timeSec": {
+      "title": "Timesec",
+      "type": "number"
+     },
+     "week": {
+      "title": "Week",
+      "type": "string"
+     }
+    },
+    "required": [
+     "week",
+     "league",
+     "name",
+     "score",
+     "timeSec"
+    ],
+    "title": "HofRow",
     "type": "object"
    },
    "HomeworkIn": {
@@ -2098,6 +3089,136 @@
     "title": "MessageCreateIn",
     "type": "object"
    },
+   "MyWeek": {
+    "additionalProperties": false,
+    "properties": {
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "league": {
+      "title": "League",
+      "type": "string"
+     },
+     "score": {
+      "title": "Score",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "label",
+     "score",
+     "league"
+    ],
+    "title": "MyWeek",
+    "type": "object"
+   },
+   "NoticeImageOut": {
+    "additionalProperties": false,
+    "properties": {
+     "alt": {
+      "title": "Alt",
+      "type": "string"
+     },
+     "h": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "H"
+     },
+     "src": {
+      "title": "Src",
+      "type": "string"
+     },
+     "w": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "W"
+     }
+    },
+    "required": [
+     "src",
+     "alt"
+    ],
+    "title": "NoticeImageOut",
+    "type": "object"
+   },
+   "NoticeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "images": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/NoticeImageOut"
+      },
+      "title": "Images",
+      "type": "array"
+     },
+     "important": {
+      "title": "Important",
+      "type": "boolean"
+     },
+     "number": {
+      "title": "Number",
+      "type": "integer"
+     },
+     "publishedAt": {
+      "format": "date-time",
+      "title": "Publishedat",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "number",
+     "title",
+     "body",
+     "important",
+     "publishedAt"
+    ],
+    "title": "NoticeOut",
+    "type": "object"
+   },
+   "NoticesOut": {
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NoticeOut"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "NoticesOut",
+    "type": "object"
+   },
    "OAuthProviderInfo": {
     "additionalProperties": false,
     "properties": {
@@ -2267,18 +3388,55 @@
     "title": "OkOut",
     "type": "object"
    },
-   "PasswordResetRequestIn": {
+   "PasswordChangeIn": {
     "additionalProperties": false,
     "properties": {
-     "email": {
-      "title": "Email",
+     "currentPassword": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Currentpassword",
+      "type": "string"
+     },
+     "newPassword": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Newpassword",
       "type": "string"
      }
     },
     "required": [
-     "email"
+     "currentPassword",
+     "newPassword"
     ],
-    "title": "PasswordResetRequestIn",
+    "title": "PasswordChangeIn",
+    "type": "object"
+   },
+   "PasswordChangeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "csrfToken": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Csrftoken"
+     },
+     "ok": {
+      "default": true,
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "signedOutOthers": {
+      "default": 0,
+      "title": "Signedoutothers",
+      "type": "integer"
+     }
+    },
+    "title": "PasswordChangeOut",
     "type": "object"
    },
    "PhoneOut": {
@@ -2449,6 +3607,76 @@
     "title": "PracticeLogPage",
     "type": "object"
    },
+   "ProfileIn": {
+    "additionalProperties": false,
+    "properties": {
+     "nick": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nick"
+     },
+     "show": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "boolean"
+        },
+        "propertyNames": {
+         "enum": [
+          "lipread",
+          "twenty",
+          "riddle",
+          "route"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Show"
+     }
+    },
+    "title": "ProfileIn",
+    "type": "object"
+   },
+   "ProfileOut": {
+    "additionalProperties": false,
+    "properties": {
+     "nick": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nick"
+     },
+     "show": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "title": "Show",
+      "type": "object"
+     }
+    },
+    "required": [
+     "nick",
+     "show"
+    ],
+    "title": "ProfileOut",
+    "type": "object"
+   },
    "Progress": {
     "additionalProperties": false,
     "description": "Counted on the server from the synced practice log: sessions on the target since ``startOn`` (up to ``dueOn``),\nand this Korean week (Monday start).",
@@ -2479,6 +3707,201 @@
      "lastAt"
     ],
     "title": "Progress",
+    "type": "object"
+   },
+   "RankRow": {
+    "additionalProperties": false,
+    "properties": {
+     "me": {
+      "default": false,
+      "title": "Me",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "rank": {
+      "title": "Rank",
+      "type": "integer"
+     },
+     "score": {
+      "title": "Score",
+      "type": "integer"
+     },
+     "timeSec": {
+      "title": "Timesec",
+      "type": "number"
+     }
+    },
+    "required": [
+     "rank",
+     "name",
+     "score",
+     "timeSec"
+    ],
+    "title": "RankRow",
+    "type": "object"
+   },
+   "RecheckOut": {
+    "description": "'다시 들어 볼 소리' (decision 0030): one letter of the sentence to listen to once more. No score, no probability.\n``syllable`` counts the sentence's Hangul syllables from 0, ``token`` is the sound's position-tagged jamo (o:ㅂ = onset),\n``alt`` the same-kind sound that fit the recording better there (shown as 'ㅂ이 ㅁ처럼 들렸어요'; absent from older scorers).",
+    "properties": {
+     "alt": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alt"
+     },
+     "syllable": {
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Syllable",
+      "type": "integer"
+     },
+     "t0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "T0"
+     },
+     "t1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "T1"
+     },
+     "token": {
+      "maxLength": 8,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "syllable",
+     "token"
+    ],
+    "title": "RecheckOut",
+    "type": "object"
+   },
+   "RecognizeOut": {
+    "description": "The scorer's answer without a target sentence: ``heard`` or an abstention (signal reasons, or busy/unavailable here).",
+    "properties": {
+     "abstain": {
+      "anyOf": [
+       {
+        "enum": [
+         "no_speech",
+         "low_snr",
+         "too_short",
+         "too_long",
+         "alignment",
+         "mismatch",
+         "unsupported_text",
+         "bad_audio",
+         "busy",
+         "unavailable",
+         "unclear"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Abstain"
+     },
+     "engine": {
+      "default": "ctc",
+      "description": "'whisper' = the GPU recognizer (usable text); 'ctc' = the scorer's own reading (not reliable: do not show).",
+      "enum": [
+       "whisper",
+       "ctc"
+      ],
+      "title": "Engine",
+      "type": "string"
+     },
+     "expected": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ExpectedOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only with ``expected`` sentences and the whisper engine."
+     },
+     "heard": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HeardOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "quality": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScoreQualityOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "scorerVersion": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scorerversion"
+     },
+     "status": {
+      "enum": [
+       "heard",
+       "abstain"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "timing": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScoreTimingOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "RecognizeOut",
     "type": "object"
    },
    "RedeemIn": {
@@ -2600,6 +4023,253 @@
      "response"
     ],
     "title": "ReviewAnswerIn",
+    "type": "object"
+   },
+   "ReviewItem": {
+    "additionalProperties": false,
+    "properties": {
+     "first": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "First",
+      "type": "integer"
+     },
+     "item": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Item",
+      "type": "string"
+     },
+     "key": {
+      "maxLength": 90,
+      "minLength": 3,
+      "title": "Key",
+      "type": "string"
+     },
+     "last": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "Last",
+      "type": "integer"
+     },
+     "options": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 4,
+      "title": "Options",
+      "type": "array"
+     },
+     "right": {
+      "maximum": 100000.0,
+      "minimum": 0.0,
+      "title": "Right",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "open",
+       "solved",
+       "hidden",
+       "deleted"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "statusAt": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "Statusat",
+      "type": "integer"
+     },
+     "type": {
+      "enum": [
+       "listen",
+       "lips",
+       "speak",
+       "talk",
+       "play"
+      ],
+      "title": "Type",
+      "type": "string"
+     },
+     "where": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Where",
+      "type": "string"
+     },
+     "wrong": {
+      "maximum": 100000.0,
+      "minimum": 0.0,
+      "title": "Wrong",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "key",
+     "type",
+     "item",
+     "first",
+     "last",
+     "wrong",
+     "right",
+     "status",
+     "statusAt"
+    ],
+    "title": "ReviewItem",
+    "type": "object"
+   },
+   "ReviewStateIn": {
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewItem"
+      },
+      "maxItems": 500,
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "ReviewStateIn",
+    "type": "object"
+   },
+   "ReviewStateOut": {
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rev",
+     "items"
+    ],
+    "title": "ReviewStateOut",
+    "type": "object"
+   },
+   "RoundIn": {
+    "additionalProperties": false,
+    "properties": {
+     "game": {
+      "enum": [
+       "lipread",
+       "twenty",
+       "riddle",
+       "route"
+      ],
+      "title": "Game",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+     },
+     "playedAt": {
+      "description": "끝낸 시각(epoch ms)",
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "Playedat",
+      "type": "integer"
+     },
+     "roundId": {
+      "maxLength": 40,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_\\-]+$",
+      "title": "Roundid",
+      "type": "string"
+     },
+     "score": {
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "integer"
+     },
+     "timeSec": {
+      "maximum": 36000.0,
+      "minimum": 0.0,
+      "title": "Timesec",
+      "type": "number"
+     }
+    },
+    "required": [
+     "game",
+     "roundId",
+     "score",
+     "timeSec",
+     "items",
+     "playedAt"
+    ],
+    "title": "RoundIn",
+    "type": "object"
+   },
+   "RoundOut": {
+    "additionalProperties": false,
+    "properties": {
+     "bestScore": {
+      "title": "Bestscore",
+      "type": "integer"
+     },
+     "bestTimeSec": {
+      "title": "Besttimesec",
+      "type": "number"
+     },
+     "counted": {
+      "default": true,
+      "title": "Counted",
+      "type": "boolean"
+     },
+     "league": {
+      "title": "League",
+      "type": "string"
+     },
+     "newBest": {
+      "title": "Newbest",
+      "type": "boolean"
+     },
+     "rank": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank"
+     },
+     "weekStart": {
+      "format": "date",
+      "title": "Weekstart",
+      "type": "string"
+     }
+    },
+    "required": [
+     "weekStart",
+     "bestScore",
+     "bestTimeSec",
+     "newBest",
+     "rank",
+     "league"
+    ],
+    "title": "RoundOut",
     "type": "object"
    },
    "ScopesIn": {
@@ -2732,7 +4402,8 @@
          "unsupported_text",
          "bad_audio",
          "busy",
-         "unavailable"
+         "unavailable",
+         "unclear"
         ],
         "type": "string"
        },
@@ -2758,6 +4429,17 @@
       ],
       "title": "Band"
      },
+     "heard": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HeardOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the model heard; absent when the audio never reached the model."
+     },
      "quality": {
       "anyOf": [
        {
@@ -2767,6 +4449,14 @@
         "type": "null"
        }
       ]
+     },
+     "recheck": {
+      "items": {
+       "$ref": "#/components/schemas/RecheckOut"
+      },
+      "maxItems": 2,
+      "title": "Recheck",
+      "type": "array"
      },
      "scorerVersion": {
       "anyOf": [
@@ -3403,6 +5093,39 @@
       "title": "Difficulty",
       "type": "string"
      },
+     "env": {
+      "items": {
+       "enum": [
+        "시끄러움",
+        "마스크",
+        "전화",
+        "멀리서",
+        "여럿이 말함"
+       ],
+       "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Env",
+      "type": "array"
+     },
+     "goal": {
+      "anyOf": [
+       {
+        "enum": [
+         "예약 잡기",
+         "설명 듣기",
+         "부탁하기",
+         "거절하기",
+         "항의하기"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Goal"
+     },
      "hearing_level": {
       "anyOf": [
        {
@@ -3420,6 +5143,30 @@
        }
       ],
       "title": "Hearing Level"
+     },
+     "hearing_style": {
+      "anyOf": [
+       {
+        "enum": [
+         "보청기",
+         "인공와우",
+         "독화 위주"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hearing Style"
+     },
+     "must_words": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Must Words",
+      "type": "array"
      },
      "my_role": {
       "anyOf": [
@@ -3445,11 +5192,40 @@
       ],
       "title": "Other Role"
      },
+     "place": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place"
+     },
      "situation": {
-      "maxLength": 200,
+      "maxLength": 300,
       "minLength": 2,
       "title": "Situation",
       "type": "string"
+     },
+     "tone": {
+      "anyOf": [
+       {
+        "enum": [
+         "친절",
+         "바쁨",
+         "빠름",
+         "사투리 섞임"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tone"
      },
      "turns": {
       "default": 6,
@@ -3457,6 +5233,14 @@
       "minimum": 2.0,
       "title": "Turns",
       "type": "integer"
+     },
+     "wants": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Wants",
+      "type": "array"
      }
     },
     "required": [
@@ -3799,6 +5583,52 @@
     "title": "SpeakingCheckOut",
     "type": "object"
    },
+   "SpeakingHeardOut": {
+    "additionalProperties": false,
+    "properties": {
+     "activeLevelDbfs": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activeleveldbfs"
+     },
+     "activeRatio": {
+      "title": "Activeratio",
+      "type": "number"
+     },
+     "clipped": {
+      "title": "Clipped",
+      "type": "boolean"
+     },
+     "durationMs": {
+      "title": "Durationms",
+      "type": "integer"
+     },
+     "peakDbfs": {
+      "title": "Peakdbfs",
+      "type": "number"
+     },
+     "recognition": {
+      "$ref": "#/components/schemas/RecognizeOut",
+      "description": "A reading or an abstention, never an error."
+     }
+    },
+    "required": [
+     "durationMs",
+     "peakDbfs",
+     "activeLevelDbfs",
+     "activeRatio",
+     "clipped",
+     "recognition"
+    ],
+    "title": "SpeakingHeardOut",
+    "type": "object"
+   },
    "SummaryOut": {
     "additionalProperties": false,
     "properties": {
@@ -3988,6 +5818,7 @@
    },
    "TicketCreateIn": {
     "additionalProperties": false,
+    "description": "로그인한 사람: 기본은 앱 '내 문의'에서 답을 받아요. wantsEmail=true 일 때만 email 이 필요해요.\n로그인 전(비로그인) 문의는 앱에서 답을 볼 수 없어 email 이 꼭 필요해요(wantsEmail 는 무시, 항상 true).\n옛 클라이언트: wantsEmail 없이 email 만 보내면 wantsEmail=true 로 봐요.",
     "properties": {
      "appInfo": {
       "anyOf": [
@@ -4026,8 +5857,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "includeAppInfo": {
       "default": false,
@@ -4039,10 +5877,20 @@
       "minLength": 1,
       "title": "Title",
       "type": "string"
+     },
+     "wantsEmail": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wantsemail"
      }
     },
     "required": [
-     "email",
      "category",
      "title",
      "body"
@@ -4071,8 +5919,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "id": {
       "format": "uuid",
@@ -4092,7 +5947,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -4100,6 +5956,10 @@
      "ticketNo": {
       "title": "Ticketno",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -4107,7 +5967,7 @@
      "ticketNo",
      "category",
      "status",
-     "email",
+     "wantsEmail",
      "createdAt",
      "lookupToken",
      "lookupExpiresAt"
@@ -4155,8 +6015,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "id": {
       "format": "uuid",
@@ -4174,7 +6041,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -4191,6 +6059,10 @@
       "format": "date-time",
       "title": "Updatedat",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -4199,7 +6071,7 @@
      "category",
      "title",
      "status",
-     "email",
+     "wantsEmail",
      "createdAt",
      "updatedAt",
      "messages",
@@ -4294,7 +6166,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -4311,6 +6184,10 @@
       "format": "date-time",
       "title": "Updatedat",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -4319,6 +6196,7 @@
      "category",
      "title",
      "status",
+     "wantsEmail",
      "createdAt",
      "updatedAt",
      "messageCount"
@@ -4355,22 +6233,6 @@
      "client"
     ],
     "title": "TokenDemoIn",
-    "type": "object"
-   },
-   "TokenIn": {
-    "additionalProperties": false,
-    "properties": {
-     "token": {
-      "maxLength": 128,
-      "minLength": 20,
-      "title": "Token",
-      "type": "string"
-     }
-    },
-    "required": [
-     "token"
-    ],
-    "title": "TokenIn",
     "type": "object"
    },
    "TokenLoginIn": {
@@ -4696,6 +6558,50 @@
     "title": "TrialOut",
     "type": "object"
    },
+   "TtsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     },
+     "voice": {
+      "default": "F",
+      "title": "Voice",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "TtsIn",
+    "type": "object"
+   },
+   "Turn": {
+    "properties": {
+     "text": {
+      "maxLength": 120,
+      "title": "Text",
+      "type": "string"
+     },
+     "who": {
+      "enum": [
+       "them",
+       "me"
+      ],
+      "title": "Who",
+      "type": "string"
+     }
+    },
+    "required": [
+     "who",
+     "text"
+    ],
+    "title": "Turn",
+    "type": "object"
+   },
    "TurnOut": {
     "properties": {
      "hardWords": {
@@ -4772,6 +6678,14 @@
      "kind": {
       "title": "Kind",
       "type": "string"
+     },
+     "providers": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Providers",
+      "type": "array"
      },
      "status": {
       "title": "Status",
@@ -5047,6 +6961,38 @@
     "title": "WebhookOut",
     "type": "object"
    },
+   "WeekInfo": {
+    "additionalProperties": false,
+    "properties": {
+     "daysLeft": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daysleft"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "start": {
+      "format": "date",
+      "title": "Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start",
+     "label",
+     "daysLeft"
+    ],
+    "title": "WeekInfo",
+    "type": "object"
+   },
    "WeekOut": {
     "additionalProperties": false,
     "properties": {
@@ -5077,6 +7023,251 @@
      "dayMinutes"
     ],
     "title": "WeekOut",
+    "type": "object"
+   },
+   "liplab_api__modules__attempts__schemas__AttemptIn": {
+    "properties": {
+     "answer": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Answer",
+      "type": "string"
+     },
+     "cams": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cams"
+     },
+     "edits": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Edits"
+     },
+     "heard": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heard"
+     },
+     "hinted": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hinted"
+     },
+     "id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Id",
+      "type": "string"
+     },
+     "itemId": {
+      "maxLength": 120,
+      "title": "Itemid",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "listen",
+       "lips",
+       "speak",
+       "talk",
+       "review"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "ms": {
+      "anyOf": [
+       {
+        "maximum": 3600000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ms"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "options": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "type": "string"
+        },
+        "maxItems": 8,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Options"
+     },
+     "pair": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 8,
+         "type": "string"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pair"
+     },
+     "picked": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Picked",
+      "type": "string"
+     },
+     "plays": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plays"
+     },
+     "session": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session"
+     },
+     "shown": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Shown",
+      "type": "string"
+     },
+     "slow": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Slow"
+     },
+     "speed": {
+      "anyOf": [
+       {
+        "maximum": 4.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "t": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "T",
+      "type": "integer"
+     },
+     "turns": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Turn"
+        },
+        "maxItems": 12,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Turns"
+     },
+     "v": {
+      "const": 1,
+      "title": "V",
+      "type": "integer"
+     },
+     "where": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Where",
+      "type": "string"
+     }
+    },
+    "required": [
+     "v",
+     "id",
+     "t",
+     "kind",
+     "itemId",
+     "ok"
+    ],
+    "title": "AttemptIn",
     "type": "object"
    },
    "liplab_api__modules__auth__schemas__SessionOut": {
@@ -5131,6 +7322,72 @@
      "expiresAt"
     ],
     "title": "SessionOut",
+    "type": "object"
+   },
+   "liplab_api__modules__training__schemas__AttemptIn": {
+    "additionalProperties": false,
+    "properties": {
+     "clientAttemptId": {
+      "maxLength": 64,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_\\-:.]+$",
+      "title": "Clientattemptid",
+      "type": "string"
+     },
+     "itemKey": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Itemkey",
+      "type": "string"
+     },
+     "kind": {
+      "default": "answer",
+      "enum": [
+       "answer",
+       "ask_hint",
+       "confirm"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "replays": {
+      "default": 0,
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Replays",
+      "type": "integer"
+     },
+     "response": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response"
+     },
+     "rtMs": {
+      "anyOf": [
+       {
+        "maximum": 600000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rtms"
+     }
+    },
+    "required": [
+     "clientAttemptId",
+     "itemKey"
+    ],
+    "title": "AttemptIn",
     "type": "object"
    },
    "liplab_api__modules__training__schemas__SessionOut": {
@@ -5217,88 +7474,6 @@
  },
  "openapi": "3.1.0",
  "paths": {
-  "/api/v1/account/delete-confirm": {
-   "post": {
-    "operationId": "privacy_account_delete_confirm",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/TokenIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Account Delete Confirm",
-    "tags": [
-     "privacy"
-    ]
-   }
-  },
-  "/api/v1/account/delete-request": {
-   "post": {
-    "operationId": "privacy_account_delete_request",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/DeleteRequestIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/DeleteRequestOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Account Delete Request",
-    "tags": [
-     "privacy"
-    ]
-   }
-  },
   "/api/v1/app/version": {
    "get": {
     "operationId": "app_version",
@@ -5384,68 +7559,6 @@
     "summary": "Auth Demo",
     "tags": [
      "auth",
-     "auth"
-    ]
-   }
-  },
-  "/api/v1/auth/email/verify/confirm": {
-   "post": {
-    "operationId": "auth_email_verify_confirm",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/TokenIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Email Verify Confirm",
-    "tags": [
-     "auth"
-    ]
-   }
-  },
-  "/api/v1/auth/email/verify/request": {
-   "post": {
-    "operationId": "auth_email_verify_request",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Email Verify Request",
-    "tags": [
      "auth"
     ]
    }
@@ -5773,15 +7886,15 @@
     ]
    }
   },
-  "/api/v1/auth/password-reset/request": {
+  "/api/v1/auth/password": {
    "post": {
-    "description": "Anti-enumeration password reset request (always returns 200 without revealing account existence).",
-    "operationId": "auth_password_reset_request",
+    "description": "Change the password while signed in; every other device is logged out (see service.change_password).",
+    "operationId": "auth_change_password",
     "requestBody": {
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/PasswordResetRequestIn"
+        "$ref": "#/components/schemas/PasswordChangeIn"
        }
       }
      },
@@ -5792,7 +7905,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/OkOut"
+         "$ref": "#/components/schemas/PasswordChangeOut"
         }
        }
       },
@@ -5809,7 +7922,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Auth Password Reset Request",
+    "summary": "Auth Change Password",
     "tags": [
      "auth"
     ]
@@ -6456,6 +8569,102 @@
     ]
    }
   },
+  "/api/v1/feedback": {
+   "post": {
+    "description": "An opinion that needs no answer: the mood tap after practice, a free note, or a problem report.",
+    "operationId": "feedback_create",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackCreatedOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Feedback Create",
+    "tags": [
+     "feedback"
+    ]
+   }
+  },
+  "/api/v1/feedback/{feedback_id}": {
+   "patch": {
+    "description": "Add (or replace) the words on feedback the caller already sent. Someone else's or a missing id is 404.",
+    "operationId": "feedback_add_words",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "feedback_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Feedback Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackPatchIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackIdOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Feedback Add Words",
+    "tags": [
+     "feedback"
+    ]
+   }
+  },
   "/api/v1/gen/situation": {
    "post": {
     "description": "내 상황 글로 생활 대화 대본을 만든다. 로그인 필수. 새로 만들 때만 분당 3·하루 30회로 센다(캐시는 공짜).",
@@ -6709,6 +8918,167 @@
     "summary": "Learners Update",
     "tags": [
      "learners"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/attempts": {
+   "get": {
+    "description": "Restore: records in the order the server received them. ``since``/``until`` (epoch ms) pick a date range; pass\n``nextCursor`` back as ``after`` for the next page.",
+    "operationId": "attempts_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "since",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 100000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Since"
+      }
+     },
+     {
+      "in": "query",
+      "name": "until",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 100000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Until"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttemptsPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Attempts List",
+    "tags": [
+     "attempts"
+    ]
+   },
+   "post": {
+    "description": "Back up finished questions (up to 100 per call). Idempotent per record id: a resend is ``duplicate``; the same id\nwith different content is ``conflict`` and the stored copy is kept.",
+    "operationId": "attempts_upload",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AttemptsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttemptsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Attempts Upload",
+    "tags": [
+     "attempts"
     ]
    }
   },
@@ -7340,6 +9710,101 @@
     ]
    }
   },
+  "/api/v1/learners/{learner_id}/review-state": {
+   "get": {
+    "operationId": "review_state_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewStateOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review State Get",
+    "tags": [
+     "review"
+    ]
+   },
+   "put": {
+    "description": "Send this device's list; the server merges it with what other devices sent (counts take the larger value, the\nnewest status change wins) and answers with the merged list, which the device then keeps.",
+    "operationId": "review_state_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewStateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewStateOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review State Put",
+    "tags": [
+     "review"
+    ]
+   }
+  },
   "/api/v1/learners/{learner_id}/review/answer": {
    "post": {
     "operationId": "review_answer",
@@ -7692,7 +10157,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/AttemptIn"
+        "$ref": "#/components/schemas/liplab_api__modules__training__schemas__AttemptIn"
        }
       }
      },
@@ -8064,6 +10529,77 @@
     ]
    }
   },
+  "/api/v1/learners/{learner_id}/speaking/heard": {
+   "post": {
+    "description": "'이렇게 들렸어요' (conversation answers, free repetition): what was said, and with ``?expected=…`` (repeatable, ≤ 5) whether\nit matches one of those sentences (``recognition.expected``: match / differ / unsure).\n\nWith the GPU recognizer configured (LIPLAB_RECOGNIZER_URL) the text is normal spelled Korean (``engine: \"whisper\"``) and the\nverdict comes from reading the recording twice, freely and with the sentences as context. Without it the scorer's own CTC\nreading is returned (``engine: \"ctc\"``, written as pronounced, **not reliable: do not show it**, no verdict). If a configured\nrecognizer is down the answer is ``abstain: \"unavailable\"``, never the CTC text. Same recording rules, gate, rate limits and daily\ncap as ``/speaking/check``; not metered as a precise score. The text is derived from speech: returned here only, never\nlogged or stored; the expected sentences come in the query string, which the access-log filter drops.",
+    "operationId": "speaking_heard",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Sentences the learner was expected to say (the answer, or the likely answers; up to 5, each ≤ 80 characters).",
+      "in": "query",
+      "name": "expected",
+      "required": false,
+      "schema": {
+       "default": [],
+       "description": "Sentences the learner was expected to say (the answer, or the likely answers; up to 5, each ≤ 80 characters).",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 5,
+       "title": "Expected",
+       "type": "array"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "audio/wav": {
+       "schema": {
+        "format": "binary",
+        "type": "string"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SpeakingHeardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Speaking Heard",
+    "tags": [
+     "speaking"
+    ]
+   }
+  },
   "/api/v1/me": {
    "delete": {
     "description": "Lock now, purge after the grace period (rows deleted, every DEK destroyed). Undo with POST /auth/restore.",
@@ -8144,6 +10680,280 @@
     "summary": "Privacy Export",
     "tags": [
      "privacy"
+    ]
+   }
+  },
+  "/api/v1/notices": {
+   "get": {
+    "operationId": "notices_notices",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoticesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Notices",
+    "tags": [
+     "notices"
+    ]
+   }
+  },
+  "/api/v1/rank/board": {
+   "get": {
+    "description": "내 리그 순위: 위 ``top`` 명 + 내 줄 + 리그 인원·올라가는 수. 다른 사람은 별명을 켰을 때만 별명, 아니면 '익명 ○○'.",
+    "operationId": "rank_board",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "game",
+      "required": false,
+      "schema": {
+       "default": "lipread",
+       "enum": [
+        "lipread",
+        "twenty",
+        "riddle",
+        "route"
+       ],
+       "title": "Game",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period",
+      "required": false,
+      "schema": {
+       "default": "this",
+       "enum": [
+        "this",
+        "last"
+       ],
+       "title": "Period",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "top",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 30,
+       "minimum": 1,
+       "title": "Top",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BoardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rank Board",
+    "tags": [
+     "rank"
+    ]
+   }
+  },
+  "/api/v1/rank/hall-of-fame": {
+   "get": {
+    "description": "지난 8주 동안 주마다 가장 높은 리그 1위.",
+    "operationId": "rank_hall_of_fame",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "game",
+      "required": false,
+      "schema": {
+       "default": "lipread",
+       "enum": [
+        "lipread",
+        "twenty",
+        "riddle",
+        "route"
+       ],
+       "title": "Game",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HofOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rank Hall Of Fame",
+    "tags": [
+     "rank"
+    ]
+   }
+  },
+  "/api/v1/rank/me": {
+   "get": {
+    "operationId": "rank_profile",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Rank Profile",
+    "tags": [
+     "rank"
+    ]
+   },
+   "put": {
+    "description": "순위표 별명(1~14자, 이메일·전화번호처럼 보이면 422 RANK_NICK_INVALID, 욕설·비하·성적 표현·사칭이면 422 RANK_NICK_BLOCKED)과\n경기마다 '순위표에 내 별명 보이기'.",
+    "operationId": "rank_profile_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rank Profile Put",
+    "tags": [
+     "rank"
+    ]
+   }
+  },
+  "/api/v1/rank/rounds": {
+   "post": {
+    "description": "랭킹전 한 판 결과. 이번 주(월요일 00:00 KST부터) 기록으로만 받는다. 같은 판 번호는 한 번만(409 RANK_DUPLICATE),\n지난주에 한 판은 409 RANK_WEEK_CLOSED, 나올 수 없는 값은 422 RANK_REJECTED, 하루 30판 넘으면 429 RANK_DAILY_LIMIT.",
+    "operationId": "rank_submit",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoundIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RoundOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rank Submit",
+    "tags": [
+     "rank"
     ]
    }
   },
@@ -8892,6 +11702,128 @@
     "summary": "Support Add Message",
     "tags": [
      "support"
+    ]
+   }
+  },
+  "/api/v1/tts": {
+   "post": {
+    "description": "사전 음원에 없는 문장을 실시간으로 음성(mp3)으로 만든다. 로그인 필수. 문장 200자 이하. 같은 문장은 캐시에서 바로(한도에 안 센다).",
+    "operationId": "tts_speak",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TtsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "audio/mpeg": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Speak",
+    "tags": [
+     "tts"
+    ]
+   }
+  },
+  "/api/v1/usage/clear": {
+   "post": {
+    "description": "'Delete my usage records' (turning collection off): this device's rows, plus the signed-in learner's from every device.",
+    "operationId": "usage_clear",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClearIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClearOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Usage Clear",
+    "tags": [
+     "usage"
+    ]
+   }
+  },
+  "/api/v1/usage/events": {
+   "post": {
+    "description": "A batch of events (at most 100, 64 KB). ``level`` 'errors' keeps only error events.",
+    "operationId": "usage_events",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EventsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EventsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Usage Events",
+    "tags": [
+     "usage"
     ]
    }
   }

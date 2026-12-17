@@ -14,21 +14,23 @@ from .db import make_engine, make_sessionmaker
 from .errors import install_handlers
 from .appinfo import router as app_router
 from .health import router as health_router
-from .modules.auth.email_flow import api_router as email_api
-from .modules.auth.email_flow import delete_confirm_router as delete_confirm_api
-from .modules.auth.email_flow import page_router as email_pages
+from .modules.attempts.router import router as attempts_router
 from .modules.auth.router import router as auth_router
 from .modules.content.loader import load_pack, sync_to_db
 from .modules.content.router import router as content_router
 from .modules.billing.router import router as billing_router
 from .modules.entitlements.router import router as entitlements_router
 from .modules.entitlements.service import seed_flags
+from .modules.feedback.router import router as feedback_router
 from .modules.gen.router import router as gen_router
+from .modules.tts.router import router as tts_router
 from .modules.hearing.router import router as hearing_router
 from .modules.learners.router import router as learners_router
+from .modules.notices.router import router as notices_router
 from .modules.practice.router import router as practice_router
+from .modules.rank.router import router as rank_router
+from .modules.reviewstate.router import router as reviewstate_router
 from .modules.privacy.router import router as privacy_router
-from .modules.privacy.web_delete import api_router as account_delete_api
 from .modules.privacy.web_delete import page_router as account_delete_page
 from .modules.review.router import router as review_router
 from .modules.homework.router import router as homework_router
@@ -38,15 +40,18 @@ from .modules.speaking.router import analyze
 from .modules.speaking.router import router as speaking_router
 from .modules.training.router import router as training_router
 from .modules.training.service import KeyedLocks
+from .modules.usage.router import router as usage_router
 from .observability import init_error_reporting
+from .modules.legal.contact import router as contact_page
+from .modules.legal.pages import router as legal_pages
 from .webpages import router as web_pages
 from .security import logging as security_logging
 from .security.audit import AuditWriter
 from .security.concurrency import ScoringGate
 from .security.crypto import StaticKeyProvider
-from .security.edge import EdgeMiddleware
+from .security.edge import CorsCredentialsTidy, EdgeMiddleware
 from .security.passwords import Passwords
-from .security.ratelimit import TokenBucketLimiter
+from .security.ratelimit import Institutions, IpActivity, TokenBucketLimiter
 
 API_PREFIX = "/api/v1"
 
@@ -90,6 +95,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = sessionmaker
     app.state.key_provider = StaticKeyProvider(settings.keks, settings.kek_active)
     app.state.limiter = TokenBucketLimiter(settings.rate_limits)
+    app.state.ip_activity = IpActivity(settings.ip_activity_window_s, settings.ip_new_account_age_s, settings.ip_new_account_weight)
+    app.state.institutions = Institutions(settings.institution_ips_file, settings.institution_factor)
     app.state.passwords = Passwords(
         settings.argon2_time_cost, settings.argon2_memory_kib, settings.argon2_parallelism, settings.hash_concurrency
     )
@@ -110,19 +117,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=[*settings.cors_origins, *settings.app_origins],
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", "X-CSRF-Token", "Authorization", "Idempotency-Key"],
+        allow_headers=["Content-Type", "X-CSRF-Token", "Authorization", "Idempotency-Key", "X-Liplab-Device", "X-Liplab-Platform-Version"],
         expose_headers=["Retry-After", "X-Request-ID", "Content-Disposition"],
         max_age=600,
     )
+    # Outermost: tidy away a lone Access-Control-Allow-Credentials when CORS rejected the origin (no ACAO).
+    app.add_middleware(CorsCredentialsTidy)
 
     api = APIRouter(prefix=API_PREFIX)
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api,
+        homework_router, support_router, feedback_router, gen_router, tts_router, notices_router, reviewstate_router, attempts_router, usage_router, rank_router,
     ):
         api.include_router(router)
     app.include_router(api)
-    for pages in (account_delete_page, email_pages, web_pages):  # public pages outside /api/v1
+    for pages in (account_delete_page, web_pages, legal_pages, contact_page):  # public pages outside /api/v1
         app.include_router(pages)
     return app

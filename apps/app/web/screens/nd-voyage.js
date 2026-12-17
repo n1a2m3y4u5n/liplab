@@ -15,9 +15,13 @@ const DOKA_BODY = 'M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V
 const DOKA_MOUTH = 'M90 143C100 172 140 172 150 143';
 
 // ── 파도 ────────────────────────────────────────────────
-const waveBackY = (u) => { const th = (u / PERIOD) * TAU; return 356 - 21.0 * Math.cos(th + 0.9) - 7.5 * Math.cos(2 * th + 1.3) - 2.7 * Math.cos(3 * th + 2.1); };
-const waveMidY = (u) => { const th = (u / PERIOD) * TAU; return 410 - 36.0 * Math.cos(th) - 13.2 * Math.cos(2 * th - 0.55) - 4.3 * Math.cos(3 * th - 1.15); };
-const waveFrontY = (u) => { const th = (u / PERIOD) * TAU; return 476 - 25.5 * Math.cos(th + 2.3) - 8.7 * Math.cos(2 * th + 4.1) - 3.0 * Math.cos(3 * th + 5.7); };
+// 움직임 줄이기(기기 설정·앱 설정)에서도 멈추지 않고 '잔잔하게' 움직인다: 파도 높이 0.45배, 시간 0.35배, 흔들림 0.4배,
+// 물보라 없음, 기포는 옆으로 흔들리지 않고 천천히 위로만(터지는 모양 없이 사라짐).
+export const CALM = { amp: 0.45, time: 0.35, wobble: 0.4 };
+let AMP = 1; // 지금 그리는 장면의 파도 높이 배율(그리기는 한 번에 하나라 모듈 값으로 둔다)
+const waveBackY = (u) => { const th = (u / PERIOD) * TAU; return 356 - AMP * 21.0 * Math.cos(th + 0.9) - AMP * 7.5 * Math.cos(2 * th + 1.3) - AMP * 2.7 * Math.cos(3 * th + 2.1); };
+const waveMidY = (u) => { const th = (u / PERIOD) * TAU; return 410 - AMP * (36.0 * Math.cos(th) + 13.2 * Math.cos(2 * th - 0.55) + 4.3 * Math.cos(3 * th - 1.15)); };
+const waveFrontY = (u) => { const th = (u / PERIOD) * TAU; return 476 - AMP * (25.5 * Math.cos(th + 2.3) + 8.7 * Math.cos(2 * th + 4.1) + 3.0 * Math.cos(3 * th + 5.7)); };
 const SPEED_BACK = 90, SPEED_MID = 210, SPEED_FRONT = 320;
 
 function smooth(pts) {
@@ -59,11 +63,17 @@ function flecks(fn) {
   }
   return out;
 }
-const P = {
+const makePaths = () => ({
   backFill: fillPath(waveBackY), backFoam: foamPath(waveBackY, 356, 1.6, 6.0),
   midFill: fillPath(waveMidY), midFoam: foamPath(waveMidY, 410, 3.0, 13.5), midLip: fillPath(waveMidY, LIP), midFlecks: flecks(waveMidY),
   frontFill: fillPath(waveFrontY), frontFoam: foamPath(waveFrontY, 476, 2.0, 8.5), frontFlecks: flecks(waveFrontY),
-};
+});
+const PATHS = new Map();
+/** 파도 높이 배율 a 의 길(처음 쓸 때 만든다) */
+function pathsFor(a) {
+  if (!PATHS.has(a)) { const was = AMP; AMP = a; PATHS.set(a, makePaths()); AMP = was; }
+  return PATHS.get(a);
+}
 
 const BUBBLES = (() => {
   let seed = 7;
@@ -223,11 +233,15 @@ function pickFit(view, w, h) {
     const near = BAND_PC.reduce((a, b) => (Math.abs(b.h - h) < Math.abs(a.h - h) ? b : a));
     return { ...BASE_PC, H: h * 1.1333, y: near.y };
   }
-  return { ...BASE_PHONE, H: h * 1.2543, y: h > 220 ? same(210) : BAND_PHONE };
+  // 휴대폰: 판이 높을수록(로그인 첫 화면 약 52%) 아래 바닷속만 늘지 않게 보는 자리를 올려 하늘을 더 보인다(수면이 판의 약 40% 높이)
+  const H = h * 1.2543;
+  const y = h > 220 ? same(h > 300 ? Math.max(0, Math.min(210, 372 - H * 0.42)) : 210) : BAND_PHONE;
+  // 여럿이 함께 나오므로 휴대폰 비행기는 작게, 하늘 높이(보이는 판 위쪽 약 15%)로 띄워 물 위 탈것과 겹치지 않게
+  return { ...BASE_PHONE, k: { ...K_PHONE, plane: 0.5 }, H, y, planeY: Math.min(330, y.plane + H * 0.15 + 34), planeAmp: 8 };
 }
 
 let uid = 0;
-function markup(id) {
+function markup(id, P) {
   const bubbles = BUBBLES.map((b) => `<g data-bubble><circle r="${b.r.toFixed(1)}" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="1.8"/><circle cx="${(-b.r * 0.32).toFixed(1)}" cy="${(-b.r * 0.32).toFixed(1)}" r="${Math.max(1.5, b.r * 0.25).toFixed(1)}" fill="#FFFFFF" fill-opacity="0.9"/></g><g data-pop opacity="0"><ellipse rx="${(b.r * 1.05).toFixed(1)}" ry="${(b.r * 0.34).toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="1.8"/></g>`).join('');
   const lg = (n, x1, y1, x2, y2, stops) => `<linearGradient id="${id}-${n}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   return `<defs>
@@ -250,11 +264,11 @@ function markup(id) {
   <circle cx="300" cy="304" r="176" fill="url(#${id}-sun)"/>
   <g data-wave="back" opacity="0.82"><path d="${P.backFill}" fill="url(#${id}-wb)"/><path d="${P.backFoam}" fill="#FFFFFF" fill-opacity="0.44"/></g>
   <g data-wave="mid"><path d="${P.midFill}" fill="url(#${id}-wm)"/><path d="${P.midFoam}" fill="#FFFFFF" fill-opacity="0.94"/></g>
-  <g>${SPRAYS.map((s) => `<circle data-spray r="${s.r}" fill="#FFFFFF" fill-opacity="0"/>`).join('')}</g>
+  <g>${ORDER.map((v) => SPRAYS.map((s) => `<circle data-spray="${v}" r="${s.r}" fill="#FFFFFF" fill-opacity="0"/>`).join('')).join('')}</g>
   <g>${Array.from({ length: PUFFS }, () => '<circle data-puff r="10" fill="#FFFFFF" fill-opacity="0"/>').join('')}</g>
   ${ORDER.map((v) => `<g data-v="${v}" visibility="hidden">${VEHICLES[v].svg(id)}</g>`).join('')}
   <g data-wave="lip"><path d="${P.midLip}" fill="url(#${id}-wm)"/>${P.midFlecks}</g>
-  <g data-contact opacity="0"><ellipse data-c1 ry="4.5" fill="#FFFFFF" fill-opacity="0.8"/><ellipse data-c2 ry="3.6" fill="#FFFFFF" fill-opacity="0.65"/></g>
+  ${ORDER.map((v) => `<g data-contact="${v}" opacity="0"><ellipse data-c1 ry="4.5" fill="#FFFFFF" fill-opacity="0.8"/><ellipse data-c2 ry="3.6" fill="#FFFFFF" fill-opacity="0.65"/></g>`).join('')}
   <g data-wave="front"><path d="${P.frontFill}" fill="url(#${id}-wf)"/>${P.frontFlecks}<path d="${P.frontFoam}" fill="#FFFFFF" fill-opacity="0.6"/></g>
   <g>${bubbles}</g>`;
 }
@@ -262,34 +276,39 @@ function markup(id) {
 const mod = (a, n) => ((a % n) + n) % n;
 
 // 장면 하나(그림 칸 하나)
-function scene(svg, view) {
+function scene(svg, view, amp = 1) {
   const id = `vy${++uid}`;
-  svg.innerHTML = markup(id);
+  svg.innerHTML = markup(id, pathsFor(amp));
   let fit = null;
   const $ = (s, r = svg) => r.querySelector(s);
   const $$ = (s, r = svg) => [...r.querySelectorAll(s)];
   const W = { back: $('[data-wave="back"]'), mid: $('[data-wave="mid"]'), lip: $('[data-wave="lip"]'), front: $('[data-wave="front"]') };
   const G = {}; ORDER.forEach((v) => { G[v] = $(`[data-v="${v}"]`); });
-  const bubbleEls = $$('[data-bubble]'), popEls = $$('[data-pop]'), sprayEls = $$('[data-spray]'), puffEls = $$('[data-puff]');
-  const contact = $('[data-contact]'), c1 = $('[data-c1]'), c2 = $('[data-c2]');
+  const bubbleEls = $$('[data-bubble]'), popEls = $$('[data-pop]'), puffEls = $$('[data-puff]');
+  const sprayOf = {}, contactOf = {};
+  ORDER.forEach((v) => { sprayOf[v] = $$(`[data-spray="${v}"]`); const c = $(`[data-contact="${v}"]`); contactOf[v] = { g: c, c1: $('[data-c1]', c), c2: $('[data-c2]', c) }; });
   let vx = 0, vw = 600;
   let y0 = null;
   const put = () => svg.setAttribute('viewBox', `${vx.toFixed(1)} ${y0.toFixed(1)} ${vw.toFixed(1)} ${fit.H.toFixed(1)}`);
-  const fitBox = (v) => {
+  // 여럿이 함께 나올 때는 가장 높이 보여야 하는 탈것에 맞춘다(모두 보이게)
+  const yOf = (vs) => (vs.length ? Math.min(...vs.map((v) => fit.y[v])) : (y0 ?? fit.y.surf));
+  const fitBox = (vs) => {
     const r = svg.getBoundingClientRect(); const w = r.width || 400; const h = r.height || 300;
     fit = pickFit(view, w, h);
-    vw = fit.H * (w / h); vx = 300 - vw / 2; y0 = fit.y[v]; put();
+    vw = fit.H * (w / h); vx = 300 - vw / 2; y0 = yOf(vs); put();
   };
   // 탈것이 바뀌면 보이는 자리를 천천히 옮긴다
-  const pan = (v, dt) => {
-    const to = fit.y[v]; if (Math.abs(to - y0) < 0.1) return;
+  const pan = (vs, dt) => {
+    const to = yOf(vs); if (Math.abs(to - y0) < 0.1) return;
     y0 += (to - y0) * Math.min(1, dt * 1.6); put();
   };
 
   const set = (el, a, v) => el.setAttribute(a, v);
 
   function draw(st) {
-    const { t, off, v, p } = st;
+    const { t, off } = st;
+    AMP = amp;
+    const A = st.calm ? CALM.wobble : 1; // 탈것·도카의 흔들림 크기
     const sxB = mod(off * SPEED_BACK, PERIOD), sxM = mod(off * SPEED_MID, PERIOD), sxF = mod(off * SPEED_FRONT, PERIOD);
     set(W.back, 'transform', `translate(${(-sxB).toFixed(2)} 0)`);
     set(W.mid, 'transform', `translate(${(-sxM).toFixed(2)} 0)`);
@@ -302,21 +321,27 @@ function scene(svg, view) {
       return { y: (l + c * 2 + r) / 4, deg: Math.atan((r - l) / (2 * half)) * (180 / Math.PI) };
     };
 
-    ORDER.forEach((n) => set(G[n], 'visibility', n === v ? 'visible' : 'hidden'));
-    const k = fit.k[v], g = G[v], [hr, hl] = VEHICLES[v].half;
+    const active = new Map(st.actors.map((a) => [a.v, a]));
+    let planeOn = false;
+    ORDER.forEach((v, vi) => {
+    const act = active.get(v), g = G[v], C = contactOf[v], S = sprayOf[v];
+    if (!act) { set(g, 'visibility', 'hidden'); set(C.g, 'opacity', '0'); S.forEach((el) => set(el, 'fill-opacity', '0')); return; }
+    set(g, 'visibility', 'visible');
+    const t = st.t + vi * 1.7, p = act.p; // 탈것마다 흔들림 박자를 어긋나게
+    const k = fit.k[v], [hr, hl] = VEHICLES[v].half;
     const from = vx - hr * k, to = vx + vw + hl * k;
     const xAt = (q) => from + (to - from) * q;
     let x = xAt(p);
     let spray = null, touch = null;
 
     if (v === 'surf') {
-      x += 16 * Math.sin(t * 0.9);
+      x += 16 * A * Math.sin(t * 0.9);
       const y0 = wy(x), slope = (wy(x + 16) - wy(x - 16)) / 32;
       const deg = Math.max(-18, Math.min(18, Math.atan(slope) * (180 / Math.PI) * 0.9));
       const crest = Math.max(0, Math.min(1, (440 - y0) / 66)), climb = Math.max(0, Math.min(1, -slope * 2.2));
-      const y = y0 - 1.5 + Math.sin(t * 5.2) * 3.2;
+      const y = y0 - 1.5 + Math.sin(t * 5.2) * 3.2 * A;
       set(g, 'transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${k})`);
-      const lean = -9.5 * crest - 1.6 * Math.sin(t * 2.1);
+      const lean = -9.5 * crest - 1.6 * A * Math.sin(t * 2.1);
       set($('[data-doka]', g), 'transform', `translate(${(-4.5 * crest).toFixed(2)} -10) rotate(${lean.toFixed(2)}) scale(${(1 - 0.03 * crest).toFixed(3)} ${(1 + 0.052 * crest).toFixed(3)})`);
       const rad = (deg * Math.PI) / 180;
       spray = { x: x - 90 * k * Math.cos(rad), y: y - 90 * k * Math.sin(rad) + 2, e: 0.72 + 0.78 * Math.max(crest, climb) };
@@ -324,21 +349,21 @@ function scene(svg, view) {
 
     if (v === 'tube') {
       const r = ride(x, 62 * k);
-      const y = r.y + 1 + Math.sin(t * 1.9) * 3;
-      const deg = r.deg * 0.72 + Math.sin(t * 1.25) * 2.4;
+      const y = r.y + 1 + Math.sin(t * 1.9) * 3 * A;
+      const deg = r.deg * 0.72 + Math.sin(t * 1.25) * 2.4 * A;
       set(g, 'transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${k})`);
-      set($('[data-doka]', g), 'transform', `translate(${(Math.sin(t * 1.25 + 0.6) * 2.4).toFixed(2)} ${(-2 + Math.sin(t * 1.9 + 0.9) * 2).toFixed(2)}) rotate(${(Math.sin(t * 1.25 + 0.8) * 4.5 - deg * 0.4).toFixed(2)})`);
+      set($('[data-doka]', g), 'transform', `translate(${(Math.sin(t * 1.25 + 0.6) * 2.4 * A).toFixed(2)} ${(-2 + Math.sin(t * 1.9 + 0.9) * 2 * A).toFixed(2)}) rotate(${(Math.sin(t * 1.25 + 0.8) * 4.5 * A - deg * 0.4).toFixed(2)})`);
       touch = { x, y, deg, l: -100 * k, r: 100 * k, w1: 30 * k, w2: 26 * k };
     }
 
     if (v === 'boat') {
       const r = ride(x, 84 * k);
-      const y = r.y + Math.sin(t * 1.6) * 2.4;
-      const deg = r.deg * 0.58 + Math.sin(t * 1.1) * 1.6;
+      const y = r.y + Math.sin(t * 1.6) * 2.4 * A;
+      const deg = r.deg * 0.58 + Math.sin(t * 1.1) * 1.6 * A;
       set(g, 'transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${k})`);
-      set($('[data-doka]', g), 'transform', `translate(44 -20) rotate(${(Math.sin(t * 1.1 + 0.7) * 3 - deg * 0.35).toFixed(2)})`);
-      set($('[data-sail]', g), 'transform', `translate(-30 0) scale(${(1 + 0.035 * Math.sin(t * 1.7)).toFixed(3)} 1) translate(30 0)`);
-      const f = (i) => Math.sin(t * 6 - i * 1.1) * (1.5 + i * 1.6);
+      set($('[data-doka]', g), 'transform', `translate(44 -20) rotate(${(Math.sin(t * 1.1 + 0.7) * 3 * A - deg * 0.35).toFixed(2)})`);
+      set($('[data-sail]', g), 'transform', `translate(-30 0) scale(${(1 + 0.035 * A * Math.sin(t * 1.7)).toFixed(3)} 1) translate(30 0)`);
+      const f = (i) => Math.sin(t * 6 - i * 1.1) * (1.5 + i * 1.6) * A;
       set($('[data-flag]', g), 'd', `M -27 -240 Q -44 ${(-244 + f(1)).toFixed(1)} -64 ${(-232 + f(2)).toFixed(1)} Q -46 ${(-224 + f(1)).toFixed(1)} -27 -220 Z`);
       touch = { x, y, deg, l: -92 * k, r: 106 * k, w1: 34 * k, w2: 30 * k };
       spray = { x: x - 108 * k, y: y + 2, e: 0.34 * k };
@@ -346,10 +371,10 @@ function scene(svg, view) {
 
     if (v === 'para') {
       const bx = x + 150 * k, r = ride(bx, 84 * k);
-      const by = r.y + Math.sin(t * 3.2) * 1.8, bdeg = r.deg * 0.8 - 3;
+      const by = r.y + Math.sin(t * 3.2) * 1.8 * A, bdeg = r.deg * 0.8 - 3;
       set($('[data-towboat]', g), 'transform', `translate(${bx.toFixed(2)} ${by.toFixed(2)}) rotate(${bdeg.toFixed(2)}) scale(${k})`);
-      const px = x - 150 * k + Math.sin(t * 0.8) * 8 * k, py = fit.paraY + Math.sin(t * 1.15) * 12 * k + (by - 410) * 0.12;
-      const sway = -9 + Math.sin(t * 1.15 + 0.9) * 4.5;
+      const px = x - 150 * k + Math.sin(t * 0.8) * 8 * k * A, py = fit.paraY + Math.sin(t * 1.15) * 12 * k * A + (by - 410) * 0.12;
+      const sway = -9 + Math.sin(t * 1.15 + 0.9) * 4.5 * A;
       set($('[data-kite]', g), 'transform', `translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${sway.toFixed(2)}) scale(${k})`);
       const rot = (lx, ly, a, s, ox, oy) => { const q = (a * Math.PI) / 180; return [ox + (lx * Math.cos(q) - ly * Math.sin(q)) * s, oy + (lx * Math.sin(q) + ly * Math.cos(q)) * s]; };
       const a = rot(34, -18, sway, k, px, py), b = rot(-84, -62, bdeg, k, bx, by);
@@ -361,11 +386,12 @@ function scene(svg, view) {
     if (v === 'plane') {
       // 큰 물결처럼 오르내리며 난다. 구름 자국은 조금 전 자리에 남는다.
       const path = (q) => fit.planeY - fit.planeAmp * Math.sin(q * TAU * 1.5 - 0.4) - q * 16 * k;
-      const y = path(p) + Math.sin(t * 2.6) * 2.2 * k;
+      const y = path(p) + Math.sin(t * 2.6) * 2.2 * k * A;
       const d = 0.004, deg = Math.atan((path(p + d) - path(p - d)) / (xAt(p + d) - xAt(p - d))) * (180 / Math.PI) * 1.15 - 3;
       set(g, 'transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${k})`);
-      set($('[data-doka]', g), 'transform', `translate(-6 -14) rotate(${(-deg * 0.3 + Math.sin(t * 1.8) * 2.5).toFixed(2)})`);
+      set($('[data-doka]', g), 'transform', `translate(-6 -14) rotate(${(-deg * 0.3 + Math.sin(t * 1.8) * 2.5 * A).toFixed(2)})`);
       set($('[data-blade]', g), 'ry', (14 + 36 * Math.abs(Math.cos(t * 9))).toFixed(1));
+      planeOn = true;
       const dist = to - from;
       puffEls.forEach((el, i) => {
         const age = mod(t * 1.5 + i, PUFFS) / PUFFS; // 0 방금 → 1 사라짐
@@ -373,20 +399,21 @@ function scene(svg, view) {
         set(el, 'transform', `translate(${xAt(q).toFixed(1)} ${(path(q) - 4 * k - age * 6).toFixed(1)}) scale(${((0.45 + age * 1.15) * k).toFixed(2)})`);
         set(el, 'fill-opacity', (0.85 * Math.sin(Math.min(1, age * 5) * Math.PI / 2) * (1 - age) * Math.min(1, (1 - p) * 14)).toFixed(2));
       });
-    } else puffEls.forEach((el) => set(el, 'fill-opacity', '0'));
+    }
 
     // 물에 닿는 자리의 흰 거품
     if (touch) {
-      set(contact, 'opacity', '1');
+      set(C.g, 'opacity', '1');
       const put = (el, dx, w) => {
-        const cx = touch.x + dx, pulse = 1 + 0.14 * Math.sin(t * 3 + dx);
+        const cx = touch.x + dx, pulse = 1 + 0.14 * A * Math.sin(t * 3 + dx);
         set(el, 'rx', (w * pulse).toFixed(1));
         set(el, 'transform', `translate(${cx.toFixed(1)} ${(wy(cx) + LIP + 1).toFixed(1)}) rotate(${(ride(cx, 14).deg).toFixed(1)})`);
       };
-      put(c1, touch.l, touch.w1); put(c2, touch.r, touch.w2);
-    } else set(contact, 'opacity', '0');
+      put(C.c1, touch.l, touch.w1); put(C.c2, touch.r, touch.w2);
+    } else set(C.g, 'opacity', '0');
 
-    sprayEls.forEach((el, i) => {
+    if (st.calm) spray = null; // 잔잔할 때는 물보라를 튀기지 않는다
+    S.forEach((el, i) => {
       if (!spray) { set(el, 'fill-opacity', '0'); return; }
       const s = SPRAYS[i], q = mod(t / s.dur + s.phase, 1), e = spray.e;
       set(el, 'transform', `translate(${(spray.x + s.vx * e * q).toFixed(1)} ${(spray.y + s.vy * e * q + 74 * Math.min(1, e) * q * q).toFixed(1)}) scale(${((0.45 + 0.78 * Math.sin(q * Math.PI)) * (0.6 + 0.5 * Math.min(1, e))).toFixed(2)})`);
@@ -397,6 +424,8 @@ function scene(svg, view) {
     const bc = t % 6.8; let open = 1;
     if (bc >= 2.8 && bc < 2.97) open = 1 - 0.92 * Math.sin(((bc - 2.8) / 0.17) * Math.PI);
     set($('[data-eyes]', g), 'transform', `translate(0 ${(106 * (1 - open)).toFixed(2)}) scale(1 ${open.toFixed(3)})`);
+    });
+    if (!planeOn) puffEls.forEach((el) => set(el, 'fill-opacity', '0'));
 
     // 기포
     const phone = fit.phone, bottom = y0 + fit.H;
@@ -404,13 +433,18 @@ function scene(svg, view) {
       const be = bubbleEls[i], pe = popEls[i];
       if (phone && i % 3 === 2) { set(be, 'opacity', '0'); set(pe, 'opacity', '0'); return; }
       const central = b.frac > 0.24 && b.frac < 0.76, alpha = central ? (phone ? 0.5 : 0.72) : 0.92;
-      const q = mod(t / b.dur + b.phase, 1), bx = vx + b.frac * vw + Math.sin(t * b.freq + i * 1.3) * b.amp;
+      const q = mod(t / b.dur + b.phase, 1), bx = vx + b.frac * vw + (st.calm ? 0 : Math.sin(t * b.freq + i * 1.3) * b.amp);
       const surfY = waveFrontY(mod(bx + sxF, PERIOD)) + 5;
       if (q < 0.85) {
         const rp = q / 0.85, deep = central ? Math.min(bottom - 20, 476 + (bottom - 476) * 0.62) : bottom - 6, shallow = 476 + (deep - 476) * 0.45;
         const oy = shallow + (deep - shallow) * b.depth;
         set(be, 'transform', `translate(${bx.toFixed(1)} ${(oy + (surfY - oy) * rp).toFixed(1)}) scale(${(0.82 + 0.22 * rp).toFixed(2)})`);
         set(be, 'opacity', (Math.min(1, rp * 5) * alpha).toFixed(2)); set(pe, 'opacity', '0');
+      } else if (st.calm) {
+        // 잔잔할 때: 수면에서 터지지 않고 그 자리에서 천천히 옅어진다
+        const pp = (q - 0.85) / 0.15;
+        set(be, 'transform', `translate(${bx.toFixed(1)} ${surfY.toFixed(1)}) scale(1.04)`);
+        set(be, 'opacity', ((1 - pp) * alpha).toFixed(2)); set(pe, 'opacity', '0');
       } else {
         const pp = (q - 0.85) / 0.15, ez = 1 - (1 - pp) * (1 - pp);
         set(be, 'opacity', '0');
@@ -423,22 +457,55 @@ function scene(svg, view) {
 }
 
 /** 파도 장면을 svg 에 그리고 움직인다. 돌려주는 값은 정리 함수 */
-export function mountVoyage(svg, { view = 'panel', first = 'surf' } = {}) {
+export function mountVoyage(svg, { view = 'panel', first = 'surf', hold = false } = {}) {
   if (!svg) return () => {};
   const start = ORDER.includes(first) ? first : ORDER[0];
-  const s = scene(svg, view);
-  const st = { t: 0, off: 0.4, v: start, p: view === 'full' ? 0.49 : 0.42, speed: VEHICLES[start].wave };
+  let calm = reducedMotion();
+  let s = scene(svg, view, calm ? CALM.amp : 1);
+  // 여럿이 함께: 물 위 탈것은 최대 둘(간격을 두고 차례로 들어온다), 하늘의 비행기는 따로 가끔 지나간다.
+  // 빠르기는 탈것마다 0.65~1.45배 사이에서 몇 초마다 새로 정해져 천천히 바뀐다(가다 서다 하듯)
+  const WATER = ORDER.filter((v) => v !== 'plane');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const actor = (v, p) => ({ v, p, sp: rnd(0.8, 1.25), to: 1, wait: rnd(1, 3) });
+  const st = { t: 0, off: 0.4, actors: [actor(start, view === 'full' ? 0.49 : 0.42)], speed: VEHICLES[start].wave, calm };
+  let nextWater = (WATER.indexOf(start) + 1) % WATER.length;
+  let waterGap = rnd(0.5, 0.7), airWait = start === 'plane' ? rnd(5, 9) : rnd(1.2, 3);
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   let raf = 0; let last = 0; let seen = true;
+  const kinds = () => st.actors.map((a) => a.v);
 
-  const step = (dt) => {
-    const cfg = VEHICLES[st.v];
+  const step = (dt0) => {
+    const dt = st.calm ? dt0 * CALM.time : dt0; // 잔잔할 때는 모든 움직임이 0.35배 빠르기
     st.t += dt;
-    st.speed += (cfg.wave - st.speed) * Math.min(1, dt * 1.4);
+    const lead = st.actors.find((a) => a.v !== 'plane') || st.actors[0];
+    const wave = lead ? VEHICLES[lead.v].wave * (st.calm ? 1 : Math.min(1.25, Math.max(0.8, lead.sp))) : 0.5;
+    st.speed += (wave - st.speed) * Math.min(1, dt * 1.4);
     st.off += dt * st.speed;
-    st.p += dt / cfg.dur;
-    if (st.p >= 1) { st.v = ORDER[(ORDER.indexOf(st.v) + 1) % ORDER.length]; st.p = 0; }
-    s.pan(st.v, dt);
+    if (hold) { // 머무는 화면(반가워요): 왼쪽에서 서핑해 들어와(0.9초) 가운데에서 파도만 탄다. 잔잔할 때는 처음부터 가운데
+      const k = st.calm ? 1 : Math.min(1, st.t / 0.9), e = 1 - (1 - k) ** 3;
+      st.actors[0].p = 0.16 + (0.5 - 0.16) * e + 0.05 * Math.sin(st.t * 0.35) * e; return;
+    }
+    st.actors.forEach((a) => {
+      a.wait -= dt;
+      if (a.wait <= 0) { a.to = st.calm ? 1 : rnd(0.65, 1.45); a.wait = rnd(1.8, 4.2); }
+      a.sp += (a.to - a.sp) * Math.min(1, dt * 0.7);
+      a.p += (dt * a.sp) / VEHICLES[a.v].dur;
+    });
+    // 물 위: 뒤따르는 탈것이 앞 탈것을 따라잡지 않게(간격 유지)
+    const water = st.actors.filter((a) => a.v !== 'plane').sort((x, y) => y.p - x.p);
+    for (let i = 1; i < water.length; i++) water[i].p = Math.min(water[i].p, water[i - 1].p - 0.48);
+    st.actors = st.actors.filter((a) => a.p < 1);
+    const w2 = st.actors.filter((a) => a.v !== 'plane');
+    const back = w2.length ? Math.min(...w2.map((a) => a.p)) : 1;
+    if (w2.length < 2 && back >= waterGap) {
+      // 하늘을 쓰는 둘(패러세일링 낙하산·비행기)은 함께 띄우지 않는다(작은 화면에서 겹침)
+      const busy = (x) => w2.some((a) => a.v === x) || (x === 'para' && st.actors.some((a) => a.v === 'plane'));
+      let v = WATER[nextWater]; for (let i = 0; i < WATER.length && busy(v); i++) { nextWater = (nextWater + 1) % WATER.length; v = WATER[nextWater]; }
+      nextWater = (nextWater + 1) % WATER.length;
+      st.actors.push(actor(v, 0)); waterGap = rnd(0.5, 0.75);
+    }
+    if (!st.actors.some((a) => a.v === 'plane' || a.v === 'para')) { airWait -= dt; if (airWait <= 0) { st.actors.push(actor('plane', 0)); airWait = rnd(3, 8); } }
+    s.pan(kinds(), dt);
   };
   const tick = (now) => {
     raf = requestAnimationFrame(tick);
@@ -447,12 +514,13 @@ export function mountVoyage(svg, { view = 'panel', first = 'surf' } = {}) {
   };
   const run = () => {
     cancelAnimationFrame(raf); raf = 0; last = 0;
-    if (reducedMotion()) { Object.assign(st, { v: start, p: 0.5, t: 3.65, off: 0.4 }); s.fitBox(st.v); s.draw(st); return; }
+    const now = reducedMotion();
+    if (now !== calm) { calm = now; st.calm = now; s = scene(svg, view, now ? CALM.amp : 1); s.fitBox(kinds()); s.draw(st); } // 설정이 바뀌면 파도 높이를 바꿔 다시 그린다
     if (seen && !document.hidden) raf = requestAnimationFrame(tick);
   };
 
-  s.fitBox(st.v); s.draw(st); run();
-  const size = new ResizeObserver(() => { s.fitBox(st.v); s.draw(st); });
+  s.fitBox(kinds()); s.draw(st); run();
+  const size = new ResizeObserver(() => { s.fitBox(kinds()); s.draw(st); });
   size.observe(svg);
   const sight = new IntersectionObserver((list) => { seen = list[list.length - 1].isIntersecting; run(); });
   sight.observe(svg);
@@ -465,6 +533,19 @@ export function mountVoyage(svg, { view = 'panel', first = 'surf' } = {}) {
     document.removeEventListener('visibilitychange', run);
     media.removeEventListener('change', run);
   };
+}
+
+/** 인사: 장면 속 도카가 두 번 통통 뛴다(한 번만). 움직임 줄이기면 가만히(nd-first.css). 도카가 탈것을 타고 움직이는 건 그대로 */
+export function greetDoka(svg) {
+  // 손 흔들기는 뺐다(사장님 12-16 RECFIX). 파도·서핑 장면은 그대로
+  if (!svg) return;
+  svg.querySelectorAll('[data-doka] > g').forEach((g) => {
+    if (g.querySelector('.nf-greet')) return;
+    const hop = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    hop.setAttribute('class', 'nf-greet');
+    while (g.firstChild) hop.appendChild(g.firstChild);
+    g.appendChild(hop);
+  });
 }
 
 /** 파도 장면이 들어갈 칸. copy 를 주면 아래쪽에 문구를 얹는다 */

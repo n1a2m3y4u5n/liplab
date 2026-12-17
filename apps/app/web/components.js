@@ -7,6 +7,7 @@ import { ICON_PATHS } from './icons.js';
 import { doka } from './mascot.js';
 import { visIllust } from './vis-illust.js';
 import { countUp, ripple, springBack, reducedMotion } from './motion.js';
+import { usage } from './usage-log.js';
 
 /* ───────────────────────── 기본 도구 ───────────────────────── */
 
@@ -476,8 +477,11 @@ export function closeAllOverlays() {
 
 /* ───────────────────────── 13. 토스트 ───────────────────────── */
 
-/** 잠깐 떴다 사라지는 알림 (2.4초). 소리 대신 눈으로 알린다 */
-export function toast(text, { icon: ic = 'check-circle', duration = 2400 } = {}) {
+/** 글이 길수록 오래 보여 준다: 짧은 알림 2.4초, 한 글자에 0.11초씩 더해 최대 9초(소리 대신 눈으로 읽는 시간) */
+export const toastDuration = (text) => Math.min(9000, Math.max(2400, 1200 + [...String(text ?? '')].length * 110));
+
+/** 잠깐 떴다 사라지는 알림. 소리 대신 눈으로 알린다. 누르면 바로 닫힌다 */
+export function toast(text, { icon: ic = 'check-circle', duration } = {}) {
   let stack = document.querySelector('.toast-stack');
   if (!stack) { stack = document.createElement('div'); stack.className = 'toast-stack'; stack.setAttribute('aria-live', 'polite'); document.body.appendChild(stack); }
   const t = document.createElement('div');
@@ -485,7 +489,10 @@ export function toast(text, { icon: ic = 'check-circle', duration = 2400 } = {})
   t.setAttribute('role', 'status');
   t.innerHTML = `${ic ? icon(ic, { size: 'sm' }) : ''}<span>${esc(text)}</span>`;
   stack.appendChild(t);
-  setTimeout(() => { t.classList.add('is-leaving'); setTimeout(() => t.remove(), 220); }, duration);
+  let gone = false;
+  const close = () => { if (gone) return; gone = true; t.classList.add('is-leaving'); setTimeout(() => t.remove(), 220); };
+  t.addEventListener('click', close);
+  setTimeout(close, duration ?? toastDuration(text));
 }
 
 /* ───────────────────────── 보조 부품: 고르기 조각 · 켜고 끄기 · 입력 칸 ───────────────────────── */
@@ -522,6 +529,7 @@ export function getSavedSpeed(fallback = '1') {
 export function setSavedSpeed(v) {
   if (v !== '0.5' && v !== '0.75' && v !== '1' && v !== '1.25') return;
   try { localStorage.setItem('liplab.speed', v); } catch { /* ignore */ }
+  usage.setting('speed', v);
 }
 
 export function getSavedCam(fallback = 'mouth') {
@@ -820,7 +828,7 @@ export function enhance(root) {
 
 /** 문서 전체에 한 번: 누르는 대상마다 파문 + 손 뗄 때 스프링 (app.js가 부른다) */
 export function installPressFeedback() {
-  const SEL = '.btn, .opt, .type-tile, .seg__opt, .speed-btn, .hub-type-tile, .prac-step-row, .p6-place-btn, a.row, button.row, .theme-opt, .nav-item, .tab-item, [data-ripple]';
+  const SEL = '.btn, .opt, .type-tile, .seg__opt, .speed-btn, .hub-type-tile, .prac-step-row, .p6-place-btn, a.row, button.row, .nav-item, .tab-item, [data-ripple]';
   document.addEventListener('pointerdown', (e) => {
     const el = e.target.closest(SEL);
     if (!el || el.disabled) return;

@@ -1,6 +1,7 @@
 # 새 버전(new-liplab) 전시 배포를 liplab-dev 앱(liplab-dev.fly.dev)에. 사장님 지시 2026-12-10.
 # 예전 앱 DB(/data/liplab.db)는 그대로 두고 새 DB는 /data/next 에. 되돌리기: 예전 이미지 deployment-01M6GPVEZ1W45NESF47SWQ18CF
-# 사용: EXHIBIT=1 bash deploy/stage.sh && cd deploy/_stage && flyctl deploy --config fly.dev-next.toml --app liplab-dev --ha=false --remote-only
+# 사용(실제 서비스 모드, 일반 가입·소셜 로그인 — 시안 값 없음): bash deploy/stage.sh && cd deploy/_stage && flyctl deploy --config fly.dev-next.toml --app liplab-dev --ha=false --remote-only
+# 전시용 화면(시안 기록·데모 자동 로그인)을 올릴 때만 앞에 EXHIBIT=1 을 붙인다. 시험판 apk(staging)는 전시 모드가 꺼진 실제 모드다(작업 REAL).
 app = "liplab-dev"
 primary_region = "nrt"
 

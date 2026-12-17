@@ -29,6 +29,16 @@
   padding: 56px 24px calc(36px + env(safe-area-inset-bottom, 0px));
 }
 .loading-overlay.is-leaving { animation: fade-out 280ms var(--ease-in) both; }
+/* 다 불러온 뒤 들어가는 로딩 화면(3D 얼굴 등): 탭 줄·옆 메뉴까지 덮는다. 걷히는 동안은 누름을 아래로 보낸다 */
+.loading-overlay--gate { z-index: 140; touch-action: none; }
+/* 화면 전환(뷰 트랜지션) 중에도 탭 줄·옆 메뉴 묶음보다 위에, 섞이지 않고 지금 모습 그대로 */
+html.mo-vt-active .loading-overlay--gate { view-transition-name: ll-gate; }
+::view-transition-group(ll-gate) { z-index: 2147483647; animation: none; }
+::view-transition-old(ll-gate) { display: none; }
+::view-transition-new(ll-gate) { animation: none; opacity: 1; }
+.loading-overlay.is-leaving-fast { animation: fade-out 160ms var(--ease-in) both; }
+.loading-overlay--gate.is-leaving, .loading-overlay--gate.is-leaving-fast { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .loading-overlay--gate.is-leaving, .loading-overlay--gate.is-leaving-fast { animation: none; opacity: 0; } }
 .loading-overlay__cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .loading-overlay__head {
   position: relative;

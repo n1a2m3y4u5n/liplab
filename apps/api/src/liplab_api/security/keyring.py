@@ -28,6 +28,7 @@ OWNER_USER = "user"
 OWNER_LEARNER = "learner"
 OWNER_TICKET = "ticket"
 OWNER_ATTACHMENT = "attachment"
+OWNER_FEEDBACK = "feedback"
 
 
 class KeyRingEntry(Base, IdMixin, TimestampMixin):

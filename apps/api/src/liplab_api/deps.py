@@ -18,7 +18,7 @@ from .ids import utcnow
 from .modules.auth.models import AuthSession, User
 from .security.csrf import SAFE_METHODS, check_cookie_request
 from .security.keyring import KeyRing
-from .security.ratelimit import client_ip
+from .security.ratelimit import client_ip, ip_subject
 from .modules.auth.tokens import ACCESS_PREFIX, parse_access_token
 
 NATIVE_CLIENTS = frozenset({"ios", "android"})
@@ -90,7 +90,9 @@ async def current_principal(request: Request, db: AsyncSession = Depends(get_db)
         if token.startswith(ACCESS_PREFIX):  # app access token: signed, short; the device session must still be alive
             sid = parse_access_token(settings, token)
             session = await db.get(AuthSession, sid) if sid is not None else None
-            if session is None or session.revoked_at is not None or session.expires_at <= utcnow():
+            # idle expiry too (T2): a fresh 15-min access token must not outlive an idle-expired session, same as the
+            # cookie path (resolve_session) and the refresh path (rotate).
+            if session is None or session.revoked_at is not None or session.expires_at <= utcnow() or session.idle_expires_at <= utcnow():
                 raise AppError(401, "UNAUTHENTICATED")
             idle_days = settings.refresh_idle_days
         else:
@@ -121,6 +123,9 @@ async def current_principal(request: Request, db: AsyncSession = Depends(get_db)
         await db.commit()
     principal = Principal(user=user, session=session, via=via)
     request.state.principal = principal
+    activity = getattr(request.app.state, "ip_activity", None)
+    if activity is not None:  # per-IP limits grow with the verified accounts behind one address (config.DEFAULT_IP_SHARES)
+        activity.seen(ip_subject(client_ip(request, settings)), str(user.id), user.created_at, now)
     return principal
 
 

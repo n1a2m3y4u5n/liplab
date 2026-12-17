@@ -82,8 +82,8 @@ export function nkVoice() {
 }
 
 /* ───────── 틀 ───────── */
-/** 위쪽 줄: X · 제목 · 진행 · 지난 말 */
-export const nkTop = ({ title, href, value, max }) => `<header class="nk-top">${nQuit({ href })}<h1 class="nk-top__title n-t-card">${esc(title)}</h1>${nProgress({ value, max, id: 'nk-progress' })}<button type="button" class="nk-past n-t-sub-b" id="nk-past" aria-haspopup="dialog">${nIcon('talk')}<span>지난 말</span></button></header>`;
+/** 위쪽 줄: X · 제목 · 진행 */
+export const nkTop = ({ title, href, value, max }) => `<header class="nk-top">${nQuit({ href })}<h1 class="nk-top__title n-t-card">${esc(title)}</h1>${nProgress({ value, max, id: 'nk-progress' })}</header>`;
 /** 들을 차례예요 · 말할 차례예요 */
 export const nkTurn = (icon, text) => `<h2 class="nk-turn n-t-title" tabindex="-1">${nIcon(icon)}<span>${esc(text)}</span></h2>`;
 /** 소리 이름표 */
@@ -104,49 +104,111 @@ export function nkCloseX(o) {
   const b = o.win.querySelector('.n-win__close');
   if (b) { b.className = 'n-sq is-quit'; b.setAttribute('aria-label', '닫기'); b.innerHTML = nIcon('close'); }
 }
-/** 지난 말 창. rows: [{who, text, me}] */
-export function openPast({ rows, anchor }) {
-  const voice = nkVoice(); let cur = null;
-  const off = () => { cur?.classList.remove('is-playing'); cur = null; };
-  const o = nkSide({
-    title: '지난 말', anchor, onClose: () => { voice.stop(); },
-    body: rows.length ? `<ul class="nk-past__list">${rows.map((r, i) => `<li class="nk-past__row"><div><p class="n-t-sub n-c-sub">${esc(r.who)}</p><p class="n-t-card">${esc(curly(r.text))}</p></div>${r.me ? '' : `<button type="button" class="n-sq nk-past__play" data-i="${i}" aria-label="${esc(`${r.who} 말 듣기`)}">${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button>`}</li>`).join('')}</ul>` : '<p class="n-t-body n-c-sub">아직 나눈 말이 없어요</p>',
-  });
-  o.win.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-i]'); if (!b) return;
-    if (b === cur) { voice.stop(); off(); return; }
-    off(); cur = b; b.classList.add('is-playing');
-    voice.play(rows[Number(b.dataset.i)].text, { onEnd: off });
-  });
-  const list = o.win.querySelector('.nk-past__list'); if (list) list.scrollTop = list.scrollHeight;
-  return o;
-}
-
-/* ───────── 말하기 (점수 없이 말해 보기만) ───────── */
-/** 말하기 단추: 누르면 녹음(빨강, 멈추기), 다시 누르면 끝. 마이크를 못 쓰면 단추가 '다음'이 된다 */
-export function bindSay(btn, note, { onDone, onStart }) {
-  let rec = null; let busy = false; let dead = false; let open = true;
+/* ───────── 말하기: 말한 것을 확인하고 나서 넘어간다 (점수 없음) ───────── */
+/**
+ * 말하기 단추. 누르면 듣기 시작(빨강, 멈추기), 다시 누르면 끝. 끝나면 onResult({ text, confidence, error, supported })
+ * - 우리 서버 인식기가 켜져 있으면 서버로, 아니면 기기 안 인식(processLocally)이 되는 브라우저에서만 들린 글자를 돌려준다.
+ *   둘 다 안 되면 마이크로 듣기만 하고 text 는 비어 있다(supported:false). 브라우저 기본 인식(소리가 밖으로 감)은 쓰지 않는다.
+ * - expected: 서버 인식에 알려 줄 기대 문장(문장·목록·그것을 돌려주는 함수). 받아 적은 글은 기대 문장에 끌려가지 않는다.
+ * - 마이크를 못 쓰면 단추가 '다음'이 되고, 누를 때만 onSkip 을 부른다. 자동으로 넘어가지 않는다.
+ */
+export function bindSay(btn, note, { onResult, onSkip, onStart, expected }) {
+  let ctl = null; let rec = null; let busy = false; let dead = false; let open = true; let waitTimer = 0; let waiting = false;
+  // 말을 마치면 단추는 바로 회색 비활성 '듣고 있어요'가 되고(누를 수 없음), 0.5초가 넘도록 답이 없으면 작은 점 세 개(움직임 줄이기면 고정)로 기다림이 보인다.
+  // 답이 오면 단추를 원래대로 되돌린다.
+  const hold = () => {
+    btn.disabled = true; btn.classList.remove('is-recording'); btn.classList.add('is-waiting');
+    btn.querySelector('span').textContent = '듣고 있어요';
+  };
+  const release = () => {
+    if (!btn.classList.contains('is-waiting')) return;
+    btn.disabled = false; btn.classList.remove('is-waiting'); btn.classList.add('is-recording');
+    btn.querySelector('span').textContent = '멈추기';
+  };
+  const startWait = () => {
+    hold(); clearTimeout(waitTimer);
+    waitTimer = setTimeout(() => {
+      waiting = true; note.hidden = false; note.textContent = '';
+      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = '듣고 있어요';
+      const dots = document.createElement('span'); dots.className = 'nk-dots'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = '<i></i><i></i><i></i>';
+      note.append(sr, dots);
+    }, 500);
+  };
+  const clearWait = () => { clearTimeout(waitTimer); release(); if (waiting) { waiting = false; note.hidden = true; note.textContent = ''; } };
   const label = (t) => { btn.querySelector('span').textContent = t; };
-  const finish = () => { if (dead) return; rec?.cancel(); rec = null; onDone(); };
+  const closed = (error) => {
+    clearWait(); open = false; busy = false; ctl = null; rec?.cancel(); rec = null;
+    btn.classList.remove('is-recording'); btn.querySelector('.n-ico')?.remove(); label('다음');
+    btn.parentElement.querySelector('.nk-skip')?.setAttribute('hidden', '');
+    note.hidden = false; note.textContent = error === 'denied' ? '마이크를 허용하지 않아서 말하기는 쉬어요' : '마이크를 쓸 수 없어서 말하기는 쉬어요';
+  };
+  const arrive = (res) => { clearWait(); if (dead) return; ctl = null; rec?.cancel(); rec = null; busy = false; onResult({ supported: true, ...res }); };
   const click = async () => {
-    if (busy || dead) return;
-    if (rec) { finish(); return; }
-    if (!open) { onDone(); return; }
+    if (dead) return;
+    if (ctl) { ctl.stop(); if (ctl?.expectsWait) startWait(); return; }
+    if (rec) { rec.cancel(); rec = null; onResult({ supported: false, text: '' }); return; }
+    if (busy) return;
+    if (!open) { onSkip(); return; }
     busy = true; onStart?.();
-    const m = await import('../speak-rec.js').catch(() => null);
-    const r = m ? await m.openMic() : { error: 'error' };
-    busy = false;
-    if (dead) { r.stream?.getTracks().forEach((t) => t.stop()); return; }
-    if (!r.error) { try { rec = m.startRecording(r.stream, { onAutoStop: finish }); } catch { r.stream.getTracks().forEach((t) => t.stop()); r.error = 'error'; } }
-    if (r.error) {
-      open = false; btn.classList.remove('is-recording'); btn.querySelector('.n-ico')?.remove(); label('다음');
-      btn.parentElement.querySelector('.nk-skip')?.setAttribute('hidden', ''); // 하는 일이 같아진 단추는 치운다
-      note.hidden = false; note.textContent = r.error === 'denied' ? '마이크를 허용하지 않아서 녹음은 쉬어요' : '마이크를 쓸 수 없어서 녹음은 쉬어요';
-      return;
+    const heard = await import('../speak-heard.js');
+    const mode = await heard.heardMode();
+    if (dead) return;
+    if (mode !== 'none') {
+      ctl = heard.listen({ mode, expected: typeof expected === 'function' ? expected() : expected, onEnd: (res) => { if (res.error === 'denied' || res.error === 'nomic') { if (!dead) closed(res.error); return; } arrive(res); } });
+      busy = false;
+    } else {
+      const m = await import('../speak-rec.js').catch(() => null);
+      const r = m ? await m.openMic() : { error: 'error' };
+      busy = false;
+      if (dead) { r.stream?.getTracks().forEach((t) => t.stop()); return; }
+      if (!r.error) { try { rec = m.startRecording(r.stream, { onAutoStop: () => { rec?.cancel(); rec = null; onResult({ supported: false, text: '' }); } }); } catch { r.stream.getTracks().forEach((t) => t.stop()); r.error = 'error'; } }
+      if (r.error) { closed(r.error); return; }
     }
     btn.classList.remove('is-main'); btn.classList.add('is-recording'); label('멈추기');
   };
   btn.addEventListener('click', click);
-  return () => { dead = true; rec?.cancel(); rec = null; btn.removeEventListener('click', click); };
+  return () => { dead = true; clearTimeout(waitTimer); ctl?.cancel(); rec?.cancel(); ctl = null; rec = null; btn.removeEventListener('click', click); };
 }
 export const nkSayButton = (cls = '') => `${nButton({ label: '말하기 시작', kind: 'main', icon: 'mic', id: 'nk-say', cls })}`;
+
+/** 적힌 문장을 낱말마다 보여 준다. 다르게 들린 낱말은 굵게 + 밑줄(색만으로 구분하지 않는다) */
+export const nkMarked = (words) => `<p class="n-t-practice nk-marked" id="nk-line">${words.map((w) => (w.ok ? `<span>${esc(w.text)}</span>` : `<mark class="nk-diff"><span class="sr-only">다른 낱말 </span>${esc(w.text)}</mark>`)).join(' ')}</p>`;
+
+/**
+ * 말한 뒤 화면 아래쪽: '이렇게 들렸어요' + 견준 결과 + 다음·다시 말하기. kind:
+ *  - 'heard': { heard, cmp:{words,missed,same} }
+ *  - 'low'  : 잘 안 들렸어요 → 다시 말하기 · 글자로 고르기
+ *  - 'quiet': 서버 인식이 안 와서 글자 없이 다음·다시 말하기만
+ *  - 'none' : 이 기기에서는 들린 글자를 보여 줄 수 없어요 → 글자로 고르기 · 다음
+ */
+export function nkHeardPanel(kind, { heard = '', cmp = null, last = false, manual = false, typed = false } = {}) {
+  const next = nButton({ label: last ? '마치기' : '다음', kind: 'main', id: 'nk-ok' });
+  const again = nButton({ label: typed ? '말로 해 보기' : '다시 말하기', kind: 'white', id: 'nk-retry' });
+  const pick = nButton({ label: '글자로 고르기', kind: 'white', id: 'nk-pick' });
+  if (kind === 'heard') {
+    const verdict = manual
+      ? `<p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('check')}<span>${typed ? '글로 답했어요' : '고른 문장으로 기록했어요'}</span></p>`
+      : cmp.same
+      ? `<p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('check')}<span>적힌 말과 같게 들렸어요</span></p>`
+      : `<p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('again')}<span>다르게 들린 낱말이 ${cmp.missed.length}개 있어요</span></p>`;
+    return `<div class="nk-heardbox" data-heardbox>
+      <div><p class="n-t-body n-c-sub">${typed ? '내 답' : manual ? '내가 고른 문장' : '이렇게 들렸어요'}</p><p class="n-t-card nk-heardtext">‘${esc(heard)}’</p></div>
+      ${verdict}
+      ${manual ? '' : '<p class="n-t-sub n-c-sub nk-refnote">참고로 보여 드려요. 점수는 아니에요</p>'}
+      <div class="nk-acts">${next}${again}</div></div>`;
+  }
+  if (kind === 'quiet') { // 서버 인식을 못 받았을 때: 말없이 이어간다(알림·경고 없음)
+    return `<div class="nk-heardbox" data-heardbox><div class="nk-acts">${next}${again}</div></div>`;
+  }
+  if (kind === 'low') {
+    return `<div class="nk-heardbox" data-heardbox><p class="nk-verdict n-t-title" role="status" tabindex="-1">${nIcon('again')}<span>잘 안 들렸어요. 다시 말해 볼까요?</span></p>
+      <div class="nk-acts">${nButton({ label: '다시 말하기', kind: 'main', id: 'nk-retry' })}${pick}</div></div>`;
+  }
+  return `<div class="nk-heardbox" data-heardbox><p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('alert')}<span>이 기기에서는 들린 글자를 보여 드릴 수 없어요</span></p>
+    <div class="nk-acts">${next}${pick}</div></div>`;
+}
+/** 글자로 고르기: 내가 말한 문장을 골라 주세요. typed: 말하지 않고 글로 답하기(말하기 어려운 사람, 페르소나 평가 12-15) */
+export const nkChoices = (options, { typed = false } = {}) => `<div class="nk-heardbox" data-heardbox><p class="n-t-body-b">${typed ? '글로 답할 문장을 골라요' : '내가 말한 문장을 골라 주세요'}</p>
+  <div class="nk-turns">${options.map((o, i) => nButton({ label: o, block: true, attrs: { 'data-choice': i } })).join('')}${nButton({ label: typed ? '말로 해 보기' : '다시 말하기', id: 'nk-retry' })}</div></div>`;
+/** 말할 차례 아래 '글로 답하기' 단추 */
+export const nkWriteButton = () => nButton({ label: '글로 답하기', kind: 'white', id: 'nk-write', cls: 'nk-write' });

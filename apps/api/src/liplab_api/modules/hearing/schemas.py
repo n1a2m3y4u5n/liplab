@@ -18,7 +18,10 @@ Goal = Literal["family", "phone", "meeting", "noise", "public", "speaking", "mus
 AUDIOGRAM_HZ = frozenset({125, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000})
 
 # Health information (02 §1.1): accepted only after the separate health-data consent.
-HEALTH_FIELDS = ("device", "ciActivated", "onset", "memory", "audiogram")
+# Stored only with the separate health-data consent (sensitive information, PIPA art. 23; privacy policy art. 4). The
+# onboarding answers "평소 듣기" (selfRating), "이야기하는 방법" (comm) and "힘든 순간" (goals) hint at a hearing
+# disability too, so they are in the list (LEGAL report 2026-12-14, weak point 3).
+HEALTH_FIELDS = ("device", "ciActivated", "onset", "memory", "audiogram", "selfRating", "comm", "goals")
 
 BAND_NAME = {0: "눈으로 먼저", 1: "소리 알아차리기", 2: "소리 구별", 3: "낱말·문장", 4: "실생활 듣기"}
 

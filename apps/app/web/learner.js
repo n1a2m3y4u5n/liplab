@@ -56,11 +56,13 @@ export function predict(l, keys, guess, at = l.last) {
 // ── 기록 읽기 ───────────────────────────────────────────────────────────
 const stepOfPair = (p) => `${p.unit}:${p.step}`;
 const PAIRS = new Map(STAGES.pairs.map((p) => [p.id, p]));
+/** 짝 하나(없으면 undefined) */
+export const pairById = (id) => PAIRS.get(id);
 const keysFor = (pair, play) => ['g', `f:${stepOfPair(pair)}`, `p:${pair.id}`, `i:${play}`];
 
 function readEvents() {
   try {
-    const raw = JSON.parse(localStorage.getItem('liplab.learn.v1') || 'null');
+    const raw = JSON.parse(localStorage.getItem('liplab.r5.learn.v1') || 'null');
     return Array.isArray(raw?.events) ? raw.events : [];
   } catch { return []; }
 }
@@ -92,22 +94,91 @@ export function pinnedPair() {
   try { const p = JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); return p && Date.now() - p.at < DAY && PAIRS.get(p.id)?.ready ? p.id : null; } catch { return null; }
 }
 
+// ── 고도 난청 시작 경로(data/listen-stages.json 의 paths·tiers) ─────────────
+// 청력 정보가 고도면 첫 과제를 모음 짝이 아니라 큰 차이 짝(소리 있음/없음 → 길이·횟수 → 음절 수 → 높낮이)부터 연다.
+// 근거와 모의 결과: docs/03-eval/learner-model-recheck-2026-12-14.md 6절.
+const SEVERE = STAGES.paths?.severe ?? null;
+const TIER = STAGES.tiers?.severe ?? null;
+const PTA_HZ = [500, 1000, 2000, 4000];
+/** 처음 만나는 화면·내 듣기 정보가 쓰는 저장소(screens/dc1-extra.js 와 같은 키). 화면 모듈을 불러오지 않으려고 직접 읽는다 */
+function readProfile() {
+  try { const v = JSON.parse(localStorage.getItem('liplab.dc1.v1') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+/** 청력 검사표에서 좋은 쪽 귀의 0.5·1·2·4 kHz 평균(dB). 네 칸이 다 없으면 null */
+export function betterEarPta(a) {
+  if (!a || typeof a !== 'object') return null;
+  const ear = (e) => { const xs = PTA_HZ.map((hz) => e?.[hz]).filter((x) => x !== null && x !== '' && Number.isFinite(Number(x))).map(Number); return xs.length === PTA_HZ.length ? xs.reduce((x, y) => x + y, 0) / xs.length : null; };
+  const v = [ear(a.right), ear(a.left)].filter((x) => x !== null);
+  return v.length ? Math.min(...v) : null;
+}
 /**
- * 다음에 하면 좋을 짝. 사용자가 고른 짝(pin) → 모델 추천(예상 정답률이 목표 78% 띠에 가장 가까운 짝, 기록이 5답 미만이면 쉬운 단계부터)
+ * 청력 정보로 본 시작: 'severe' 또는 null. 자기 입력(정도 질문·청력 검사표)으로 먼저 정하고, 소리 체크 결과가 있으면 그것을 따른다.
+ * 둘이 어긋나면(자기 입력은 고도인데 소리 체크는 더 위) 소리 체크보다 한 칸 낮게 시작한다(전략 02 3절).
+ */
+export function hearingTier(p = readProfile()) {
+  if (!TIER || !SEVERE) return null;
+  const pta = p.hcConsent === false ? null : betterEarPta(p.audiogram);
+  const self = TIER.selfAnswers.includes(p.lv1) || (pta !== null && pta >= TIER.ptaDb);
+  const point = Number.isInteger(p.startPoint) ? p.startPoint : null;
+  if (point === null) return self ? 'severe' : null;
+  return TIER.startPoints.includes(Math.max(0, self ? point - 1 : point)) ? 'severe' : null;
+}
+const firstTries = (events, ids) => events.filter((e) => (e.kind === 'listen' || e.kind === 'review') && ids.has(e.pid) && !e.retest);
+/** 경로에서 지금 할 짝(아직 '됐다'가 아닌 첫 짝). 경로를 다 마쳤거나 고도가 아니면 null */
+export function severeStep({ events = readEvents(), profile = readProfile() } = {}) {
+  if (hearingTier(profile) !== 'severe') return null;
+  const { answers, acc } = SEVERE.familiar;
+  const ids = SEVERE.pairs.filter((id) => PAIRS.get(id)?.ready);
+  const done = (id) => { const xs = firstTries(events, new Set([id])).slice(-answers); return xs.length >= answers && xs.filter((e) => e.ok).length / xs.length >= acc; };
+  const i = ids.findIndex((id) => !done(id));
+  return i < 0 ? null : { id: ids[i], index: i, total: ids.length, title: SEVERE.title, pair: PAIRS.get(ids[i]), card: SEVERE.cards?.[ids[i]] ?? null };
+}
+/** 이 짝을 들을 때 소리 모양을 따라 진동도 함께 할지(고도 경로의 짝, 청력 정보가 고도일 때) */
+export function vibrateFor(pairId, profile = readProfile()) {
+  return !!SEVERE?.vibrate && SEVERE.pairs.includes(pairId) && hearingTier(profile) === 'severe';
+}
+/**
+ * 오늘 화면이 입 모양 보기·대화 카드를 먼저 권할지. 소리 체크가 '눈으로 먼저'였거나(체크 전이면 정도 질문이 '거의 들리지 않음'),
+ * 고도 경로의 최근 16답이 60% 미만이면 true. 듣기는 계속 열려 있고, 권하는 순서만 바뀐다.
+ */
+export function eyesFirst({ events = readEvents(), profile = readProfile() } = {}) {
+  if (!TIER || !SEVERE) return false;
+  if (profile.startPoint === 0) return true;
+  if (!Number.isInteger(profile.startPoint) && TIER.eyesFirstAnswers.includes(profile.lv1)) return true;
+  if (hearingTier(profile) !== 'severe') return false;
+  const { answers, acc } = SEVERE.eyesFirst;
+  const xs = firstTries(events, new Set(SEVERE.pairs)).slice(-answers);
+  return xs.length >= answers && xs.filter((e) => e.ok).length / xs.length < acc;
+}
+
+/** 소리 체크 시작점(0 눈으로 먼저·1 소리 알아차리기·2 소리 구별·3 낱말·문장·4 실생활) → 처음 권하는 짝. 건너뛰면 기본 3 */
+export const DEFAULT_POINT = 3;
+export const START_PAIR = { 0: 'L0-0', 1: 'L0-0', 2: 'L2-0', 3: 'L4-0', 4: 'L7-0' }; // 4(실생활)도 4단계(낱말과 숫자)에서 시작: 알아차리기·구별을 건너뛰지 않게 시작 단계는 4단계까지(curriculum.js START_STAGE)
+/**
+ * 다음에 하면 좋을 짝. 사용자가 고른 짝(pin) → 고도 경로(청력 정보가 고도면, 경로를 마칠 때까지) → 모델 추천(예상 정답률이 목표 78% 띠에 가장 가까운 짝, 기록이 5답 미만이면 쉬운 단계부터)
  * → 끄면 null(화면은 예전 방식). exclude: 이미 충분히 익숙한 짝(최근 8답 정답률 85% 이상).
  */
-export function recommend({ events = readEvents() } = {}) {
+export const UNIT_STAGE = { L0: 1, L1: 1, L2: 2, L3: 3, L4: 4, L7: 4, L5: 5, L6: 6 }; // 짝 묶음(unit) → 연습 탭 단계(curriculum.js 와 같은 표)
+export function recommend({ events = readEvents(), profile = readProfile(), stage = 0 } = {}) {
   const pin = pinnedPair();
   if (pin) return { id: pin, why: 'pin' };
+  const sev = severeStep({ events, profile });
+  if (sev) return { id: sev.id, why: 'severe' };
   if (!learnerEnabled()) return null;
   const { l, n } = fitFromLog(events);
-  const ready = STAGES.pairs.filter((p) => p.ready);
-  if (n < 5) { const first = ready.find((p) => p.unit === 'L2') || ready[0]; return first ? { id: first.id, why: 'start' } : null; }
+  // stage: 단계를 사다리(curriculum.js)가 이미 정했으면 그 단계 안에서만 짝을 고른다
+  const ready = STAGES.pairs.filter((p) => p.ready && (!stage || UNIT_STAGE[p.unit] === stage));
+  if (stage && !ready.length) return null;
+  if (n < 5) { // 기록이 아직 적으면 소리 체크가 찾은 시작점(건너뛰었으면 기본 '낱말·문장')에서 시작한다
+    const point = Number.isInteger(profile.startPoint) && START_PAIR[profile.startPoint] ? profile.startPoint : DEFAULT_POINT;
+    const first = ready.find((p) => p.id === START_PAIR[point]) || ready.find((p) => p.unit === 'L2') || ready.find((p) => !pairDone(p.id, events)) || ready[0];
+    return first ? { id: first.id, why: 'start' } : null;
+  }
   const recent = new Map();
   for (const e of events.filter((x) => x.pid)) { const a = recent.get(e.pid) || []; a.push(e.ok ? 1 : 0); recent.set(e.pid, a.slice(-8)); }
   const familiar = (id) => { const a = recent.get(id) || []; return a.length >= 8 && a.reduce((x, y) => x + y, 0) / a.length >= 0.85; };
   const cands = ready.filter((p) => !familiar(p.id)).map((p) => ({ p, P: pairP(l, p) })).filter((x) => Number.isFinite(x.P));
-  if (!cands.length) return null;
+  if (!cands.length) return stage ? { id: ready[0].id, why: 'model' } : null;
   cands.sort((a, b) => bandFit(b.P) - bandFit(a.P));
   return { id: cands[0].p.id, why: 'model', p: cands[0].P };
 }
@@ -120,9 +191,32 @@ export function reviewOrder(items, pairId) {
     .sort((a, b) => a.P - b.P || a.i - b.i).map((x) => x.it);
 }
 
+/** 오늘 탭·완료 화면·알림이 쓰는 '다음 짝': 연습 탭 사다리(curriculum.js ladderOf)와 같은 답.
+ *  사다리 모듈을 쓸 수 없으면(시험 등) 모델 추천 그대로. curriculum.js 는 이 파일을 가져오므로 부를 때만 읽는다 */
+let ladderFn = null;
+export function useLadder(fn) { ladderFn = fn; }
+function nextPair(opts = {}) {
+  if (ladderFn) { try { const lad = ladderFn(opts); if (lad?.pair) return { id: lad.pair.id, why: lad.pairWhy || 'model' }; } catch { /* 모델 추천으로 */ } }
+  return recommend(opts);
+}
 const hrefOf = (id) => { const p = PAIRS.get(id); return p ? `#/practice/listen?unit=${p.unit}&pair=${p.id}` : '#/practice/listen'; };
 /** 오늘 화면 '연습 시작' 단추가 갈 곳: 추천 짝이 있으면 그 짝, 없으면 예전 길 */
 export function startHref() {
-  const r = learnerEnabled() ? recommend() : pinnedPair() ? { id: pinnedPair() } : null;
+  const r = nextPair();
   return r ? hrefOf(r.id) : '#/practice/listen';
+}
+
+/** 오늘 화면에 보일 짝: 고도 경로의 짝 → 추천 짝(없으면 null). card 는 고도 경로의 안내 글 */
+export function todayPair(opts = {}) {
+  const sev = severeStep(opts);
+  if (sev) return { pair: sev.pair, card: sev.card ?? null, why: 'severe' };
+  const r = nextPair(opts);
+  const pair = r ? PAIRS.get(r.id) : null;
+  return pair ? { pair, card: null, why: r.why } : null;
+}
+/** 이 짝을 '익숙해요'로 칠 만큼 풀었는지(고도 경로와 같은 규칙: 첫 시도 8답 85% 이상) */
+export function pairDone(id, events = readEvents()) {
+  const { answers, acc } = SEVERE?.familiar ?? { answers: 8, acc: 0.85 };
+  const xs = firstTries(events, new Set([id])).slice(-answers);
+  return xs.length >= answers && xs.filter((e) => e.ok).length / xs.length >= acc;
 }
