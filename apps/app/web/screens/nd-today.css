@@ -151,7 +151,8 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
   .nt2-row { min-height: 56px; padding: 8px 20px; }
 }
 /* PC: 두 열(왼쪽 코치 추천·상담|문의·내 길 / 오른쪽 이번 주·리그·공지·의견). 타일은 가로 줄 */
-@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+/* 두 열은 내용 폭이 900px 쯤 되는 1260px 이상부터(POLISH1: 1024~1259는 칸이 좁아 줄이 꺾여서 폰·태블릿과 같은 한 열 차례) */
+@media (min-width: 1260px) and (orientation: landscape), (min-width: 1367px) {
   /* POLISH1(피그마 13:60): 두 열이 사이드바 옆 내용 폭을 꽉 채우고 폭에 따라 비율대로 늘어난다. 아주 넓으면 n-page 최대폭(1304)에서 가운데 */
   .nt2.n-page { max-width: 1304px; margin-inline: auto; }
   .nt2-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(20px, 2.2vw, 32px); align-items: start; }
@@ -167,8 +168,8 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
   .nt2-tile__go { display: block; margin-left: auto; }
   .nt2-day__b { max-width: 40px; border-radius: 10px; }
 }
-/* PC 좁은 폭(1024~1279): 두 타일 한 줄이 넘치지 않게 그림·여백을 줄이고 글이 줄어들 수 있게 */
-@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+/* PC 좁은 폭(1260~1279): 두 타일 한 줄이 넘치지 않게 그림·여백을 줄이고 글이 줄어들 수 있게 */
+@media (min-width: 1260px) and (max-width: 1279.98px) and (orientation: landscape) {
   .nt2-tiles:not(.is-one) .nt2-tile { gap: 10px; padding: 10px 12px 12px 10px; }
   .nt2-tiles:not(.is-one) .nt2-tile__ic { width: 40px; height: 40px; }
   .nt2-tiles:not(.is-one) .nt2-tile__ic svg { width: 26px; height: 26px; }
