@@ -9,8 +9,7 @@ import { practiceArt } from './nd-practice-art.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
 import { THEMES, colParam } from '../curriculum.js';
 import { reviewStore, syncReview } from '../review-store.js';
-import { reducedMotion } from '../motion.js';
-import { loadMap, stateBadge, STATE_SR, practiceMotion } from './path-parts.js';
+import { loadMap, stateBadge, STATE_SR } from './path-parts.js';
 
 /** 칸(화면 순서 1 듣기 · 2 입 모양 · 3 말해 보기) → 그 연습의 단계 화면. 들어올 때마다 지금 단계로 시작한다 */
 export const colHref = (c) => `#/practice/stages?c=${colParam(c)}`;
@@ -71,7 +70,6 @@ export function render(ctx) {
 export function mount(root) {
   if (moveTo) { location.replace(moveTo); return () => {}; }
   const host = root.querySelector('#npa-body');
-  try { practiceMotion(host, reducedMotion()); } catch { /* 모션 없이 계속 */ }
   let off = () => {};
   try { off = reviewStore().subscribe(() => paintReview(host)); } catch { /* 계속 */ }
   if (!synced) { synced = true; syncReview().then(() => paintReview(host)).catch(() => {}); }

@@ -11,7 +11,7 @@ import { RIDDLE_ITEMS } from './play-gm2-data.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
 import {
-  esc, overOpen, eulQuote, textShown, nCount, marksOf, topbar, faceBlock, setBubble, playFace,
+  esc, overOpen, textShown, nCount, marksOf, topbar, faceBlock, setBubble, playFace,
   startFrame, boardLink, pick, wordRows, doneFrame, doneTitle, onSaveClick, fitLine,
 } from './nd-play2-parts.js';
 
@@ -145,7 +145,7 @@ export function mount(view, ctx) {
     const it = items[idx]; const i = Number(el.dataset.i); const ok = i === it.answerIndex;
     oks.push(ok);
     trials.push({ kind: it.subType, answer: answerOf(it), picked: it.options[i], ok, ...(isProverb(it) ? { front: front(it) } : {}) }); if (!rank && !textShown('riddle')) textAll = false; // 판 끝 분석(RESULT4)
-    if (!ok) missed.push({ text: isProverb(it) ? `${front(it)} ${answerOf(it)}` : answerOf(it), show: isProverb(it) ? [front(it), answerOf(it)] : answerOf(it), note: `${eulQuote(it.options[i])} 골랐어요`, say: isProverb(it) ? [`${front(it)} ${answerOf(it)}`] : [answerOf(it), it.options[i]] });
+    if (!ok) missed.push({ text: isProverb(it) ? `${front(it)} ${answerOf(it)}` : answerOf(it), show: isProverb(it) ? [front(it), answerOf(it)] : answerOf(it), note: `${it.options[i]} 고름`, say: isProverb(it) ? [`${front(it)} ${answerOf(it)}`] : [answerOf(it), it.options[i]] });
     const tiles = [...root.querySelectorAll('#np2-opts .n-answer')];
     tiles.forEach((t) => { t.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');
@@ -182,9 +182,9 @@ export function mount(view, ctx) {
     } else {
       const old = getBest('riddle', 0); const { best, isNew } = saveBest('riddle', n);
       const line = isNew && old > 0 && !all;
-      o = { title: doneTitle({ all, isNew, plain: '문제를 모두 풀었어요!' }), best: line ? `지난 최고 기록 ${old}개` : best ? `내 최고 기록 ${best}개` : '', prev: line ? old : 0 };
+      o = { title: doneTitle({ all, isNew, plain: n ? `${total}문제 중 ${n}개 맞혔어요` : '이번엔 맞힌 문제가 없어요' }), best: line ? `지난 최고 기록 ${old}개` : best ? `내 최고 기록 ${best}개` : '', prev: line ? old : 0 };
     }
-    const marks = Array.from({ length: total }, (_, i) => { const ok = !!oks[i]; return { ok, html: `<i class="np2-tile${ok ? ' is-on' : ''}"></i>` }; });
+    const marks = Array.from({ length: total }, (_, i) => { const ok = !!oks[i]; const w = items[i] ? answerOf(items[i]) : ''; return { ok, html: `<i class="np2-tile${ok ? ' is-on' : ''}">${w && !rank ? `<span class="np2-mk">${esc(w)}</span>` : ''}</i>` }; });
     const rows = missed.length
       ? missed.slice(0, rank ? 3 : 4) // 분석 카드가 오른쪽 열 위에 들어가 4줄까지(단추가 첫 화면 안에, RESULT4)
       : items.slice(0, 3).map((it) => ({ text: isProverb(it) ? `${front(it)} ${answerOf(it)}` : answerOf(it), show: isProverb(it) ? [front(it), answerOf(it)] : answerOf(it) }));

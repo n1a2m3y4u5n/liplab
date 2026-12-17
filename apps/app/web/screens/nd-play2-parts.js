@@ -101,10 +101,10 @@ export const pick = ({ id, label, options, value }) => nPick({ id, label, option
 /* ───────── 끝난 화면 ───────── */
 /** rows: [{text, show(보일 글, 줄바꿈은 배열), note}] */
 export function wordRows(rows, { kind = '놀이' } = {}) {
-  return `<div class="np2-words${rows.every((r) => !r.note) ? ' is-plain' : ''}">${rows.map((r) => {
+  return `<div class="np2-words is-plain">${rows.map((r) => {
     const on = isHardWordSaved(r.text);
     const show = Array.isArray(r.show) ? r.show.map((s) => `<span>${esc(s)}</span>`).join(' ') : esc(r.show ?? r.text);
-    return `<div class="np2-word${r.long ? ' is-long' : ''}"><p class="np2-word__t"><span class="np2-word__main ${r.long ? 'n-t-body-b' : 'n-t-card'}">${show}</span>${r.note ? `<span class="n-t-sub n-c-sub">${esc(r.note)}</span>` : ''}</p>${r.say?.length ? rrPlay(`${r.say.join(', ')} 다시 듣기`, r.say) : ''}${nButton({ label: on ? '담았어요' : '카드에 담기', cls: 'np2-save', attrs: { 'data-np2-save': r.text, 'data-kind': kind, 'aria-pressed': String(on), 'aria-label': `${r.text} 카드에 담기` } })}</div>`;
+    return `<div class="np2-word${r.long ? ' is-long' : ''}"><p class="np2-word__t${r.note ? ' has-pick' : ''}"><span class="np2-word__main ${r.long ? 'n-t-body-b' : 'n-t-card'}">${show}</span>${r.note ? `<span class="nw-pick">${esc(r.note)}</span>` : ''}</p>${r.say?.length ? rrPlay(`${r.say.join(', ')} 다시 듣기`, r.say) : ''}${nButton({ label: on ? '담았어요' : '카드에 담기', cls: 'np2-save', attrs: { 'data-np2-save': r.text, 'data-kind': kind, 'aria-pressed': String(on), 'aria-label': `${r.text} 카드에 담기` } })}</div>`;
   }).join('')}</div>`;
 }
 /**

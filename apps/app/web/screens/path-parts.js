@@ -57,7 +57,7 @@ export const SOUND_ONLY_ART = '<svg class="np-art" viewBox="0 0 306 200" fill="n
 /** 칸 상태 표(그림 아래 작은 표): 통과 체크 · 지금 · 곧 열려요 · 해당 없음 */
 export function stateBadge(cell) {
   if (cell.state === 'passed') return `<span class="npa-ok" aria-hidden="true">${nIcon('check')}</span>`;
-  if (cell.state === 'now') return '<span class="npa-pill is-now">지금</span>';
+  // '지금' 칩은 뺌(사장님 결정 12-17, 피그마 23:6·23:103·23:204): 지금 칸도 다른 칸과 같은 모양
   if (cell.state === 'soon') return '<span class="npa-pill is-soon"><span class="npa-long">곧 열려요</span><span class="npa-short">곧</span></span>';
   if (cell.state === 'na') return '<span class="npa-pill is-soon">해당 없음</span>';
   return '';
@@ -84,12 +84,4 @@ export function mapMotion(root, newIds = [], reduced = false) {
     cell.querySelector('svg')?.animate?.([{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, delay: after + 300, easing: EASE, fill: 'backwards' });
     if (a) a.onfinish = () => cover.remove(); else cover.remove();
   }
-}
-/** 연습 탭: 지금 칸 그림만 살짝 두 번 움직였다 멈춘다(물결은 위아래로 출렁, 스피커·마이크는 살짝 커졌다 돌아옴) */
-export function practiceMotion(root, reduced = false) {
-  if (reduced) return;
-  const svg = root?.querySelector('.npa-tile.is-now .npl-cell__pic > svg'); if (!svg?.animate) return;
-  const wave = !!root.querySelector('.npa-tile.is-now[style*="c1"]');
-  svg.style.transformOrigin = '50% 50%';
-  svg.animate(wave ? [{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.1)' }, { transform: 'scaleY(0.94)' }, { transform: 'scaleY(1)' }] : [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 700, delay: 200, iterations: 2, easing: 'ease-in-out' });
 }
