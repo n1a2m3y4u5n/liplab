@@ -1,6 +1,7 @@
 // 새 디자인 · 놀이에서 같이 쓰는 부품 (입모양 퀴즈 · 목소리 공 · 손님 응대 · 랭킹전)
 // 피그마 '놀이' 페이지(16:392). 모양은 nd-play.css 의 npl- 이름이 정한다.
 import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, afterAnswer, nMiss, showMiss, hideMiss, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
+import { rrPlay } from './nd-round-card.js'; // 틀린 문항 다시 듣기(RESULT4)
 import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer, bindFace } from '../nd-face.js';
 import { setSavedCam } from '../components.js';
 import { haptic } from '../motion.js';
@@ -70,7 +71,7 @@ export function nWords(rows, { kind = '놀이', cls = '' } = {}) {
   return `<div class="npl-words${cls ? ` ${cls}` : ''}">${rows.map((r) => {
     const on = saved.has(r.text);
     const show = Array.isArray(r.show) ? r.show.map((s) => `<span>${esc(s)} </span>`).join('') : esc(r.show ?? r.text);
-    return `<div class="npl-word"><p class="npl-word__txt"><span class="npl-word__main">${show}</span>${r.note ? `<span class="n-t-sub n-c-sub">${esc(r.note)}</span>` : ''}</p>${nButton({ label: on ? '담았어요' : '카드에 담기', cls: 'npl-save', disabled: on, attrs: { 'data-save': r.text, 'data-kind': kind, 'aria-label': `${r.text} ${on ? '담았어요' : '카드에 담기'}` } })}</div>`;
+    return `<div class="npl-word"><p class="npl-word__txt"><span class="npl-word__main">${show}</span>${r.note ? `<span class="n-t-sub n-c-sub">${esc(r.note)}</span>` : ''}</p>${r.say?.length ? rrPlay(`${r.say.join(', ')} 다시 듣기`, r.say) : ''}${nButton({ label: on ? '담았어요' : '카드에 담기', cls: 'npl-save', disabled: on, attrs: { 'data-save': r.text, 'data-kind': kind, 'aria-label': `${r.text} ${on ? '담았어요' : '카드에 담기'}` } })}</div>`;
   }).join('')}</div>`;
 }
 /** '카드에 담기' 눌림. 치우는 함수를 돌려준다 */
@@ -246,7 +247,7 @@ export function fetchRankGame(game) {
 const ROUND = 'liplab.rank.round';
 /** 랭킹전 한 판을 적는다. 처음이면 앱에 든 예시 점수(16)가 아니라 이번 점수가 첫 기록이 된다 */
 /** server: false 면 서버 순위로 보내지 않는다(시연용 짧은 시간) */
-export function saveLipRound({ score, missed, hits }, { server = true } = {}) {
+export function saveLipRound({ score, missed, hits, trials = [] }, { server = true } = {}) {
   keepNickOff(); markSince();
   const first = !hasRecord('lipread') || !myBest('lipread'); const prev = first ? 0 : (myBest('lipread') || 0);
   try {
@@ -256,7 +257,7 @@ export function saveLipRound({ score, missed, hits }, { server = true } = {}) {
   const items = [...hits, ...missed.map((m) => m.w)].map((w) => idOf.get(w)).filter(Boolean);
   setRankLastScore(score, { items, server });
   setRankHardWords(missed.length ? missed.slice(0, 3).map((m) => m.w) : hits.slice(0, 3));
-  try { sessionStorage.setItem(ROUND, JSON.stringify({ score, prev, first, missed: missed.slice(0, 3), hits: hits.slice(0, 3) })); } catch { /* 결과 화면은 저장된 점수로 그린다 */ }
+  try { sessionStorage.setItem(ROUND, JSON.stringify({ score, prev, first, missed: missed.slice(0, 3), hits: hits.slice(0, 3), trials: trials.slice(0, 80) })); } catch { /* 결과 화면은 저장된 점수로 그린다 */ }
 }
 export const lastRound = () => { try { return JSON.parse(sessionStorage.getItem(ROUND) || 'null'); } catch { return null; } };
 
@@ -301,6 +302,7 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
   const OK_MS = 700; const MISS_MS = 2400; const QA = /[?&]qa=1/.test(location.search + location.hash);
   let idx = 0; let score = 0; let combo = 0; let sec = startSec; let locked = false; let review = false; let inSettings = false; let over = false;
   let timer = 0; let hold = () => {}; const missed = []; const hits = []; const wrongs = [];
+  const trials = []; // 판 끝 분석(RESULT4): 문제마다 한 번 고른 것 { answer, picked, options, correct, k }
   let trans = false; let qTok = 0; let step = () => {}; // trans: 전환 화면이 덮는 중(시간·답 누르기 멈춤). qTok: 문제 번호 토큰(늦게 온 것이 새 문제를 덮지 못하게)
   const item = () => items[idx % items.length];
   const answers = () => item().o.map((o) => nAnswer({ label: o, size: 'title' })).join('');
@@ -341,7 +343,7 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
   show();
   slot.firstElementChild.focus({ preventScroll: true });
   const face = playFace($('#npl-face'), { text: () => item().w, rate, no3d, hold: () => trans });
-  const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits, wrongs }); };
+  const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits, wrongs, trials }); };
   const next = () => {
     clearTimeout(timer); hold(); if (over) return;
     idx += 1;
@@ -373,6 +375,7 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
     face.answered(); // 답을 고르면 입 되풀이를 멈춘다(키보드 1~4로 골라도)
     locked = true;
     const it = item(); const picked = el.dataset.answer; const ok = picked === it.w;
+    trials.push({ answer: it.w, picked, options: [...it.o], correct: ok, ...(it.k ? { k: it.k } : {}) });
     tiles().forEach((t) => { t.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');
     haptic(ok ? 'ok' : 'err');

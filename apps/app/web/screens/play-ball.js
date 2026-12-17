@@ -10,6 +10,8 @@ import {
   nTicks, setTicks, setAll, nLives, setLives, nRules, nBest, playStart, playDone, nWords, bindWords, overOpen, isPhone, isPC,
 } from './nd-play-parts.js';
 
+import { ballReport, LOUD_BAND } from '../round-report.js';
+import { withRoundCard } from './nd-round-card.js';
 export const nd = true;
 
 const EXIT = '#/play';
@@ -106,6 +108,8 @@ export const render = (ctx) => `<div id="gb-slot">${startHtml(stageFor(ctx, 'bal
 export function mount(root, ctx) {
   const slot = root.querySelector('#gb-slot');
   let phase = 'start'; let level = stageFor(ctx, 'ball'); let dist = 0; let holding = false; let disposed = false; let asking = false;
+  // 판 끝 분석(RESULT4): 날아간 동안 공이 구름 사이 길에 있었나(칸 수), 마이크면 목소리 크기가 알맞은 띠(0.35~0.75)였나
+  let meter = { frames: 0, inGap: 0, low: 0, high: 0, mic: false, voiced: 0, loudOk: 0, loud: 0 };
   let raf = 0; let onResize = null;
   let audioCtx = null; let analyser = null; let micStream = null; let micBuf = null;
 
@@ -139,9 +143,10 @@ export function mount(root, ctx) {
   const showResult = () => {
     stopLoop(); stopMic(); phase = 'result';
     const now = Math.round(dist); const prev = getBest('ball', 0); const isNew = now > 0 && setBest('ball', now);
+    const rep = ballReport(meter);
     logRound({ k: 'ball', s: level }); // 끝까지 한 판(말하기 1·2단계 기록으로도 센다)
     const art = { dist: now, best: isNew ? now : prev, prev: isNew ? prev : 0 };
-    slot.innerHTML = playDone({
+    slot.innerHTML = withRoundCard(playDone({
       title: isNew ? '새 최고 기록이에요!' : now >= 80 ? '구름 사이를 부드럽게 날았어요!' : '편안하게 비행했어요!',
       big: `${now}m`, unit: '날았어요',
       best: prev ? `${isNew ? '지난' : '내'} 최고 기록 ${prev}m` : '', bestShort: prev ? `${isNew ? '지난 최고' : '최고'} ${prev}m` : '',
@@ -149,12 +154,13 @@ export function mount(root, ctx) {
       sideTitle: '대화할 때 쓰는 말',
       side: nWords(TALK.map((show) => ({ text: show.join(' '), show })), { kind: '목소리 놀이', cls: 'is-lines' }),
       actions: [{ label: '한 번 더 날기', id: 'gb-retry' }, { label: '나가기', href: EXIT }], cls: 'npl-ball-done',
-    });
+    }), rep, { place: 'side' });
     window.scrollTo(0, 0); appear(slot.firstElementChild);
   };
 
   const startPlay = (denied) => {
     stopLoop(); phase = 'play'; dist = 0; holding = false;
+    meter = { frames: 0, inGap: 0, low: 0, high: 0, mic: !!analyser, voiced: 0, loudOk: 0, loud: 0 };
     const best = getBest('ball', 0); const cfg = LEVEL_CFG[level] || LEVEL_CFG[1];
     slot.innerHTML = playHtml({ best, mid: analyser ? voiceHtml() : handHtml(denied) });
     window.scrollTo(0, 0);
@@ -230,6 +236,7 @@ export function mount(root, ctx) {
         noteMute(rms, now);
         const vol = Math.min(1, rms * 8.5); const pitch = hz > 0 ? Math.max(0, Math.min(1, (hz - 110) / 260)) : 0;
         lift = Math.min(1, vol * 0.65 + pitch * 0.45);
+        if (!holding && vol > 0.12) { meter.voiced += 1; if (vol >= LOUD_BAND[0] && vol <= LOUD_BAND[1]) meter.loudOk += 1; else if (vol > LOUD_BAND[1]) meter.loud += 1; }
       }
       if (holding) lift = Math.max(lift, 0.84);
       paintVoice(lift, now);
@@ -243,6 +250,10 @@ export function mount(root, ctx) {
       if (ballY < R + 4) { ballY = R + 4; ballVy = 0; }
       if (ballY > H - R - 4) { ballY = H - R - 4; ballVy = 0; }
       if (invuln > 0) invuln = Math.max(0, invuln - dt);
+      if (rescue === null) { // 구름 사이 길(가운데 선 ± 틈의 절반에서 공 반지름을 뺀 만큼) 안에 있었나
+        const c = pathY(ballX); const tol = Math.max(6, cfg.gap / 2 - R);
+        meter.frames += 1; if (ballY > c + tol) meter.low += 1; else if (ballY < c - tol) meter.high += 1; else meter.inGap += 1;
+      }
 
       const step = cfg.speed * dt; travelled += step; dist += step / 12;
       trail.forEach((p) => { p.x -= step; }); trail.push({ x: ballX, y: ballY }); while (trail.length && trail[0].x < -20) trail.shift();
