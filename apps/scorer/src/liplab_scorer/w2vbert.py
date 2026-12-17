@@ -17,7 +17,7 @@ import torch
 from . import jamo
 
 log = logging.getLogger("liplab.scorer.w2vbert")
-PINNED_SHA256 = os.environ.get("LIPLAB_W2VBERT_SHA256") or "PINNED_AFTER_COPY"
+PINNED_SHA256 = "ab562d53ee11e9c88ddff6ec80583b00526bd0064bbbffc0ba8ab89b13fa9d66"  # out/v1/step6000 (lab-black 학습 12-17)
 
 
 def _sha256(path: Path) -> str:
@@ -61,6 +61,11 @@ class W2vBert:
 def load(default_dir: Path, device: torch.device) -> W2vBert | None:
     """→ 모델 또는 None(끔·없음·검증 실패). 실패해도 채점기는 뜬다(recheck v1)."""
     if os.environ.get("LIPLAB_RECHECK_V2", "1") == "0":
+        return None
+    if device.type == "cpu" and os.environ.get("LIPLAB_W2VBERT_CPU", "0") != "1":
+        # desk 측정(12-18): CPU int8 은 3초 음성 p95 0.96초로 빠르기는 되지만 프로세스 메모리가 +3.4GB 라
+        # 채점기 감시 상한(run-scorer.ps1 MaxMB)을 넘는다. GPU 가 없어 CPU 로 떨어진 채점기는 v1 로 돈다.
+        log.info("w2vbert: CPU 장치라 끔(LIPLAB_W2VBERT_CPU=1 로 켬) → recheck v1")
         return None
     d = Path(os.environ.get("LIPLAB_W2VBERT_DIR") or default_dir)
     if not (d / "model.safetensors").exists():

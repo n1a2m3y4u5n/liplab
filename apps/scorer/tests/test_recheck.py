@@ -115,3 +115,30 @@ def test_scan_near_signal_only_for_table_sentences():
     assert out == [] and near is True
     out, near = recheck.scan(a, s, toks, text, phones, dataclasses.replace(p, refs=None, tau=1e9))
     assert out == [] and near is False
+
+
+def test_v2_used_only_with_new_model_and_falls_back_to_v1():
+    """SCORER3: 기준표 v2 와 세 번째 모델 lp 가 있으면 v2 점수·문턱, lp 가 없으면 v1 그대로(같은 후보 순서)."""
+    p = recheck.load_params()
+    text = "머리가 아파요."
+    toks = jamo.text_to_tokens(text)
+    a, s, nl = _random_lp(toks, seed=1), _random_lp(toks, seed=2), _random_lp(toks, T=90, seed=3)
+    n = len(recheck.candidate_scores(a, s, toks, dataclasses.replace(p, refs=None))[1])
+    z0 = np.zeros(n, np.float32)
+    v2 = recheck.RefsV2(tau=1e9, tau_mid=-1e9, w_old=0.5, w_new=2.0, beta=0.5, sentences={recheck.sentence_key(toks): (z0, z0 + 1)})
+    rf = dataclasses.replace(_refs_for(toks, n, -1e9), tau_mid=1e9, v2=v2)
+    pp = dataclasses.replace(p, refs=rf)
+    phones = [{"t0": 0.1 * i, "t1": 0.1 * i + 0.1} for i in range(sum(1 for t in toks if jamo.is_scorable(t)))]
+    out1, near1 = recheck.scan(a, s, toks, text, phones, pp)          # v1: 문턱 -1e9 → 짚음, near 없음
+    out2, near2 = recheck.scan(a, s, toks, text, phones, pp, nl)      # v2: 문턱 1e9 → 안 짚음, tau_mid -1e9 → near
+    assert out1 and near1 is False
+    assert out2 == [] and near2 is True
+    z1, c1 = recheck.candidate_scores(a, s, toks, pp)
+    z2, c2 = recheck.candidate_scores(a, s, toks, pp, nl)
+    assert c1 == c2 and not np.allclose(z1, z2)
+
+
+def test_refs_file_has_v2_for_every_sentence():
+    rf = recheck.load_refs()
+    assert rf is not None and rf.v2 is not None and set(rf.v2.sentences) == set(rf.sentences)
+    assert all(len(rf.v2.sentences[k][0]) == len(rf.sentences[k][0]) for k in rf.sentences)
