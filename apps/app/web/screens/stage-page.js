@@ -63,7 +63,7 @@ function html() {
   const wrong = listen && st.pair === 'wrong' && wrongN > 0;
   if (wrong) { info.href = `#/practice/listen?wrong=${on}`; info.label = `틀린 것만 ${wrongN}문제 시작`; info.mix = false; info.lp = null; }
   else if (listen && info.lp) { const l = lessons.find((x) => x.p.id === info.lp.id); if (l) info.label = `${l.label} 시작`; }
-  else if (listen && info.mix) info.label = '자동 섞기 시작';
+  else if (listen && info.mix) info.label = '섞어서 시작';
   // 가운데: 듣기는 소주제 칩, 상황 대화는 자동으로 고른 장소, 나머지는 단계 그림
   let mid;
   if (st.key === 'talk') {
@@ -71,7 +71,7 @@ function html() {
   } else if (listen && lessons.length) {
     const opt = (v, label, on2, extra = '', dis = false) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${v}" aria-pressed="${on2}"${dis ? ' disabled' : ''}>${extra}<span>${jamo(esc(label))}</span></button>`;
     const cur = wrong ? 'wrong' : info.mix ? 'mix' : info.lp?.id;
-    mid = `<div><h2 class="npl-label">과 고르기</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="과 고르기">${lessons.map((l) => { const done = pairDone(l.p.id); return opt(l.p.id, l.label, cur === l.p.id, done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''); }).join('')}${lessons.length > 1 ? opt('mix', '자동 섞기', cur === 'mix') : ''}</div>${wrongRow(wrongN, cur === 'wrong')}</div>`;
+    mid = `<div><h2 class="npl-label">과 고르기</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="과 고르기">${lessons.map((l) => { const done = pairDone(l.p.id); return opt(l.p.id, l.label, cur === l.p.id, done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''); }).join('')}${lessons.length > 1 ? opt('mix', '섞어서', cur === 'mix') : ''}</div>${wrongRow(wrongN, cur === 'wrong')}</div>`;
   } else if (info.pairs.length) {
     mid = `<div><h2 class="npl-label">소주제 고르기</h2>${nPick({ id: 'nst-pair', cls: 'npl-games nst-pairs', label: '소주제 고르기', value: info.mix ? 'mix' : info.lp?.id, options: [{ value: 'mix', label: '자동 섞기' }, ...info.pairs.map((p) => ({ value: p.id, label: p.set.join('·') }))] })}</div>`;
   } else {

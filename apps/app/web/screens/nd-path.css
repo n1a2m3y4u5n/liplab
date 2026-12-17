@@ -371,4 +371,13 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-wrong { padding-l
 }
 @media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
   html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nst-rk .nst-lessons { --rows: var(--r2); }
+  /* CURR7: 칩이 7줄(3단계 12짝 + 섞어서)이면 최소 높이 48로도 넘쳐 '틀린 것만 다시'가 규칙 줄에 겹쳤다 → 7줄 이상만 칩 최소 40·사이 8, 틀린 것만 줄 56 */
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nst-rk .nst-lessons:has(> :nth-child(13)) { gap: 8px; min-height: calc(var(--rows) * 40px + (var(--rows) - 1) * 8px); }
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nst-rk div:has(> .nst-lessons > :nth-child(13)) > .nst-wrong { min-height: 56px; }
+}
+
+/* CURR7: 폰 듣기 계단에서 '통과까지' 줄이 두 줄(문제·날·섞어서 한 판)이 되면 위 계단 판이 그만큼 줄어 한 화면 안에 든다 */
+@media (max-width: 599.98px) {
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nst-rk.nst-cell { height: 100vh; height: 100dvh; }
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nst-rk.nst-cell > .n-stage { flex-shrink: 1; min-height: 300px; }
 }
