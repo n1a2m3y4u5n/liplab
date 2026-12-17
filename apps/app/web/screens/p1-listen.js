@@ -43,11 +43,13 @@ const tags = (items, i = 0) => {
    생활 소리(@…)·소음 구별(L0·L6)처럼 입 모양이 답과 상관없는 문항은 예전처럼 정답을 보여 주고 다음 문제. */
 const NO_LIPS_UNITS = new Set(['L0', 'L6']);
 const PAIR_UNIT = new Map(STAGES.pairs.map((p) => [p.id, p.unit]));
+// 1단계 길이(아·아—)·높낮이(네?·네.) 짝은 입 모양으로 가려지지 않는다(QAFLOW): 힌트 없이 정답을 보이고 다음
+const NO_LIPS_PIDS = new Set(STAGES.pairs.filter((p) => p.unit === 'L1' && (p.step === '길이' || p.step === '높낮이')).map((p) => p.id));
 export function hintable(items, i = 0) {
   const it = items[i]; if (!it) return false;
   if (String(it.play ?? it.answer).startsWith('@')) return false;
   const pid = pidOf(items, i);
-  return !(pid && NO_LIPS_UNITS.has(PAIR_UNIT.get(pid)));
+  return !(pid && (NO_LIPS_UNITS.has(PAIR_UNIT.get(pid)) || NO_LIPS_PIDS.has(pid)));
 }
 const STEP_NAMES = [['sound', '소리만'], ['hint', '입 모양 힌트'], ['retest', '소리만 다시']];
 const TITLES = { sound: '어떤 소리가 들렸어요?', hint: '입 모양을 보며 다시 들어요', retest: '이번엔 소리만으로 다시' };
@@ -251,6 +253,9 @@ function quizFor(ctx) {
   if (wrongN) {
     const items = wrongItems(wrongN);
     if (items.length) return createListenQuiz({ kind: 'listen', items, exit: `#/practice/stages?c=1&n=${wrongN}&p=wrong`, done: '#/practice/complete' });
+    // 틀린 것이 없으면(주소로 바로 열거나 다 풀고 새로고침) 시안 문항으로 바꾸지 말고 그 단계 화면으로(QAFLOW)
+    const to = `#/practice/stages?c=1&n=${Math.max(1, Math.min(6, wrongN))}`;
+    return { render: () => '<div class="n-page"></div>', mount: () => { location.replace(to); return () => {}; } };
   }
   const pair = STAGES.pairs.find((p) => p.id === ctx?.query?.get('pair'));
   if (pair?.ready) {

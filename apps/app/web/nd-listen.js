@@ -11,6 +11,11 @@ import { say, stop as stopTts, getKnownDuration, keyOf } from './tts-play.js';
 import SHAPES from './data/listen-shapes.json' with { type: 'json' };
 import { hapticPattern, hapticOn } from './motion.js';
 import { usage } from './usage-log.js';
+import { toast } from './components.js';
+
+// 끊긴 동안 소리를 못 받았을 때만 한 번 알린다(QAFLOW: 끊기자마자 판 화면을 걷지 않게 바꾼 대신)
+let offlineToldAt = 0;
+const tellNoSound = () => { if (Date.now() - offlineToldAt < 60_000) return; offlineToldAt = Date.now(); try { toast('인터넷이 끊겨 소리를 못 받았어요. 연결되면 다시 들어 봐요', { icon: 'info' }); } catch { /* 계속 */ } };
 
 export const SPEEDS = [{ value: '0.75', label: '천천히' }, { value: '1', label: '보통' }, { value: '1.25', label: '빠르게' }];
 export const VOICES = [{ value: 'mix', label: '번갈아' }, { value: 'f', label: '여성' }, { value: 'm', label: '남성' }];
@@ -126,6 +131,7 @@ export function bindPlayer(el, opts = {}) {
     say(text, { rate, onDuration: (d) => { if (d > 0) dur = d / rate; }, onStart: () => { if (vib && playing) buzz(text, rate); } }).then((r) => {
       // 브라우저가 저절로 나오는 소리를 막으면, 물결도 멈추고 듣기 단추를 기다린다
       if (r?.blocked && playing) { halt(); put(1, dur); }
+      else if (r && !r.played && r.source !== 'silent' && typeof navigator !== 'undefined' && navigator.onLine === false) { halt(); put(1, dur); tellNoSound(); }
       if (vib && playing && r?.source === 'silent') buzz(text, rate); // '소리 없이 화면으로만'이어도 진동은 따라간다
     });
   };

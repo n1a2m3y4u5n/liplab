@@ -29,6 +29,8 @@ function isTransient(path) {
 }
 
 function remember(fromHash, toHash) {
+  // 넘김만 하는 주소(#/practice?t=talk, #/practice/situation 장소 없음)는 돌아갈 곳이 못 된다: 돌아가면 다시 같은 화면으로 넘겨져 나갈 길이 없었다(QAFLOW)
+  if (/^#\/practice\?(.*&)?t=/.test(fromHash || '') || /^#\/practice\/situation(\?(?!.*(place|start|scene)=).*)?$/.test(fromHash || '')) fromHash = '#/practice';
   const from = pathOf(fromHash);
   const to = pathOf(toHash);
   if (from === to || TAB_ROOTS.has(to) || isTransient(from)) return;
@@ -44,7 +46,7 @@ function remember(fromHash, toHash) {
 
 export function backTarget(hash = location.hash) {
   const path = pathOf(hash);
-  if (path === '/practice/speak') return '#/practice';
+  // (FIXA) 말하기도 다른 칸처럼 들어오기 전 화면으로 돌아간다. 예전의 '#/practice' 고정은 뺐다(지도·단계 화면에서 와도 연습 탭 첫 화면으로 갔다)
   const saved = parents[path];
   if (saved && !isTransient(pathOf(saved))) return saved;
   const r = findRoute(path);

@@ -29,7 +29,7 @@ const COPY = {
   review: { title: '끝까지 들었어요!', did: '들었어요', side: '헷갈린 소리', none: '헷갈린 소리가 없어요', again: '#/practice/review?go=1' },
   lips: { title: '끝까지 봤어요!', did: '봤어요', side: '헷갈린 입 모양', none: '헷갈린 입 모양이 없어요', again: '#/practice/lipread' },
   speak: { title: '끝까지 말했어요!', did: '말했어요', side: '말한 문장', none: '', again: '#/practice/speak' },
-  talk: { title: '끝까지 말했어요!', did: '말했어요', side: '', none: '', again: '#/practice/situation' },
+  talk: { title: '끝까지 말했어요!', did: '말했어요', side: '', none: '', again: '#/practice/stages?t=talk' },
 };
 const bars = (n, miss = []) => Array.from({ length: n }, (_, i) => !miss.includes(i));
 // 피그마 화면에 있는 예시
@@ -97,7 +97,7 @@ function result(want, from = '') {
 /* ───────── 목록 한 줄 ───────── */
 const playBtn = (label, data) => `<button type="button" class="n-playbtn" aria-label="${esc(label)}" ${data}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button>`;
 const missesOf = (r) => r.misses ?? (r.pairs ?? []).map((p) => ({ answer: p[0], picked: p[1] }));
-const scoreText = (s) => (typeof s.score === 'number' ? `참고 점수 ${s.score}점` : (BAND_LABEL[s.band] ? `참고 점수 · ${BAND_LABEL[s.band]}` : ''));
+const scoreText = (s) => BAND_LABEL[s.band] || ''; // 띠 이름만('참고 점수' 말을 뺐다: 숫자 점수가 없는데 '점수'라 했다, SPEAKSHOT)
 const sayRow = (s, i) => `<li class="n-playline nfin-say"><span class="nfin-say__text"><span class="n-t-card">${esc(s.text)}</span>${scoreText(s) ? `<span class="n-t-sub n-c-sub n-num">${esc(scoreText(s))}</span>` : ''}${s.re ? `<span class="n-t-sub nfin-say__re">${esc(s.re)}</span>` : ''}</span>${playBtn(`${s.text} 본보기와 내 목소리 듣기`, `data-say="${i}"`)}</li>`;
 
 /* ───────── 판 끝 분석(RESULT2 12-17, 피그마 '12 AI 코치·분석 안' result-*) ─────────

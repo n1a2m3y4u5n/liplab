@@ -54,7 +54,14 @@ async function loginGate(path) {
 }
 // 인터넷 없이도 쓰는 화면: 대화 카드, 기기에 남은 기록, 이미 받은 짝으로 하는 복습(소리 파일이 없으면 기기 음성으로 읽는다)
 const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together',
-  '/practice', '/practice/review', '/practice/complete', '/records', '/error']);
+  '/practice', '/practice/review', '/practice/complete', '/records', '/error',
+  '/practice/map', '/practice/stages']); // 지도·단계 화면은 기기 기록으로 계산만 한다(QAFLOW: 끊기면 막혔다)
+// 연습·놀이 중에 끊겨도 판 화면은 걷지 않는다(소리를 못 받을 때만 그 화면이 알린다, QAFLOW)
+const KEEP_ON_OFFLINE = (path) => path.startsWith('/practice/') || path.startsWith('/play/');
+/** 끊겨도 바뀔 수 있게 끊김 안내 화면과 지도·단계 화면 조각을 미리 받아 둔다(웹: 못 받으면 주소만 바뀌고 옛 화면이 남았다) */
+function preloadOfflineScreens() {
+  for (const p of ['/error', '/practice/map', '/practice/stages']) { try { ROUTE_MAP.get(p)?.load?.().catch(() => {}); } catch { /* 계속 */ } }
+}
 
 
 /** 옆 메뉴(PC)·나 화면의 계정 자리: 로그인한 사람의 이름(소셜 닉네임, 없으면 '내 계정')과 로그인한 회사 로고 */
@@ -403,10 +410,13 @@ async function boot() {
   installDevice();
   startUsageLog(); // 사용 기록: 고르기 전에는 아무것도 모으지 않는다(usage-consent.js)
   window.addEventListener('hashchange', () => { if (!takeHold()) { fontSwapOnRoute(); renderRoute(); } });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(preloadOfflineScreens);
   window.addEventListener('offline', () => {
     const { path } = parseHash();
     if (OFFLINE_SAFE_PATHS.has(path)) {
       toast('인터넷이 끊겼어요. 대화 카드와 복습은 그대로 할 수 있어요.', { icon: 'info' });
+    } else if (KEEP_ON_OFFLINE(path)) {
+      toast('인터넷이 끊겼어요. 하던 연습은 이어서 할 수 있어요.', { icon: 'info' });
     } else {
       const seq = ++renderSeq;
       if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }

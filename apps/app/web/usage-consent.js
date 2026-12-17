@@ -1,6 +1,6 @@
 // 사용 기록 동의 (작업 LOG): 처음 한 번 묻는 창, 문의하기에서 그만 보내는 길이 같이 쓰는 글과 동작.
 // 고르기 전에는 usage-log.js 가 아무것도 모으지 않는다. 세 선택은 같은 무게로 보여 준다(보내기가 눈에 띄게 하지 않음).
-import { nsAsk } from './screens/nd-settings.js';
+import { nButton } from './nd.js';
 import { toast } from './components.js';
 import { usage, clearServerUsage } from './usage-log.js';
 import { isExhibit } from './exhibit.js';
@@ -39,7 +39,25 @@ export async function applyUsageLevel(next, { quiet = false } = {}) {
 const ASKED_KEY = 'liplab.usage.asked';
 let shownThisLaunch = false;
 
+/** 결과 아래 카드(FIXA, QAPROD: 창이 결과를 덮었다). 판 끝 화면의 단추 묶음 아래에 붙이고, 고르면 카드를 걷는다 */
+function askCard(host) {
+  const card = document.createElement('section');
+  card.className = 'n-card nuc-card';
+  card.setAttribute('aria-labelledby', 'nuc-h');
+  card.innerHTML = `<h2 class="n-t-card" id="nuc-h">사용 기록을 보내도 될까요?</h2>${pointsList()}<p class="n-win__text"><a class="n-win__link" href="${privacyUrl()}#usage" target="_blank" rel="noopener">개인정보 처리방침 제8조 보기</a></p><div class="n-btns nuc-btns">${['off', 'errors', 'full'].map((v) => nButton({ label: USAGE_OPTIONS.find((o) => o.value === v).label, attrs: { 'data-usage': v } })).join('')}</div>`;
+  card.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-usage]'); if (!b) return;
+    const v = b.dataset.usage;
+    applyUsageLevel(v, { quiet: v !== 'off' });
+    if (v !== 'off') toast(v === 'full' ? '사용 기록을 보내요' : '오류만 보내요', { icon: 'check-circle' });
+    card.remove();
+  });
+  host.appendChild(card);
+  return card;
+}
+
 /** 묻는 곳: 첫 연습을 끝낸 완료 화면(앱을 켜자마자 막지 않게, 2026-12-15 사장님 결정).
+ *  FIXA: 결과 위를 덮는 창 대신 결과·단추 아래 카드로 묻는다. 카드 자리를 못 찾으면 이번엔 묻지 않고 다음 완료 화면에서.
  *  아직 안 골랐으면 한 번 묻고, 닫기만 하면 3일 뒤 다음 완료 화면에서 다시 물어요. 고르기 전에는 아무것도 모으지 않는다(usage-log.js) */
 export const ASK_PATHS = ['/practice/complete', '/practice/my-situation/done']; // 연습 완료 · 상황 대화 마침
 export function maybeAskUsageConsent(path) {
@@ -48,9 +66,9 @@ export function maybeAskUsageConsent(path) {
   shownThisLaunch = true;
   setTimeout(() => {
     if (usage.level() !== 'pending' || !ASK_PATHS.some((p) => location.hash.startsWith(`#${p}`))) { shownThisLaunch = false; return; }
-    if (document.querySelector('#overlay-root .n-over')) { shownThisLaunch = false; return; }
+    const host = document.querySelector('#view .n-choose') || document.querySelector('#view .n-done__acts')?.parentElement;
+    if (!host || host.querySelector('.nuc-card')) { shownThisLaunch = false; return; }
     try { localStorage.setItem(ASKED_KEY, String(Date.now())); } catch { /* 계속 */ }
-    const pick = (v) => ({ label: USAGE_OPTIONS.find((o) => o.value === v).label, kind: 'plain', onClick: () => { applyUsageLevel(v, { quiet: v !== 'off' }); } });
-    nsAsk({ title: '사용 기록을 보내도 될까요?', body: `${pointsList()}<p class="n-win__text"><a class="n-win__link" href="${privacyUrl()}#usage" target="_blank" rel="noopener">개인정보 처리방침 제8조 보기</a></p>`, actions: [pick('off'), pick('errors'), pick('full')] });
-  }, 1800);
+    askCard(host);
+  }, 600);
 }

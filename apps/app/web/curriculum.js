@@ -359,7 +359,7 @@ export function stageHref(key, n, { pair = null, place = '', variant = 0, events
   const def = defOf(key); const st = def?.stages[n - 1];
   if (!st || !isReady(st)) return '';
   if (key === 'listen') { const p = listenPairOf(n, pair, events); return p ? `#/practice/listen?unit=${p.unit}&pair=${p.id}` : '#/practice/listen/units'; }
-  if (key === 'talk') return place ? `#/practice/situation?place=${encodeURIComponent(place)}&len=${st.len}&v=${variant}${st.noise ? '&noise=1' : ''}` : '#/practice/situation';
+  if (key === 'talk') return place ? `#/practice/situation?place=${encodeURIComponent(place)}&len=${st.len}&v=${variant}${st.noise ? '&noise=1' : ''}` : '#/practice/stages?t=talk';
   if (st.href) return st.href();
   if (GAMES[key]) {
     return `${def.href}?${def.param}=${n}${place ? `&shop=${encodeURIComponent(place)}` : ''}`;
@@ -486,7 +486,7 @@ const CELL_DEFS = {
   's5.speak': { src: [{ from: 'speak', stages: [5] }], enough: 6, word: '문장', href: '#/practice/speak', line: '문장 읽고 높낮이 선 보기' },
   's6.distinguish': { src: [LS(6, 'pair')], line: '소음 속·전화 음질로 비교' },
   's6.lips': { status: 'na' },
-  's6.listen-only': { src: [{ from: 'talk', stages: [1, 2, 3] }], extra: ['order'], enough: 2, word: '번', href: '#/practice/situation', line: '장소 대화를 듣고 주고받기' },
+  's6.listen-only': { src: [{ from: 'talk', stages: [1, 2, 3] }], extra: ['order'], enough: 2, word: '번', href: '#/practice/stages?t=talk', line: '장소 대화를 듣고 주고받기' }, // 넘김 없이 바로 단계 화면(QAFLOW: 두 번 넘김이 나갈 길을 막았다)
   's6.speak': { src: [{ from: 'talk', mine: true }], enough: 2, word: '번', href: '#/practice/my-situation', line: '내 상황 대화에서 내 차례 말하기' },
 };
 export const cellId = (n, c) => `s${n}.${COLS6[c - 1].key}`;

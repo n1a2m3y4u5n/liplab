@@ -39,7 +39,7 @@ export function cellChoices(cell, { rounds = readRounds() } = {}) {
     else if (n === 5) list = [{ id: 'sent', label: '문장 읽기', href: '#/practice/lipread/sentence' }];
   } else if (c === 3) {
     if (isListenCell(cell)) list = [{ id: 'mix', label: '자동 섞기', href: `#/practice/listen?mix=${n}` }];
-    else list = [{ id: 'talk', label: '상황 대화', href: '#/practice/situation' }];
+    else list = [{ id: 'talk', label: '상황 대화', href: '#/practice/stages?t=talk' }];
     for (const k of cell.extra) if (GAMES[k]) list.push({ id: k, label: GAME_SHORT[k] || GAMES[k].name, href: gameHref(k) });
   } else if (c === 4) {
     if (n === 1) {
