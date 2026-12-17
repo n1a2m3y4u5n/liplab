@@ -1,6 +1,6 @@
 // node web/speak-quant.test.mjs — 말하기 정량 분석(SPEAKQ): 점수·띠 칩·크기 말·반음·자/초·지난번 대비·짚힌 소리 횟수
 import assert from 'node:assert/strict';
-import { scoreOf, activeDbfs, loudQ, pitchQ, paceQ, spotsOf, hitCounts, hitsLine, loudWord, scoreLabel, SCORE_LABELS, roundSummary, lastAvg, deltaText, weekTrend, weekAvg, weekWeak, weakPractice, DB_OK } from './speak-quant.js';
+import { scoreOf, activeDbfs, loudQ, pitchQ, paceQ, spotsOf, hitCounts, hitsLine, loudWord, scoreLabel, SCORE_LABELS, chipOf, roundSummary, lastAvg, deltaText, weekTrend, weekAvg, weekWeak, weakPractice, DB_OK } from './speak-quant.js';
 import { BOARDS } from './speak-words.js';
 
 /* 점수: BAND 새 점수(score) → therapist.display → 보류는 null */
@@ -42,6 +42,10 @@ assert.equal(scoreLabel(49), '많이 달라요');
 assert.equal(scoreLabel(78, { lower: true }), '조금 달라요');
 assert.equal(scoreLabel(30, { lower: true }), '많이 달라요'); // 맨 아래에서 더 내려가지 않음
 assert.equal(scoreLabel(null), '');
+/* 두 번 깎기 금지: BAND 점수면 짚어도 구간 그대로, display 옛 경로만 한 단계 낮춤 */
+assert.equal(chipOf({ score: 58, banded: true, marked: true }), '조금 달라요');
+assert.equal(chipOf({ score: 58, banded: false, marked: true }), '많이 달라요');
+assert.equal(chipOf({ score: 82, banded: true }), '아주 가까워요');
 assert.equal(loudQ(-30, { clipped: true }).word, '너무 커서 깨졌어요');
 
 /* 높낮이 반음: 내 폭 3, 본보기 6 → 기준 3.6~10.2, 조금 평평 */

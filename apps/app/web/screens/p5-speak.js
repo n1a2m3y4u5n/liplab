@@ -17,7 +17,7 @@ import { questionId } from '../feedback-plan.js';
 import { speakLog, speakRound, BAND_LABEL } from './p8-complete.js';
 import { recheckView, noMarkLine } from '../speak-feedback.js';
 import { ysSpanSemis, pathSpanSemis, sylCount } from '../speak-voice.js';
-import { activeDbfs, loudQ, pitchQ, paceQ, scoreLabel } from '../speak-quant.js';
+import { activeDbfs, loudQ, pitchQ, paceQ, chipOf } from '../speak-quant.js';
 import { logRound, readRounds, worstListenPair } from '../curriculum.js';
 import { pickBoard, boardItems, wordNote, WORD_STAGE } from '../speak-words.js';
 
@@ -84,11 +84,11 @@ function lineHTML(it) {
 const LOWER = { high: 'mid', mid: 'low' }; // 글자를 짚었을 때 머리글 띠
 /* 한 문장 직후(SPEAKQ 12-17, 피그마 10:8 speak-after-num): 큰 숫자 'NN점 참고' + 띠 이름은 옆 작은 칩.
    점수는 채점 응답에서만(speak-quant.js scoreOf). 점수가 없고 띠만 있으면(예전 채점기) 띠 이름을 크게 */
-const chipLabel = (r) => (typeof r?.score === 'number' ? scoreLabel(r.score, { lower: !!r.marked }) : BAND_LABEL[r?.band] || '');
+const chipLabel = (r) => (typeof r?.score === 'number' ? chipOf(r) : BAND_LABEL[r?.band] || '');
 function scoreHTML(r) {
   if (!r) return '';
   if (r.kind === 'checking') return '<span class="nspk-big__v">살펴보는 중</span><span class="nspk-wait" role="img" aria-label="살펴보는 중"><i></i><i></i><i></i></span>';
-  // 칩: 점수가 있으면 점수 구간에서(80/65/50, speak-quant scoreLabel). 짚은 글자가 있으면 한 단계 낮춤(r.marked). 점수가 없으면 채점기 띠
+  // 칩: 점수가 있으면 점수 구간에서(80/65/50, speak-quant scoreLabel). 짚으면 한 단계 낮춤은 display 옛 경로만(chipOf). 점수가 없으면 채점기 띠
   const label = chipLabel(r);
   const chip = label ? `<span class="nspk-big__chip" aria-hidden="true">${label}</span>` : '';
   if (typeof r.score === 'number') return `<span class="nspk-big__v n-num" aria-hidden="true"><b class="nspk-big__n">${r.score}</b><span class="nspk-big__u">점</span></span><span class="nspk-big__tag" aria-hidden="true">참고</span>${chip}<span class="sr-only">참고 점수 ${r.score}점${label ? `, ${label}` : ''}</span>`;

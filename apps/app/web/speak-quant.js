@@ -102,6 +102,10 @@ export function paceQ(mineSec, modelSec, syllables) {
   return { ...base, key: 'ok', word: '알맞아요' };
 }
 
+/** 결과 칩(메인 결정 12-17: 두 번 깎기 금지). BAND 점수(banded)면 점수 구간만 — 짚으면 이미 62 이하로 잘려 있다.
+    display 로 낸 옛 경로에서만 짚은 글자가 있으면 한 단계 낮춘다 */
+export const chipOf = ({ score, banded = false, marked = false } = {}) => scoreLabel(score, { lower: marked && !banded });
+
 /* ───────── 소리별 정확도(초성·중성·종성) ───────── */
 export const SLOT = [
   { k: 'o', name: '초성', part: '첫소리' },

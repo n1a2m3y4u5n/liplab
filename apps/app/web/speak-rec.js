@@ -232,7 +232,7 @@ export async function checkSentence(wav, text) {
     .map((x) => ({ syllable: x.syllable, token: x.token, alt: typeof x.alt === 'string' && x.alt[0] === x.token[0] && x.alt !== x.token ? x.alt : null, t0: typeof x.t0 === 'number' ? x.t0 : null, t1: typeof x.t1 === 'number' ? x.t1 : null })) : [];
   const noisy = sc.quality?.noisy === true;
   // score: 0~100 참고 점수(SPEAKQ, 사장님 결정 12-17). BAND 탭의 새 점수가 오면 그것, 아니면 therapist.display. 없으면 null(만들지 않음)
-  if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, score: scoreOf(sc), level, recheck, noisy, ...BAND_TEXT[sc.band] };
+  if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, score: scoreOf(sc), banded: typeof sc.score === 'number', level, recheck, noisy, ...BAND_TEXT[sc.band] };
   const reason = sc.abstain || 'unavailable';
   // 채점기가 바쁘거나 막 켜지는 중이면 잠시 뒤 같은 녹음으로 다시 물어볼 수 있다(화면이 이어서 시도)
   return { kind: 'abstain', reason, level, retry: reason === 'busy' || reason === 'unavailable', text: ABSTAIN_TEXT[reason] || ABSTAIN_TEXT.unavailable };
