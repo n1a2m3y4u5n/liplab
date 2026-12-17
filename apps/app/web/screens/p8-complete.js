@@ -1,9 +1,13 @@
 // P8 · 연습 완료 (피그마 '연습' 페이지, 가. 헷갈린 소리를 바로 비교해 듣기)
 // 왼쪽(위): 맞힌 개수와 문제마다 막대 하나 / 오른쪽(아래): 헷갈린 것 목록 · 한 번 더 하기 · 나가기
+// 듣기·복습·독화는 판 끝 분석(RESULT2): '9 / 12 지난번 7개' · 헷갈린 짝(방향) · 소리 자리별 % · 코치 한 줄 · [나가기][다음 추천 하나]
 // 숫자와 목록은 방금 마친 회차(learn-store)에서 온다. 마친 회차가 없을 때(주소로 바로 열었을 때)만 피그마의 예시를 보여 준다.
-import { nDone, nBars, nIcon, nEmpty, nButton, nQuit, nMissRows, nMissTally, missTally, esc } from '../nd.js';
-import { currentSession, finishSession } from '../learn-store.js';
-import { haptic } from '../motion.js';
+import { nDone, nBars, nIcon, nEmpty, nButton, nQuit, nMissRows, esc } from '../nd.js';
+import { currentSession, finishSession, pastSessions } from '../learn-store.js';
+import { confusions, slotStats, sessionKey, lastOk, coachOf, eulo } from '../result-stats.js';
+import { stageOfUnit, stageHref } from '../curriculum.js';
+import STAGES from '../data/listen-stages.json' with { type: 'json' };
+import { haptic, countUp } from '../motion.js';
 import { stop as stopTts, preload } from '../tts-play.js';
 import { playSteps, sayStep } from './p7-review.js';
 import { severeStep, startHref } from '../learner.js';
@@ -60,9 +64,10 @@ function saysOf(log) {
   return log.map((x, i) => ({ x, i })).sort((a, b) => v(a.x) - v(b.x) || a.i - b.i).slice(0, 6)
     .map(({ x }) => ({ text: x.text, score: x.score, band: x.band, re: x.re || '' }));
 }
-function result(want) {
+function result(want, from = '') {
   const cur = currentSession();
-  const live = cur && cur.n > 0 ? { kind: cur.kind, n: cur.n, ok: cur.ok, trials: cur.trials.slice() } : null;
+  const live = cur && cur.n > 0 ? { kind: cur.kind, n: cur.n, ok: cur.ok, trials: cur.trials.slice(), sid: cur.sid } : null;
+  if (live && live.kind !== 'speak') cur.key = keyOf(live.trials, from); // 회차 기록에 같은 판 열쇠를 같이 남긴다(다음 판의 '지난번')
   finishSession(want);
   if (live) {
     const { kind, trials } = live;
@@ -70,7 +75,11 @@ function result(want) {
     const oks = trials.length ? trials.map((t) => !!t.correct) : Array.from({ length: live.n }, (_, i) => i < live.ok);
     // 독화는 틀린 문항 목록(정답 · 내 답)과 같은 짝이 몇 번이었는지도 같이 남긴다
     const misses = kind === 'lips' ? trials.filter((t) => !t.correct && t.picked && t.picked !== t.answer).map((t) => ({ answer: t.answer, picked: t.picked })) : undefined;
-    return keep({ kind, at: Date.now(), oks, pairs: pairsOf(trials), ...(misses ? { misses } : {}) });
+    // 판 끝 분석(RESULT2): 지난번 같은 판, 헷갈린 짝(방향), 소리 자리별. 지난번은 이번 판을 적기 전에 찾는다
+    const key = keyOf(trials, from);
+    const prev = lastOk(pastSessions(), { kind, key, exceptId: live.sid }); // 방금 적은 이번 판은 빼고
+    const plain = trials.map((t) => ({ answer: t.answer, picked: t.picked, options: t.options, correct: !!t.correct, ...(t.pid ? { pid: t.pid } : {}) }));
+    return keep({ kind, at: Date.now(), oks, pairs: pairsOf(trials), ...(misses ? { misses } : {}), trials: plain, key, prev });
   }
   // 마친 회차가 없을 때: 전시 모드만 예시를 보이고, 실제 모드는 '아직 마친 연습이 없어요'
   return kept(want) ?? (isExhibit() ? { kind: want, example: true, ...EXAMPLE[want] } : { kind: want, empty: true, oks: [] });
@@ -78,30 +87,82 @@ function result(want) {
 
 /* ───────── 목록 한 줄 ───────── */
 const playBtn = (label, data) => `<button type="button" class="n-playbtn" aria-label="${esc(label)}" ${data}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button>`;
-const words = (p) => `<span class="n-playline__text ${p.some((t) => t.length > 6) ? 'n-t-card nfin-words is-long' : 'n-t-title nfin-words'}">${p.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`;
-// 입 모양 비교 화면은 6글자까지만 받으므로, 문장 짝(문장 읽기)은 두 문장을 차례로 들려주며 글자를 짚는다
-const pairRow = (p, i, lips) => `<li class="n-playline">${words(p)}${lips && p.every((t) => t.length <= 6)
-  ? `<a class="n-playbtn" href="#/practice/lipread/compare?a=${encodeURIComponent(p[0])}&b=${encodeURIComponent(p[1])}" aria-label="${esc(`${p[0]}, ${p[1]} 입 모양 비교해 보기`)}">${nIcon('start')}</a>`
-  : playBtn(`${p[0]}, ${p[1]} 비교해 듣기`, `data-pair="${i}"`)}</li>`;
-/* 독화 결과 옆칸: 틀린 문항 · 헷갈린 짝 · 복습에 넣었다는 한 줄 */
 const missesOf = (r) => r.misses ?? (r.pairs ?? []).map((p) => ({ answer: p[0], picked: p[1] }));
-function lipsSide(r) {
-  const misses = missesOf(r); if (!misses.length) return '';
-  const tally = missTally(misses);
-  const short = tally.every((t) => t.a.length <= 6 && t.b.length <= 6);
-  const wrongItems = new Set(misses.map((m) => m.answer)).size; // 같은 낱말을 두 번 틀려도 복습에는 하나
-  const review = r.example ? '' : `<div class="nmiss-review"><p class="n-t-body-b">틀린 ${r.kind === 'lips' && misses.some((m) => m.answer.length > 6) ? '문장' : '낱말'} ${wrongItems}개를 복습에 넣었어요</p>${nButton({ label: '복습 가기', kind: 'white', href: '#/practice/review' })}</div>`;
-  // 짝이 모두 한 번씩이면 위 목록과 같은 말이라 요약은 뺀다(두 번 넘게 헷갈린 짝이 있을 때만)
-  return `${nMissRows(misses)}${tally.some((t) => t.n > 1) ? nMissTally(tally) : ''}${review}`;
-}
 const scoreText = (s) => (typeof s.score === 'number' ? `참고 점수 ${s.score}점` : (BAND_LABEL[s.band] ? `참고 점수 · ${BAND_LABEL[s.band]}` : ''));
 const sayRow = (s, i) => `<li class="n-playline nfin-say"><span class="nfin-say__text"><span class="n-t-card">${esc(s.text)}</span>${scoreText(s) ? `<span class="n-t-sub n-c-sub n-num">${esc(scoreText(s))}</span>` : ''}${s.re ? `<span class="n-t-sub nfin-say__re">${esc(s.re)}</span>` : ''}</span>${playBtn(`${s.text} 본보기와 내 목소리 듣기`, `data-say="${i}"`)}</li>`;
 
-let shown = null;
+/* ───────── 판 끝 분석(RESULT2 12-17, 피그마 '12 AI 코치·분석 안' result-*) ─────────
+   큰 숫자 9 / 12 + 지난번 · 문제별 막대 / 헷갈린 짝(ㅅ → ㅈ으로 들음 n번) · 소리 자리별 % · 코치 한 줄 · [나가기][다음 추천 하나]
+   근거가 되는 기록이 없는 카드는 그리지 않는다(빈 카드 금지). 코치의 '물어보기 ›'는 COACH 탭이 붙일 자리라 지금은 그리지 않는다 */
+const PAIRS = new Map((STAGES.pairs || []).map((p) => [p.id, p]));
+function stageOfPid(pid) { const p = PAIRS.get(pid); return p ? stageOfUnit(p.unit) : 0; }
+/** 같은 판 열쇠: 짝 id·섞기 단계, 짝이 없으면 어디서 왔는지(낱말 독화·문장 읽기를 섞어 견주지 않게) */
+const keyOf = (trials, from) => sessionKey(trials, stageOfPid) || (from ? `from:${from}` : '');
+const pidsOf = (r) => [...new Set((r.trials || []).map((t) => t.pid).filter(Boolean))];
+function titleOf(r, c) {
+  const pids = pidsOf(r);
+  if (r.kind === 'listen' && pids.length === 1 && PAIRS.get(pids[0])) {
+    const p = PAIRS.get(pids[0]); const st = stageOfUnit(p.unit);
+    const what = (p.set || []).length >= 2 ? p.set.slice(0, 3).join('·') : p.step;
+    return `${st ? `${st}단계 ` : ''}${what} 구별을 마쳤어요!`;
+  }
+  if (r.kind === 'listen' && pids.length > 1) {
+    const st = stageOfPid(pids[0]); const name = (STAGES.steps || []).find((x) => x.n === st)?.title;
+    if (st && name) return `${st}단계 ${name} 섞어 듣기를 마쳤어요!`;
+  }
+  if (r.kind === 'review') return '복습을 마쳤어요!';
+  if (r.kind === 'lips') return '독화 연습을 마쳤어요!';
+  return c.title;
+}
+/** 같은 연습 다시 하기 주소: 한 짝이면 그 짝, 섞기면 그 단계 섞기 */
+function againOf(r, from, c) {
+  const pids = pidsOf(r);
+  if (r.kind === 'listen' && pids.length === 1 && PAIRS.get(pids[0])) return `#/practice/listen?unit=${PAIRS.get(pids[0]).unit}&pair=${pids[0]}`;
+  if (r.kind === 'listen' && pids.length > 1 && stageOfPid(pids[0])) return `#/practice/listen?mix=${stageOfPid(pids[0])}`;
+  return r.kind === 'listen' && severeStep() ? startHref() : (AGAIN[from] ?? c.again); // 고도 경로면 경로의 지금 짝(됐으면 다음 짝)
+}
+/** 잘 들었을 때 갈 곳: 그 단계에서 학습자 모델이 고른 다음 짝(지금 짝과 다를 때만) */
+function nextOf(r) {
+  const pids = pidsOf(r); if (r.kind !== 'listen' || pids.length !== 1) return null;
+  const st = stageOfPid(pids[0]); if (!st) return null;
+  let href = ''; try { href = stageHref('listen', st); } catch { href = ''; }
+  return href && !href.includes(`pair=${pids[0]}`) ? { label: '다음 짝 하기', href } : null;
+}
+function analysisOf(r, from, c) {
+  const trials = r.trials || [];
+  const conf = trials.length ? confusions(trials) : (r.pairs || []).map((p) => ({ a: p[0], b: p[1], n: 1, slot: null, wa: p[0], wb: p[1] }));
+  const slots = slotStats(trials);
+  const again = againOf(r, from, c);
+  const coach = r.empty ? null : coachOf({ oks: r.oks, conf, slots, prev: r.prev, again, next: nextOf(r) });
+  return { conf, slots, coach, again };
+}
+const confRow = (x, i) => `<li class="nr-conf__row"><strong class="nr-conf__a n-t-card">${esc(x.a)}</strong><span class="nr-conf__b n-t-body-b">${esc(x.b)}${eulo(x.b)} 들음</span><span class="nr-conf__n n-t-body-b n-num">${x.n}번</span>${
+  x.wa && x.wb ? playBtn(`${x.wa}, ${x.wb} 번갈아 듣기`, `data-conf="${i}"`) : ''}</li>`;
+function analysisSide(r, a) {
+  const cards = [];
+  const confCard = () => `<section class="nr-card" aria-label="헷갈린 짝"><h2 class="n-t-card">헷갈린 짝</h2><ul class="nr-conf">${a.conf.map(confRow).join('')}</ul></section>`;
+  if (r.kind === 'lips') {
+    // 독화: 틀린 문항(정답 · 내 답 · 입 모양 다시 보기)과 복습에 넣었다는 줄(FEEDAUD)을 한 카드에. 같은 짝을 두 번 넘게 틀렸을 때만 헷갈린 짝 카드를 따로
+    const misses = missesOf(r);
+    if (misses.length) {
+      const wrongItems = new Set(misses.map((m) => m.answer)).size;
+      const review = r.example ? '' : `<div class="nmiss-review"><p class="n-t-body-b">틀린 ${misses.some((m) => m.answer.length > 6) ? '문장' : '낱말'} ${wrongItems}개를 복습에 넣었어요</p>${nButton({ label: '복습 가기', kind: 'white', href: '#/practice/review' })}</div>`;
+      cards.push(`<section class="nr-card" aria-label="틀린 문항"><h2 class="n-t-card">틀린 문항</h2>${nMissRows(misses)}${review}</section>`);
+    }
+    if (a.conf.some((x) => x.n > 1)) cards.push(confCard());
+  } else if (a.conf.length) cards.push(`<section class="nr-card" aria-label="헷갈린 짝"><h2 class="n-t-card">헷갈린 짝</h2><ul class="nr-conf">${a.conf.map(confRow).join('')}</ul></section>`);
+  if (a.slots.length) {
+    cards.push(`<section class="nr-card" aria-label="소리 자리별 맞힌 비율"><h2 class="n-t-card">소리 자리별</h2><ul class="nr-meter">${a.slots.map((s) => `<li><span class="n-t-body-b">${s.name}</span><span class="nr-meter__bar" role="img" aria-label="${s.name} ${s.n}문제 중 ${s.ok}개, ${s.pct}%"><i style="width:${s.pct}%"></i></span><span class="n-t-body-b n-num">${s.pct}%</span></li>`).join('')}</ul></section>`);
+  }
+  if (a.coach) cards.push(`<section class="nr-card is-coach" aria-label="코치"><p class="nr-coach__h n-t-body-b">코치</p><p class="n-t-body-b nr-coach__line">${esc(a.coach.line)}</p></section>`);
+  return cards.join('');
+}
+
+let shown = null; let shownA = null;
 
 export function render(ctx) {
   const from = ctx.query.get('from');
-  const r = shown = result(KINDS[from] ?? 'listen');
+  const r = shown = result(KINDS[from] ?? 'listen', from || '');
   const c = COPY[r.kind] ?? COPY.listen;
   if (r.empty) return `<div class="n-page nfin-empty"><div class="n-topbar">${nQuit({ href: '#/today', label: '나가기' })}</div>${nEmpty({ title: '아직 마친 연습이 없어요', subHtml: '연습을 마치면 여기에서 결과를 볼 수 있어요.', action: nButton({ label: '듣기 연습하기', kind: 'main', href: '#/practice/listen' }) })}</div>`;
   const n = r.oks.length; const ok = r.oks.filter(Boolean).length;
@@ -109,13 +170,22 @@ export function render(ctx) {
   let big = `${ok}개`; let unit = ok === n ? '모두 맞혔어요' : r.kind === 'lips' ? `${n}개 중 맞혔어요` : '맞혔어요'; let label = `${n}개 중 ${ok}개 맞혔어요`;
   if (said) { big = `${n}${r.kind === 'speak' ? '문장' : '번'}`; unit = c.did; label = `${big} ${unit}`; }
   else if (!ok) { big = `${n}개`; unit = c.did; label = `${big} ${unit}`; }
-  const lips = r.kind === 'lips';
-  const rows = said ? (r.says ?? []).map(sayRow) : lips ? [] : (r.pairs ?? []).map((p, i) => pairRow(p, i, false));
-  const lipsHtml = lips ? lipsSide(r) : '';
+  if (!said) {
+    // 듣기·복습·독화: 판 끝 분석(RESULT2)
+    const a = shownA = analysisOf(r, from, c);
+    const prev = r.prev && Number.isFinite(r.prev.ok) && r.prev.n === n ? `지난번 ${r.prev.ok}개` : ''; // 문제 수가 같은 판끼리만
+    const act = a.coach?.act?.href ? a.coach.act : { label: '한 번 더 하기', href: a.again };
+    return nDone({
+      exit: '#/today', cls: 'nfin nr', title: titleOf(r, c), big: `${ok} / ${n}`, unit: prev, art: nBars(r.oks, label),
+      side: `${analysisSide(r, a)}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
+      actions: [act, { label: '나가기', href: '#/today' }],
+    });
+  }
+  const rows = (r.says ?? []).map(sayRow);
   return nDone({
-    exit: '#/today', cls: 'nfin', title: c.title, big, unit, art: nBars(said ? r.oks.map(() => true) : r.oks, label),
-    sideTitle: rows.length || lipsHtml ? (lips ? '틀린 문항' : c.side) : c.none, side: `${rows.length ? `<ul class="nfin-list">${rows.join('')}</ul>` : lipsHtml}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
-    actions: [{ label: '한 번 더 하기', href: r.kind === 'listen' && severeStep() ? startHref() : (AGAIN[from] ?? c.again) }, { label: '나가기', href: '#/today' }], // 고도 경로면 경로의 지금 짝(됐으면 다음 짝)
+    exit: '#/today', cls: 'nfin', title: c.title, big, unit, art: nBars(r.oks.map(() => true), label),
+    sideTitle: rows.length ? c.side : c.none, side: `${rows.length ? `<ul class="nfin-list">${rows.join('')}</ul>` : ''}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
+    actions: [{ label: '한 번 더 하기', href: AGAIN[from] ?? c.again }, { label: '나가기', href: '#/today' }],
   });
 }
 
@@ -123,10 +193,16 @@ export function mount(root) {
   if (shown && !shown.empty) { try { localStorage.setItem('liplab.week.done', '1'); } catch { /* 못 적어도 계속 */ } }
   const r = shown;
   const list = root.querySelector('.n-done__side');
+  // 모션(RESULT2): 큰 숫자 0→맞힌 개수 세기(600ms), 문제별 막대는 왼쪽부터 차례로(CSS, --i). 움직임 줄이기면 countUp 이 바로 끝 값
+  if (r && !r.empty && root.querySelector('.nr')) {
+    root.querySelectorAll('.nr .n-bars > i').forEach((el, i) => el.style.setProperty('--i', String(i)));
+    const big = root.querySelector('.nr .n-done__big strong'); const n = r.oks.length;
+    if (big) countUp(big, r.oks.filter(Boolean).length, { duration: 600, suffix: ` / ${n}` });
+  }
   const offFeedback = mountDoneFeedback(root.querySelector('#nfin-feedback'), r); // 이번 연습 어땠어요? 그림 3개(첫 3번은 매번, 그다음 하루 한 번)
   const offExtras = mountExtras(root, r); // 알림 허용 묻기 · 리뷰 요청(조건을 채웠을 때만)
   if (!list || !r) return () => { offFeedback?.(); offExtras?.(); };
-  preload([...(r.pairs ?? []).flat(), ...(r.misses ?? []).flatMap((m) => [m.answer, m.picked]), ...(r.says ?? []).map((s) => s.text)]);
+  preload([...(r.pairs ?? []).flat(), ...(shownA?.conf ?? []).flatMap((x) => [x.wa, x.wb]).filter(Boolean), ...(r.misses ?? []).flatMap((m) => [m.answer, m.picked]), ...(r.says ?? []).map((s) => s.text)]);
 
   let halt = null; let now = null; let audio = null;
   const stop = () => { halt?.(); halt = null; now = null; if (audio) { audio.pause(); audio = null; } };
@@ -147,6 +223,10 @@ export function mount(root) {
     if (btn.dataset.miss != null) {
       const m = r.misses[Number(btn.dataset.miss)];
       steps = [m.answer, m.picked].map(sayStep);
+    } else if (btn.dataset.conf != null) {
+      const x = shownA?.conf?.[Number(btn.dataset.conf)];
+      if (!x) return;
+      steps = [x.wa, x.wb].map(sayStep);
     } else if (btn.dataset.pair != null) {
       steps = r.pairs[Number(btn.dataset.pair)].map(sayStep);
       marks = [...btn.closest('.n-playline').querySelectorAll('.nfin-words > span')];
