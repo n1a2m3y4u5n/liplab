@@ -36,6 +36,8 @@ export const ROUTES = [
     summary: '① 소리만(2~4지) → 맞으면 다음, 틀리면 ② 입 모양 힌트(실시간 3D 얼굴과 함께 듣기, 앞서 틀린 보기 흐림) → ③ 소리만 다시(맞으면 재시험 기록에 남김·통과 계산은 첫 시도만, 또 틀리면 정답 보여 주고 다음). 생활 소리·소음 구별 문항은 힌트 없이 정답 표시 → 다음', load: () => import('./screens/p1-listen.js') },
   { id: 'T2M', path: '/practice/map', title: '내 길', group: '2층 · 연습 실행', layout: 'focus', tab: 'practice', back: '#/practice',
     summary: '6단계(소리·모음·자음·낱말·문장·대화) × 4칸(① 구별 ② 입 모양 ③ 소리만 ④ 말하기) 지도. 칸 누르면 바로 연습, PC는 오른쪽 판에 칸 설명·통과까지 숫자·헷갈린 짝', load: () => import('./screens/path-map.js') },
+  { id: 'COACH', path: '/coach', title: '코치', group: '2층 · 연습 실행', layout: 'focus', back: '#/today',
+    summary: 'AI 코치 대화: 기록으로 만든 첫 말, 빠른 질문 칩, 계획 카드(바뀐 수치 8→4, [그대로][적용]). 적용하면 오늘 탭 코치 추천이 바뀜. PC는 오른쪽 오늘 계획 판', load: () => import('./screens/coach.js') },
   { id: 'P2S', path: '/practice/stages', title: '단계 고르기', group: '2층 · 연습 실행', layout: 'focus', tab: 'practice', back: '#/practice',
     summary: '유형 하나의 1~6단계 목록(지금 여기·추천) + 고른 단계 시작(듣기는 소리 짝 자동 섞기)', load: () => import('./screens/stage-page.js') },
   { id: 'P2', path: '/practice/listen/units', title: '듣기', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
@@ -94,6 +96,8 @@ export const ROUTES = [
     summary: '연결 코드 입력·동의, 배정 과제 확인', load: () => import('./screens/s4-homework.js') },
   { id: 'S5', path: '/settings/plans', title: '요금제 설정', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '베타 전부 무료 안내 / 출시 후 기본·플러스·가족·치료사·나눔 요금', load: () => import('./screens/s5-plans.js') },
+  { id: 'S8', path: '/settings/privacy', title: '개인정보 동의', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
+    summary: 'AI 코치 국외 이전 동의 켜고 끄기, 건강정보 동의로 가기', load: () => import('./screens/s8-privacy.js') },
   { id: 'S6', path: '/settings/account', title: '계정', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '가입/로그인, 건강정보 동의 철회, 표/전체 기록 파일 내보내기, 계정 삭제', load: () => import('./screens/s6-account.js') },
 
