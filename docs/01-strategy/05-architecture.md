@@ -296,7 +296,7 @@ CI와 pre-commit에서 gitleaks를 돌린다. 로그는 토큰·이메일·청�
 ```
 CSP: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:;
      media-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'
-HSTS · nosniff · Referrer-Policy: no-referrer · Permissions-Policy: microphone=(self), camera=() · no-store
+HSTS · nosniff · Referrer-Policy: no-referrer(서버가 그리는 폼 화면 /contact·/account/*만 same-origin: no-referrer 이면 크롬이 폼 POST 에 Origin: null 을 보내 CSRF 검사에 막힘) · Permissions-Policy: microphone=(self), camera=() · no-store
 ```
 녹음은 16kHz 모노 WAV만, 1MB·15초 상한으로 받고 RIFF 서명을 확인한 뒤 메모리에서 처리하고 버린다.
 
