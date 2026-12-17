@@ -260,14 +260,14 @@ export function createListenQuiz({ kind, items, exit, done }) {
   };
 }
 
-/** 자동 섞기(?mix=4)면 그 단계 짝들을 섞은 문항, 소리 짝 하나(?pair=L3-4)면 그 짝의 문항, 아니면 처음 시안 문항 */
+/** 섞어서(?mix=4)면 그 단계 짝들을 섞은 문항, 소리 짝 하나(?pair=L3-4)면 그 짝의 문항, 아니면 처음 시안 문항 */
 function quizFor(ctx) {
   const mixN = Number(ctx?.query?.get('mix')) || 0;
   if (mixN) {
     const items = mixItems(mixN, { total: TOTAL_PAIR });
     if (items.length) {
       items.mix = true;
-      return createListenQuiz({ kind: 'listen', items, exit: `#/practice/stages?c=3&n=${mixN}`, done: '#/practice/complete' });
+      return createListenQuiz({ kind: 'listen', items, exit: `#/practice/stages?c=1&n=${mixN}&p=mix`, done: '#/practice/complete' });
     }
   }
   // 단계 화면 '틀린 것만'(?wrong=3): 그 단계에서 최근 틀리고 아직 다시 못 맞힌 문항만(CURR6)

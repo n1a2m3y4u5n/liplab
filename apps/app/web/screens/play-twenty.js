@@ -11,7 +11,7 @@ import { buildQuestions, FIRST_SAY } from './play-twenty-core.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
 import {
-  esc, overOpen, eul, was, textShown, nCount, marksOf, topbar, faceBlock, setBubble, playFace,
+  esc, overOpen, was, textShown, nCount, marksOf, topbar, faceBlock, setBubble, playFace,
   startFrame, boardLink, pick as pickBox, wordRows, doneFrame, doneTitle, onSaveClick,
 } from './nd-play2-parts.js';
 
@@ -163,7 +163,7 @@ export function mount(view, ctx) {
       tell(`정답이에요! ${was(q.item.answer)}.`);
       timer = setTimeout(next, rank ? RANK_NEXT_MS : NEXT_MS);
     } else {
-      if (!q.wrong.size) missed.push({ text: q.item.answer, note: `${eul(picked)} 골랐어요`, say: [q.item.answer, picked] });
+      if (!q.wrong.size) missed.push({ text: q.item.answer, note: `${picked} 고름`, say: [q.item.answer, picked] });
       q.wrong.add(picked);
       if (rank) asks += 2;
       haptic('err');
@@ -190,7 +190,7 @@ export function mount(view, ctx) {
     clear();
     const score = first.filter(Boolean).length; const all = score === total;
     if (!rank && first.length) logRound({ k: 'twenty', s: stage, n: first.length, ok: score }); // 한 번에 맞힌 문제 수
-    const balls = first.map((ok) => ({ ok, html: `<i class="np2-ball${ok ? ' is-on' : ''}"></i>` }));
+    const balls = first.map((ok, i) => ({ ok, html: `<i class="np2-ball${ok ? ' is-on' : ''}">${log[i]?.answer ? `<span class="np2-mk">${esc(log[i].answer)}</span>` : ''}</i>` }));
     let o;
     if (rank) {
       const n = Math.max(1, asks); const saved = saveGameRankResult('twenty', n, sec, { items: items.map((x) => x.id) });

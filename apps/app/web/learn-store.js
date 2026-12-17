@@ -109,7 +109,7 @@ const KIND_HREF = {
 /* ───────── 회차 ───────── */
 /* ───────── 문항 기록 (docs/app/attempt-record.md, v1) ───────── */
 const cut = (v, n = 120) => String(v ?? '').slice(0, n);
-export const KIND_WHERE = { listen: '소리 구별', lips: '독화', speak: '말하기', talk: '상황 대화', review: '복습' };
+export const KIND_WHERE = { listen: '듣기', lips: '독화', speak: '말하기', talk: '상황 대화', review: '복습' };
 function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where, step, shown, answer, heard, turns, t, sid, work }) {
   const a = {
     v: 1, id: `a-${t.toString(36)}-${Math.random().toString(36).slice(2, 6)}`, t, kind,

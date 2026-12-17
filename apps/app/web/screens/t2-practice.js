@@ -1,27 +1,26 @@
-// T2 · 연습 첫 화면 — 피그마 23:6·23:103·23:204(practice4-phone·pc).
-// 제목 '연습' 하나 아래 타일 6개(소리 구별·입 모양·소리만·말해 보기 — 지금 단계 기준 통과 체크·지금 표시 — 그리고
-// 틀린 것 복습(개수 배지)·상황 대화)가 화면을 꽉 채운다. 소제목·타일 이름 앞 번호 없음(PRACT4, 사장님 지시).
-// 이 화면에는 단계를 고르는 것이 없다(PRACT3, 사장님 지시 "안에서 바꾸게"). 칸을 누르면 그 연습의 단계 화면
-// (#/practice/stages?c=1..4, stage-page.js)이 지금 단계가 고른 상태로 열리고, 그 안의 계단(1~6)에서 단계를 바꾼다.
+// T2 · 연습 첫 화면 — 피그마 23:6·23:103·23:204(practice5-phone·pc, CURR7).
+// 제목 '연습' 하나 아래 타일 5개(듣기·입 모양·말해 보기 — 지금 단계 기준 통과 체크 — 그리고 틀린 것 복습(개수 배지)·상황 대화)가
+// 화면을 꽉 채운다. 폰·태블릿 세로: 1줄 듣기(가로 꽉) / 2줄 입 모양·말해 보기 / 3줄 복습·상황 대화. 1024 이상 가로: 위 3칸 + 아래 2칸.
+// 소제목·타일 이름 앞 번호 없음(PRACT4). 이 화면에는 단계를 고르는 것이 없다(PRACT3). 칸을 누르면 그 연습의 단계 화면
+// (#/practice/stages?c=1|2|4, stage-page.js)이 지금 단계가 고른 상태로 열리고, 그 안의 계단(1~6)에서 단계를 바꾼다.
 // 예전 주소(#/practice?t=listen&n=4)는 단계 화면으로 돌려보낸다. 예전 #/practice?s=N 은 받기만 하고 무시한다.
 import { nHead, esc } from '../nd.js';
 import { practiceArt } from './nd-practice-art.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
-import { THEMES } from '../curriculum.js';
+import { THEMES, colParam } from '../curriculum.js';
 import { reviewStore, syncReview } from '../review-store.js';
-import { reducedMotion } from '../motion.js';
-import { loadMap, stateBadge, STATE_SR, SOUND_ONLY_ART, practiceMotion } from './path-parts.js';
+import { loadMap, stateBadge, STATE_SR } from './path-parts.js';
 
-/** 칸(열) → 그 연습의 단계 화면. 고른 단계는 그 화면 안에서만 쓰고, 들어올 때마다 지금 단계로 시작한다 */
-export const colHref = (c) => `#/practice/stages?c=${c}`;
+/** 칸(화면 순서 1 듣기 · 2 입 모양 · 3 말해 보기) → 그 연습의 단계 화면. 들어올 때마다 지금 단계로 시작한다 */
+export const colHref = (c) => `#/practice/stages?c=${colParam(c)}`;
 
 export const nd = true;
 
-const ART = { distinguish: () => practiceArt('listen'), lips: () => practiceArt('lips'), 'listen-only': () => SOUND_ONLY_ART, speak: () => practiceArt('speak') };
+const ART = { listen: () => practiceArt('listen'), lips: () => practiceArt('lips'), speak: () => practiceArt('speak') };
 const fit = (svg, par = 'xMidYMid') => svg.replace('<svg class="np-art"', `<svg class="np-art" preserveAspectRatio="${par} meet"`);
 
 function tile(cell) {
-  const name = `${cell.short === '구별' ? '소리 구별' : cell.short === '말하기' ? '말해 보기' : cell.short}`;
+  const name = cell.short; // 듣기 · 입 모양 · 말해 보기
   const sr = `${cell.n}단계 ${cell.row} ${cell.name}${STATE_SR[cell.state] ? `, ${STATE_SR[cell.state]}` : ''}`;
   const body = `<span class="npl-cell__pic" aria-hidden="true">${fit(ART[cell.col]())}</span><span class="npa-foot"><span class="npl-cell__name">${esc(name)}</span>${stateBadge(cell)}</span>`;
   const cls = `npl-cell npa-tile is-${cell.state}`;
@@ -71,7 +70,6 @@ export function render(ctx) {
 export function mount(root) {
   if (moveTo) { location.replace(moveTo); return () => {}; }
   const host = root.querySelector('#npa-body');
-  try { practiceMotion(host, reducedMotion()); } catch { /* 모션 없이 계속 */ }
   let off = () => {};
   try { off = reviewStore().subscribe(() => paintReview(host)); } catch { /* 계속 */ }
   if (!synced) { synced = true; syncReview().then(() => paintReview(host)).catch(() => {}); }

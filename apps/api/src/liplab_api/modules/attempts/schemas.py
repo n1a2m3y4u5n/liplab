@@ -51,7 +51,7 @@ class AttemptIn(ApiModel):
     edits: StrictInt | None = Field(default=None, ge=0, le=99)  # how many times the answer was changed before it counted
     # added for restoring progress on another device (FIXA 12-17): which step cell an answer counts toward, all optional
     pid: str | None = Field(default=None, pattern=ID, max_length=40)  # listening sound-pair id (data/listen-stages.json)
-    mix: StrictBool | None = None  # answered in a mixed round (③ listen-only) rather than a one-pair round (①)
+    mix: StrictBool | None = None  # answered in a mixed round ('섞어서') rather than a one-pair round; both count for the merged 'listen' cell (CURR7), at least one mixed round is needed to pass
     first_try: StrictBool | None = None  # listen hint flow: result of the first, sound-only try
     hint_used: StrictBool | None = None  # listen hint flow: the mouth-shape hint was opened
     retest: StrictBool | None = None  # listen hint flow: result of the sound-only retest (absent if no retest)

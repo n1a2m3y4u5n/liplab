@@ -71,7 +71,7 @@ export function nWords(rows, { kind = '놀이', cls = '' } = {}) {
   return `<div class="npl-words${cls ? ` ${cls}` : ''}">${rows.map((r) => {
     const on = saved.has(r.text);
     const show = Array.isArray(r.show) ? r.show.map((s) => `<span>${esc(s)} </span>`).join('') : esc(r.show ?? r.text);
-    return `<div class="npl-word"><p class="npl-word__txt"><span class="npl-word__main">${show}</span>${r.note ? `<span class="n-t-sub n-c-sub">${esc(r.note)}</span>` : ''}</p>${r.say?.length ? rrPlay(`${r.say.join(', ')} 다시 듣기`, r.say) : ''}${nButton({ label: on ? '담았어요' : '카드에 담기', cls: 'npl-save', disabled: on, attrs: { 'data-save': r.text, 'data-kind': kind, 'aria-label': `${r.text} ${on ? '담았어요' : '카드에 담기'}` } })}</div>`;
+    return `<div class="npl-word"><p class="npl-word__txt${r.note ? ' has-pick' : ''}"><span class="npl-word__main">${show}</span>${r.note ? `<span class="nw-pick">${esc(r.note)}</span>` : ''}</p>${r.say?.length ? rrPlay(`${r.say.join(', ')} 다시 듣기`, r.say) : ''}${nButton({ label: on ? '담았어요' : '카드에 담기', cls: 'npl-save', disabled: on, attrs: { 'data-save': r.text, 'data-kind': kind, 'aria-label': `${r.text} ${on ? '담았어요' : '카드에 담기'}` } })}</div>`;
   }).join('')}</div>`;
 }
 /** '카드에 담기' 눌림. 치우는 함수를 돌려준다 */

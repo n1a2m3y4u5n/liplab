@@ -200,7 +200,8 @@ test('문항 기록(attempt record v1)에서 만든다: 복습에서 푼 것(kin
   assert.equal(whereText(s.get('listen:소')), '듣기 > 복습');
   assert.equal(s.record(at({ kind: 'review', where: '복습', picked: '소', ok: true })), 'solved');
   assert.equal(whereText({ type: 'speak', where: '말하기' }), '말하기');
-  assert.equal(whereText({ type: 'listen', where: '소리 구별' }), '듣기 > 소리 구별');
+  assert.equal(whereText({ type: 'listen', where: '소리 구별' }), '듣기'); // CURR7: 옛 이름 '소리 구별'·'소리만 듣기'는 합친 이름 '듣기'(유형 이름과 같아 한 번만)
+  assert.equal(whereText({ type: 'listen', where: '소리만 듣기' }), '듣기');
   // 기록에서 가져오기: 문항 기록의 틀린 것만, 첫소리 통계 기록은 문항 기록보다 앞선 것만
   const s2 = make().s;
   const attempts = [at({ t: 5000, itemId: '바', picked: '파', options: ['바', '파'] }), at({ t: 6000, itemId: '바', ok: true, picked: '바' })];

@@ -1,4 +1,5 @@
-// 단계 고르기 안쪽 화면 — 연습 탭 ①②③④(#/practice/stages?c=1..4, cell-stage.js)·듣기(?t=listen)·상황 대화(?t=talk)·놀이 탭(#/play/stages?g=quiz)이 같이 쓴다.
+// 단계 고르기 안쪽 화면 — 연습 탭 듣기·입 모양·말해 보기(#/practice/stages?c=1|2|4, cell-stage.js)·상황 대화(?t=talk)·놀이 탭(#/play/stages?g=quiz)이 같이 쓴다.
+// CURR7: 옛 듣기 화면 주소(?t=listen, &mix, 알림·숙제 링크)와 옛 ③ 소리만(?c=3)은 듣기 화면(?c=1)으로 — ?c=3·&mix 는 '섞어서'를 고른 채.
 // PRACT3: 단계는 연습 탭이 아니라 이 화면 안의 계단에서 고른다. 계단을 누르면 선택 테두리가 옮겨 가고 아래 내용이 교차 전환(200ms, 움직임 줄이기면 없음).
 // 틀은 이번 주 랭킹전 입구(rank-entry.js)와 같다: 옆 메뉴 없는 전체 화면, 왼쪽 연한 파란 판에 큰 이름과 1~6단계 계단 막대
 // (낮은 단계 → 높은 단계로 높아짐, 지금 단계는 진한 막대 위 얼굴), 오른쪽 흰 판에 고른 단계 이름·소주제 칩·안내 두 줄·시작 단추.
@@ -7,7 +8,7 @@
 import { nButton, nPick, nIcon, esc } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { cellStageHtml, wrongRow, jamo, jamoBtn } from './cell-stage.js';
-import { THEMES, GAMES, rememberPick, ladderOf, ROWS6, listenLessons, wrongItems, passLine, mapOf } from '../curriculum.js';
+import { THEMES, GAMES, rememberPick, ladderOf, ROWS6, listenLessons, wrongItems, passLine, mapOf, colOfParam, colParam } from '../curriculum.js';
 import { pairDone } from '../learner.js';
 import { stageInfo, stageArt, autoPlace, talkPlaces } from './curr-parts.js';
 import { playStart, nRules, ME_HEAD } from './nd-play-parts.js';
@@ -24,7 +25,7 @@ const TO_CELL = {
   lips: { 0: 's4.lips', 1: 's2.lips', 2: 's4.lips', 3: 's5.lips' },
   speak: { 0: 's1.speak', 1: 's1.speak', 2: 's1.speak', 3: 's1.speak', 4: 's2.speak', 5: 's5.speak' },
 };
-/** 듣기 n단계 통과 = 지도의 그 단계 듣기 칸(① 소리 구별·③ 소리만 듣기 중 열린 칸)이 모두 통과 */
+/** 듣기 n단계 통과 = 지도의 그 단계 듣기 칸이 통과(옛 ?t=listen 화면용, CURR7 부터는 ?c=1 로 넘겨서 쓰지 않음) */
 const listenRowPassed = (map, n) => map.rows[n - 1].cells.filter((x) => x.src[0]?.from === 'listen').every((x) => x.state === 'passed');
 const isPlay = (ctx) => String(ctx?.route?.path || '').startsWith('/play');
 
@@ -62,7 +63,7 @@ function html() {
   const wrong = listen && st.pair === 'wrong' && wrongN > 0;
   if (wrong) { info.href = `#/practice/listen?wrong=${on}`; info.label = `틀린 것만 ${wrongN}문제 시작`; info.mix = false; info.lp = null; }
   else if (listen && info.lp) { const l = lessons.find((x) => x.p.id === info.lp.id); if (l) info.label = `${l.label} 시작`; }
-  else if (listen && info.mix) info.label = '자동 섞기 시작';
+  else if (listen && info.mix) info.label = '섞어서 시작';
   // 가운데: 듣기는 소주제 칩, 상황 대화는 자동으로 고른 장소, 나머지는 단계 그림
   let mid;
   if (st.key === 'talk') {
@@ -70,14 +71,14 @@ function html() {
   } else if (listen && lessons.length) {
     const opt = (v, label, on2, extra = '', dis = false) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${v}" aria-pressed="${on2}"${dis ? ' disabled' : ''}>${extra}<span>${jamo(esc(label))}</span></button>`;
     const cur = wrong ? 'wrong' : info.mix ? 'mix' : info.lp?.id;
-    mid = `<div><h2 class="npl-label">과 고르기</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="과 고르기">${lessons.map((l) => { const done = pairDone(l.p.id); return opt(l.p.id, l.label, cur === l.p.id, done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''); }).join('')}${lessons.length > 1 ? opt('mix', '자동 섞기', cur === 'mix') : ''}</div>${wrongRow(wrongN, cur === 'wrong')}</div>`;
+    mid = `<div><h2 class="npl-label">과 고르기</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="과 고르기">${lessons.map((l) => { const done = pairDone(l.p.id); return opt(l.p.id, l.label, cur === l.p.id, done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''); }).join('')}${lessons.length > 1 ? opt('mix', '섞어서', cur === 'mix') : ''}</div>${wrongRow(wrongN, cur === 'wrong')}</div>`;
   } else if (info.pairs.length) {
     mid = `<div><h2 class="npl-label">소주제 고르기</h2>${nPick({ id: 'nst-pair', cls: 'npl-games nst-pairs', label: '소주제 고르기', value: info.mix ? 'mix' : info.lp?.id, options: [{ value: 'mix', label: '자동 섞기' }, ...info.pairs.map((p) => ({ value: p.id, label: p.set.join('·') }))] })}</div>`;
   } else {
     mid = `<div class="nst-art">${stageArt(st.key, on, { lad, place: st.place, gamePic: st.gamePic, mix: info.mix, lp: info.lp })}</div>`;
   }
   let rules;
-  if (listen) { const cell = map?.rows[on - 1].cells.find((x) => x.c === (info.lp || wrong ? 1 : 3) && x.src[0]?.from === 'listen') || map?.rows[on - 1].cells[0]; rules = [passLine(cell)]; }
+  if (listen) { const cell = map?.rows[on - 1].cells[0]; rules = [passLine(cell)]; }
   else if (st.key === 'talk') rules = [s.line, chosen ? `${chosen.name}에서 나누는 대화예요` : '안 해 본 곳·덜 한 곳 위주로 골라요'];
   else rules = [s.line, why];
   rules = rules.filter(Boolean).slice(0, 2);
@@ -98,14 +99,19 @@ function html() {
   });
 }
 
-/** 연습 ①②③④ 단계 화면(?c=1..4). 옛 ?t=lips·speak 도 ②·④로(CURR6 의 지도 넘김을 되돌림) */
-function cellState(ctx, play) {
+/**
+ * 연습 칸 단계 화면(?c=1 듣기 · ?c=2 입 모양 · ?c=4 말해 보기). 옛 주소도 받는다(colOfParam):
+ *  ?c=3(옛 소리만) → 듣기 '섞어서', ?t=listen(&n·&p·&mix) → 듣기, ?t=lips·speak → 입 모양·말해 보기(CURR6 의 지도 넘김을 되돌림)
+ */
+export function cellState(ctx, play) {
   if (play) return null;
   const q = ctx?.query; const t = q?.get('t');
-  let col = Number(q?.get('c')); let open = Number(q?.get('n')) || null;
-  if (!(col >= 1 && col <= 4) && TO_CELL[t]) { const id = TO_CELL[t][open || 0] || TO_CELL[t][0]; col = t === 'lips' ? 2 : 4; open = q.get('n') ? Number(id.slice(1, 2)) : null; }
-  if (!(col >= 1 && col <= 4)) return null;
-  return { cell: true, col, open: open >= 1 && open <= 6 ? open : null, pick: q?.get('p') || '', back: '#/practice' };
+  const byC = colOfParam(q?.get('c'));
+  let col = byC?.c || 0; let open = Number(q?.get('n')) || null; let pick = q?.get('p') || byC?.pick || '';
+  if (!col && t === 'listen') { col = 1; if (q.has('mix')) pick = 'mix'; }
+  else if (!col && TO_CELL[t]) { const id = TO_CELL[t][open || 0] || TO_CELL[t][0]; col = t === 'lips' ? 2 : 3; open = q.get('n') ? Number(id.slice(1, 2)) : null; }
+  if (!col) return null;
+  return { cell: true, col, open: open >= 1 && open <= 6 ? open : null, pick, back: '#/practice' };
 }
 
 export function render(ctx) {
@@ -131,7 +137,7 @@ export function render(ctx) {
 function markUrl() {
   if (st.cell) {
     if (!location.hash.startsWith('#/practice/stages')) return;
-    try { history.replaceState(history.state, '', `#/practice/stages?c=${st.col}${st.open ? `&n=${st.open}` : ''}${st.pick ? `&p=${encodeURIComponent(st.pick)}` : ''}`); } catch { /* 막힌 환경 */ }
+    try { history.replaceState(history.state, '', `#/practice/stages?c=${colParam(st.col)}${st.open ? `&n=${st.open}` : ''}${st.pick ? `&p=${encodeURIComponent(st.pick)}` : ''}`); } catch { /* 막힌 환경 */ }
     return;
   }
   const base = st.play ? `#/play/stages?g=${st.key}` : `#/practice/stages?t=${st.key}`;
@@ -143,6 +149,7 @@ function markUrl() {
 export function mount(root) {
   if (st?.bad) { location.replace(st.bad); return () => {}; }
   if (!st.cell) rememberPick(st.play ? 'play' : 'practice', st.key);
+  if (st.cell) markUrl(); // 옛 주소(?c=3 · ?t=listen)로 왔으면 새 주소로 바꿔 둔다(뒤로·새로 고침에 새 화면 그대로)
   const slot = root.querySelector('#nst-slot');
   const paint = () => (st.cell ? cellStageHtml(st).html : html());
   const redraw = (focusSel) => { slot.innerHTML = paint(); markUrl(); showPicked(slot); if (focusSel) slot.querySelector(focusSel)?.focus({ preventScroll: true }); };

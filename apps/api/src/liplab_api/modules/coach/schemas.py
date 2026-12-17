@@ -1,8 +1,17 @@
 from __future__ import annotations
 
+import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+# CURR7: 옛 듣기 두 칸(sN.distinguish = 지시서의 listen-pair · sN.listen-only)을 '듣기' sN.listen 하나로 합쳤다.
+# 옛 앱이 보내는 id 도 받아 새 id 로 옮긴다(앱 curriculum.js normCellId 와 같은 규칙).
+_OLD_LISTEN = re.compile(r"^s([1-6])\.(?:distinguish|listen-pair|listen-only)$")
+
+
+def norm_cell_id(v: str | None) -> str | None:
+    return _OLD_LISTEN.sub(r"s\1.listen", v) if isinstance(v, str) else v
 
 
 class CoachTurn(BaseModel):
@@ -21,6 +30,8 @@ class CoachCellStat(BaseModel):
     n: int = Field(ge=0, le=999)
     acc: int | None = Field(default=None, ge=0, le=100)
     passed: bool = False
+
+    _norm_id = field_validator("id")(classmethod(lambda cls, v: norm_cell_id(v)))
 
 
 class CoachConfused(BaseModel):
@@ -41,12 +52,30 @@ class CoachSummary(BaseModel):
     days7: int = Field(default=0, ge=0, le=7)
     cur: str | None = Field(default=None, max_length=24)
 
+    _norm_cur = field_validator("cur")(classmethod(lambda cls, v: norm_cell_id(v)))
+
+    @model_validator(mode="after")
+    def _merge_old_listen(self) -> CoachSummary:
+        """옛 앱이 옛 두 듣기 칸을 함께 보내면 새 듣기 칸 하나로: 푼 수가 많은 줄을 남기고, 통과는 어느 쪽이든."""
+        by: dict[str, CoachCellStat] = {}
+        for c in self.cells:
+            k = by.get(c.id)
+            if k is None:
+                by[c.id] = c
+            else:
+                keep = c if c.n > k.n else k
+                by[c.id] = keep.model_copy(update={"passed": k.passed or c.passed})
+        self.cells = list(by.values())
+        return self
+
 
 class CoachPlanItemIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     cellId: str = Field(max_length=24)  # noqa: N815 (앱이 쓰는 이름 그대로)
     count: int = Field(ge=0, le=99)
+
+    _norm_id = field_validator("cellId")(classmethod(lambda cls, v: norm_cell_id(v)))
 
 
 class ChatIn(BaseModel):
@@ -56,6 +85,13 @@ class ChatIn(BaseModel):
     history: list[CoachTurn] = Field(default_factory=list, max_length=12)
     summary: CoachSummary = Field(default_factory=CoachSummary)
     plan: list[CoachPlanItemIn] = Field(default_factory=list, max_length=5)  # 지금 오늘 계획(바뀐 수치 표시의 기준)
+
+    @model_validator(mode="after")
+    def _dedupe_plan(self) -> ChatIn:
+        """옛 두 듣기 칸이 같은 새 칸으로 모이면 앞의 줄만 남긴다."""
+        seen: set[str] = set()
+        self.plan = [p for p in self.plan if not (p.cellId in seen or seen.add(p.cellId))]
+        return self
 
 
 class CoachPlanItemOut(BaseModel):

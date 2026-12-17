@@ -11,7 +11,7 @@ import { WAYFINDING_ITEMS } from './play-gm2-data.js';
 import { getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
 import {
-  esc, overOpen, eul, textShown, nCount, nPin, marksOf, topbar, faceBlock, setBubble, playFace,
+  esc, overOpen, textShown, nCount, nPin, marksOf, topbar, faceBlock, setBubble, playFace,
   startFrame, boardLink, pick, wordRows, doneFrame, doneTitle, onSaveClick, fitLine,
 } from './nd-play2-parts.js';
 
@@ -208,7 +208,7 @@ export function mount(view, ctx) {
     const it = items[idx]; const i = Number(el.dataset.i); const ok = i === now.target;
     oks.push(ok);
     trials.push({ answer: now.opts[now.target], picked: now.opts[i], options: [...now.opts], correct: ok, group: dirOf(it.steps.join(' ')) });
-    if (!ok) missed.push({ text: it.steps[1], note: `${eul(now.opts[i])} 골랐어요`, long: true, say: [...it.steps] });
+    if (!ok) missed.push({ text: it.steps[1], note: `${now.opts[i]} 고름`, long: true, say: [...it.steps] });
     const tiles = [...root.querySelectorAll('#np2-map .np2-bldg')];
     tiles.forEach((t) => { t.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');

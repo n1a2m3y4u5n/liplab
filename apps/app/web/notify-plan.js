@@ -155,7 +155,8 @@ export const POOL = [
 ];
 export const KINDS = [...new Set(POOL.map((m) => m.kind))];
 
-const LINKS = { review: '#/practice/review?go=1', step: '#/practice/stages?t=listen', eyes: '#/practice/lipread', away3: '#/today', away7: '#/today', away14: '#/today', weekly: '#/records', streak: '#/today', generic: '#/today', severe: '#/today' };
+// step(단계 알림)은 듣기 계단 화면, 섞어서 고른 채(CURR7)
+const LINKS = { review: '#/practice/review?go=1', step: '#/practice/stages?c=1&p=mix', eyes: '#/practice/lipread', away3: '#/today', away7: '#/today', away14: '#/today', weekly: '#/records', streak: '#/today', generic: '#/today', severe: '#/today' };
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => (v[k] === undefined ? '' : String(v[k])));
 
 /**

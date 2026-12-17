@@ -1,10 +1,10 @@
-// 연습 ①②③④ 각각의 단계 화면(PRACT3) — 연습 탭 타일을 누르면 여기로 온다(#/practice/stages?c=1..4, 틀은 stage-page.js).
+// 연습 듣기·입 모양·말해 보기 각각의 단계 화면(PRACT3 → CURR7) — 연습 탭 타일을 누르면 여기로 온다(#/practice/stages?c=1|2|4, 틀은 stage-page.js).
 // 피그마 5:40·13:167(stage-phone·pc): 왼쪽(폰은 위) 연한 파란 판에 1~6 계단(지금 단계 막대 위 얼굴, 그 연습을 통과한 단계는 파랑+체크),
 // 오른쪽(폰은 아래) 흰 판에 고른 단계 이름 · 과/짝/판 고르기 칩 · 통과까지 한 줄 · 시작 단추.
-// - ① 소리 구별: 그 단계 소리 짝(과) 고르기 + 틀린 것만(① 칸으로 센다). 기본 = 가장 헷갈린 짝, 없으면 아직 익숙하지 않은 첫 짝.
-// - ③ 소리만: '자동 섞기'(기본) + 같이 세는 놀이. 6단계는 상황 대화·손님 응대.
-// - ② 입 모양: 2·3단계 비교 짝, 4단계 낱말 고르기·독화 퀴즈, 5단계 문장 읽기. 1·6단계는 해당 없음(계단은 흐리게, 고르면 한 줄+가까운 단계 단추).
-// - ④ 말해 보기: 1 목소리 크기·높낮이·박자 / 2 모음 / 3 자음 짝 낱말(speak-words.js) / 4 낱말 / 5 문장 / 6 내 상황 대화.
+// - 듣기(CURR7, 옛 소리 구별 + 소리만 합침): '섞어서' 칩 맨 앞 + 과(소리 짝) 칩 + 아래 '틀린 것만 다시' 줄. 모두 듣기 칸으로 센다.
+//   기본 = 가장 헷갈린 짝, 없으면 섞어서. 짝 판은 입 모양 힌트 → 소리만 다시 흐름 그대로(p1-listen.js), 섞어서 판은 지금처럼.
+// - 입 모양: 2·3단계 비교 짝, 4단계 낱말 고르기·독화 퀴즈, 5단계 문장 읽기. 1·6단계는 해당 없음(계단은 흐리게, 고르면 한 줄+가까운 단계 단추).
+// - 말해 보기: 1 목소리 크기·높낮이·박자 / 2 모음 / 3 자음 짝 낱말(speak-words.js) / 4 낱말 / 5 문장 / 6 내 상황 대화.
 // 계단에서 고른 단계는 이 화면(주소 &n=)에만 쓴다. 통과·지금 단계 계산(curriculum.js mapOf)은 그대로다.
 import { nButton, nIcon, esc } from '../nd.js';
 import { COLS6, ROWS6, GAMES, listenLessons, wrongItems, passLine, roParticle, listenPairOf, confusedOf, readRounds, worstListenPair, recordsOf } from '../curriculum.js';
@@ -18,9 +18,9 @@ const gameHref = (k) => GAMES[k]?.href || '#/play';
 const GAME_SHORT = { hidden: '소리 숨은그림', twenty: '스무고개', riddle: '수수께끼', route: '길 찾기', order: '손님 응대', quiz: '독화 퀴즈' };
 
 /** 열 c 의 고르기 제목 */
-const PICK_H = { 1: '과 고르기', 2: '짝 고르기', 3: '방법 고르기', 4: '판 고르기' };
+const PICK_H = { 1: '과 고르기', 2: '짝 고르기', 3: '판 고르기' };
 
-/** 듣기 칸(①·③, 6단계 ③ 제외)인가 */
+/** 듣기 칸인가 */
 const isListenCell = (cell) => cell?.src?.[0]?.from === 'listen';
 
 /**
@@ -38,10 +38,6 @@ export function cellChoices(cell, { rounds = readRounds() } = {}) {
     } else if (n === 4) list = [{ id: 'word', label: '낱말 고르기', href: '#/practice/lipread' }, { id: 'quiz', label: GAME_SHORT.quiz, href: gameHref('quiz') }];
     else if (n === 5) list = [{ id: 'sent', label: '문장 읽기', href: '#/practice/lipread/sentence' }];
   } else if (c === 3) {
-    if (isListenCell(cell)) list = [{ id: 'mix', label: '자동 섞기', href: `#/practice/listen?mix=${n}` }];
-    else list = [{ id: 'talk', label: '상황 대화', href: '#/practice/stages?t=talk' }];
-    for (const k of cell.extra) if (GAMES[k]) list.push({ id: k, label: GAME_SHORT[k] || GAMES[k].name, href: gameHref(k) });
-  } else if (c === 4) {
     if (n === 1) {
       const by = (() => { try { return recordsOf('speak', { rounds }); } catch { return {}; } })();
       const d = (s) => (by[s]?.rounds?.length || 0) >= 2;
@@ -110,17 +106,20 @@ export function cellStageHtml(st) {
     mid = `<p class="nst-na n-t-body-b">곧 열려요</p>`;
     go = nButton({ label: '곧 열려요', kind: 'main', disabled: true });
   } else if (c === 1 && isListenCell(cell)) {
-    // ① 소리 구별: 과(짝) 고르기 + 틀린 것만
+    // 듣기: 섞어서(맨 앞) + 과(짝) 칩 + 틀린 것만 다시. 섞어서 칩은 짝이 둘 이상일 때만(섞을 게 있어야 한다)
     const lessons = listenLessons(on);
+    const canMix = lessons.length > 1;
     const wrongN = wrongItems(on).length;
     let pick = st.pick;
-    if (!pick || (pick !== 'wrong' && !lessons.some((l) => l.p.id === pick)) || (pick === 'wrong' && !wrongN)) {
+    const valid = (v) => (v === 'mix' ? canMix : v === 'wrong' ? wrongN > 0 : lessons.some((l) => l.p.id === v));
+    if (!pick || !valid(pick)) {
       let pid = ''; try { pid = confusedOf(on)[0]?.pid || ''; } catch { pid = ''; }
-      pick = lessons.some((l) => l.p.id === pid) ? pid : (listenPairOf(on)?.id || lessons[0]?.p.id || '');
+      pick = lessons.some((l) => l.p.id === pid) ? pid : canMix ? 'mix' : (listenPairOf(on)?.id || lessons[0]?.p.id || '');
     }
     st.pick = pick;
-    mid = `<div><h2 class="npl-label">${PICK_H[1]}</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="${PICK_H[1]}">${lessons.map((l) => chip(l.p.id, l.label, pick === l.p.id, { done: pairDone(l.p.id) })).join('')}</div>${wrongRow(wrongN, pick === 'wrong')}</div>`;
+    mid = `<div><h2 class="npl-label">${PICK_H[1]}</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="${PICK_H[1]}">${canMix ? chip('mix', '섞어서', pick === 'mix') : ''}${lessons.map((l) => chip(l.p.id, l.label, pick === l.p.id, { done: pairDone(l.p.id) })).join('')}</div>${wrongRow(wrongN, pick === 'wrong')}</div>`;
     if (pick === 'wrong') go = nButton({ label: `틀린 것만 ${wrongN}문제 시작`, kind: 'main', href: `#/practice/listen?wrong=${on}`, attrs: { 'data-go': on } });
+    else if (pick === 'mix') go = nButton({ label: '섞어서 시작', kind: 'main', href: `#/practice/listen?mix=${on}`, attrs: { 'data-go': on } });
     else {
       const l = lessons.find((x) => x.p.id === pick);
       go = l ? nButton({ label: `${l.label} 시작`, kind: 'main', href: `#/practice/listen?unit=${l.p.unit}&pair=${l.p.id}`, attrs: { 'data-go': on, 'data-pin': l.p.id } }) : '';
@@ -141,7 +140,7 @@ export function cellStageHtml(st) {
   return {
     pin: goPin,
     html: playStart({
-      title: `${col.short === '구별' ? '소리 구별' : col.short === '말하기' ? '말해 보기' : col.short === '소리만' ? '소리만 듣기' : '입 모양 보기'}`,
+      title: col.name,
       exit: st.back, h: 374, ht: 660, cls: 'npl-rankin nst-rk nst-cell',
       topSide: `<span class="nst-pos npl-onlyphone">${esc(pos)}</span>`,
       under: `<p class="nst-pos-row npl-notphone"><span class="nst-pos">${esc(pos)}</span></p>`,

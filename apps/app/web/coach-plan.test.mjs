@@ -17,7 +17,7 @@ const right = (t, pid = 'L3-4') => ({ kind: 'listen', pid, ok: true, n: 2, t });
 check('서버 칸 목록(catalog.json)이 catalog() 와 같다(다르면 node web/_qa/coach-catalog.mjs)', () => {
   const server = JSON.parse(readFileSync(new URL('../../api/src/liplab_api/modules/coach/catalog.json', import.meta.url), 'utf8'));
   assert.deepEqual(server, P.catalogForServer());
-  assert.equal(server.length, 22);
+  assert.equal(server.length, 16);
 });
 check('수치 범위·분 어림이 서버와 같다', () => {
   const py = readFileSync(new URL('../../api/src/liplab_api/modules/coach/service.py', import.meta.url), 'utf8');
@@ -41,11 +41,11 @@ check('첫 말: 오늘·모음·낱말 조사', () => {
   assert.match(P.openingLine({ events: [wrong(['선', '산'], NOW - 3 * DAY)], rounds: [], profile: {}, now: NOW, passes: {} }), /^3일 전에 선을 산으로 한 번/);
 });
 check('첫 말: 기록이 없으면 지금 칸부터', () => {
-  assert.equal(P.openingLine({ events: [], rounds: [], profile: { startPoint: 2 }, now: NOW, passes: {} }), '아직 기록이 없어요. 오늘은 2단계 소리 구별부터 가볍게 해 볼까요?');
+  assert.equal(P.openingLine({ events: [], rounds: [], profile: { startPoint: 2 }, now: NOW, passes: {} }), '아직 기록이 없어요. 오늘은 2단계 듣기부터 가볍게 해 볼까요?');
 });
 check('첫 말: 틀린 것 없이 연습했으면 연습한 날 수와 지금 칸', () => {
   const events = [right(NOW - DAY), right(NOW - 2 * DAY)];
-  assert.match(P.openingLine({ events, rounds: [], profile: { startPoint: 3 }, now: NOW, passes: {} }), /^최근 7일 중 2일 연습했어요\. 오늘은 4단계 소리 구별을 이어서 할까요\?$/); // 시작점 3 → 4단계
+  assert.match(P.openingLine({ events, rounds: [], profile: { startPoint: 3 }, now: NOW, passes: {} }), /^최근 7일 중 2일 연습했어요\. 오늘은 4단계 듣기를 이어서 할까요\?$/); // 시작점 3 → 4단계
 });
 check('빠른 질문 칩: 헷갈린 소리가 있으면 그 소리로', () => {
   assert.equal(P.quickChips({ events: [wrong(['ㅅ', 'ㅈ'], NOW - DAY)], now: NOW })[0], '왜 ㅅ이 어려워요?');
@@ -57,7 +57,7 @@ check('서버로 보내는 요약: 칸 기록·헷갈린 짝·연습한 날만(�
   const events = [...Array.from({ length: 6 }, (_, i) => right(NOW - DAY + i)), wrong(['ㅅ', 'ㅈ'], NOW - DAY + 10), wrong(['ㅅ', 'ㅈ'], NOW - 2 * DAY)];
   const s = P.summaryFor({ events, rounds: [], profile: { startPoint: 3, name: '홍길동' }, now: NOW, passes: {} });
   assert.deepEqual(Object.keys(s).sort(), ['cells', 'confused', 'cur', 'days7']);
-  const c = s.cells.find((x) => x.id === 's3.distinguish');
+  const c = s.cells.find((x) => x.id === 's3.listen');
   assert.deepEqual([c.n, c.acc, c.passed], [8, 75, false]);
   assert.deepEqual(s.confused, [{ heard: 'ㅅ', as: 'ㅈ', n: 2 }]);
   assert.equal(s.days7, 2);
@@ -66,19 +66,19 @@ check('서버로 보내는 요약: 칸 기록·헷갈린 짝·연습한 날만(�
 check('규칙 추천 → 계획(문제 칸 8문제·판 칸 3판), 분 어림', () => {
   const rule = C.todayPlan({ events: [], rounds: [], profile: { startPoint: 2 }, now: NOW, passes: {} });
   const p = P.planFromRule(rule);
-  assert.deepEqual(p.items.map((x) => [x.cellId, x.count]), [['s2.distinguish', 8], ['s2.lips', 3], ['s2.listen-only', 8]]);
-  assert.equal(p.minutes, 11); // 4 + 3 + 4
+  assert.deepEqual(p.items.map((x) => [x.cellId, x.count]), [['s2.listen', 8], ['s2.lips', 3], ['s2.speak', 3]]);
+  assert.equal(p.minutes, 10); // 4 + 3 + 3
 });
 check('[적용]만 저장, 오늘 날짜만 유효, 오늘 탭은 coachToday 로 받는다', () => {
   const rule = C.todayPlan({ events: [], rounds: [], profile: { startPoint: 2 }, now: NOW, passes: {} });
   assert.equal(P.coachToday(rule, NOW), rule, '적용 전에는 규칙 그대로');
   assert.equal(P.currentPlan({ rule, now: NOW }).from, 'rule');
-  const saved = P.applyPlan({ items: [{ cellId: 's3.distinguish', count: 4, reason: 'ㅅ·ㅈ' }, { cellId: 's5.speak', count: 6, reason: '' }] }, NOW);
+  const saved = P.applyPlan({ items: [{ cellId: 's3.listen', count: 4, reason: 'ㅅ·ㅈ' }, { cellId: 's5.speak', count: 6, reason: '' }] }, NOW);
   assert.equal(saved.minutes, 8);
   const v = JSON.parse(store.get(P.COACH_KEY));
   assert.equal(v.day, P.dayKey(NOW));
   const today = P.coachToday(rule, NOW);
-  assert.deepEqual(today.map((x) => [x.id, x.label, x.why]), [['s3.distinguish', '4문제 시작', 'coach'], ['s5.speak', '6문장 시작', 'coach']]);
+  assert.deepEqual(today.map((x) => [x.id, x.label, x.why]), [['s3.listen', '4문제 시작', 'coach'], ['s5.speak', '6문장 시작', 'coach']]);
   assert.ok(today[0].href.startsWith('#/practice/listen'));
   assert.equal(P.currentPlan({ rule, now: NOW }).from, 'coach');
   assert.equal(P.coachToday(rule, NOW + DAY), rule, '다음 날에는 규칙으로 돌아간다');
@@ -86,8 +86,12 @@ check('[적용]만 저장, 오늘 날짜만 유효, 오늘 탭은 coachToday 로
 check('저장소가 손상되거나 잘못된 줄이어도 깨지지 않는다', () => {
   assert.equal(P.applyPlan({ items: [{ cellId: 's9.x', count: 4 }, { cellId: 's3.lips', count: 99 }] }, NOW), null, '없는 칸·범위 밖 수는 버림');
   store.set(P.COACH_KEY, '{망가짐'); assert.equal(P.appliedToday(NOW), null);
-  store.set(P.COACH_KEY, JSON.stringify({ day: P.dayKey(NOW), plan: { items: [{ cellId: 's3.distinguish', count: 99 }, { cellId: 's2.lips', count: 2 }] } }));
+  store.set(P.COACH_KEY, JSON.stringify({ day: P.dayKey(NOW), plan: { items: [{ cellId: 's3.listen', count: 99 }, { cellId: 's2.lips', count: 2 }] } }));
   assert.deepEqual(P.appliedToday(NOW).items.map((x) => x.cellId), ['s2.lips']);
+});
+check('옛 칸 id 로 저장된 코치 계획(CURR7 전)은 새 듣기 칸으로 읽고, 두 옛 듣기 칸이 겹치면 하나만', () => {
+  store.set(P.COACH_KEY, JSON.stringify({ day: P.dayKey(NOW), plan: { items: [{ cellId: 's3.distinguish', count: 4 }, { cellId: 's3.listen-only', count: 6 }, { cellId: 's2.lips', count: 2 }] } }));
+  assert.deepEqual(P.appliedToday(NOW).items.map((x) => [x.cellId, x.count]), [['s3.listen', 4], ['s2.lips', 2]]);
 });
 check('바뀐 줄 표시(8 → 4, 새 칸은 0에서)', () => {
   const d = P.diffPlan({ items: [{ cellId: 'a', count: 8 }, { cellId: 'b', count: 4 }] }, { items: [{ cellId: 'a', count: 4 }, { cellId: 'b', count: 4 }, { cellId: 'c', count: 6 }] });
