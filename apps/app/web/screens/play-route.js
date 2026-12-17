@@ -254,7 +254,7 @@ export function mount(view, ctx) {
       ...o, cls: 'np2-route', act: rep?.act || null, bestAt: 'big', big: `${n}곳`, unit: '찾았어요', sayMarks: `${total}곳 가운데 ${n}곳을 찾았어요`,
       marks: oks.map((ok) => ({ ok, html: nPin(ok ? 'found' : 'lost') })),
       sideTitle: missed.length ? '어려웠던 안내' : '이번에 맞힌 안내', side: wordRows(rows, { kind: '길 찾기' }),
-    }), rep);
+    }), rep, { place: 'side' });
   };
 
   const onClick = (e) => {

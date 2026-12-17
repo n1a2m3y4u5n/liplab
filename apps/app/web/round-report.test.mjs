@@ -69,7 +69,7 @@ const ok = (name) => console.log(`round-report ${name} 통과`);
   assert.equal(r.rows[0].ok, 0); assert.equal(r.rows[0].n, 2);
   assert.equal(r.rows.length, 2); // 말한 줄 1(same)
   assert.deepEqual(r.lines.map((l) => l.chip), ['다시 듣기 2번', '글자 봄', '글로 답함']);
-  assert.equal(r.from, 1); assert.match(r.tip, /1번째 말 ‘어떻게 오셨어요\?’부터/);
+  assert.equal(r.from, 1); assert.match(r.tip, /첫 말 ‘어떻게 오셨어요\?’부터/);
   const clean = talkReport(turns, {}, { 1: 'same', 3: 'same' });
   assert.equal(clean.lines.length, 0); assert.match(clean.tip, /도움 없이 끝까지/);
   ok('상황 대화');
@@ -104,7 +104,7 @@ const ok = (name) => console.log(`round-report ${name} 통과`);
   assert.equal(order.rows[1].ok, 1); assert.match(order.tip, /소음 2단계부터 놓치기 시작했어요/);
   assert.equal(choiceReport([G('가방', '가방', '하나')]), null);
   const one = choiceReport([G('따뜻한 라떼 한 잔 주세요', '아이스 라떼 한 잔 주세요', '소음 1단계'), G('시원한 물 한 잔 주실래요', '시원한 물 한 잔 주실래요', '소음 1단계')], { groupTip: orderTip, single: true });
-  assert.equal(one.rows.length, 1); assert.match(one.tip, /소음 1단계에서 1번 놓쳤어요\. ‘따뜻한 라떼 한 잔 주세요’를 ‘아이스 라떼 한 잔 주세요’로 들었어요/);
+  assert.equal(one.rows.length, 1); assert.match(one.tip, /소음 1단계에서 1번 놓쳤어요\. ‘따뜻한 라떼 한 잔 주세요’ 대신 ‘아이스 라떼 한 잔 주세요’를 골랐어요/);
   const route = choiceReport([G('우체국', '은행', '오른쪽 안내'), G('약국', '약국', '왼쪽 안내'), G('은행', '은행', '왼쪽 안내')], { classes: false, groupTip: routeTip });
   assert.match(route.tip, /오른쪽 안내가 더 어려웠어요\. ‘우체국’ 대신 ‘은행’으로 갔어요/);
   ok('고르기');

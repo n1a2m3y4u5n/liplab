@@ -207,7 +207,7 @@ export function mount(view, ctx) {
     root.innerHTML = withRoundCard(doneFrame({
       ...o, marks: balls, sayMarks: `${total}문제 가운데 ${score}개를 한 번에 맞혔어요`,
       sideTitle: missed.length ? '어려웠던 낱말' : '이번에 맞힌 낱말', side: wordRows(rows, { kind: '스무고개' }),
-    }), twentyReport(log));
+    }), twentyReport(log), { place: 'side' });
     root.querySelector('.np2-marks').style.setProperty('--np2-n', total);
   };
 

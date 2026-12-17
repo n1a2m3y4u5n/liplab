@@ -13,13 +13,13 @@
 
 /* 카드가 오른쪽(아래) 판 맨 위에 올 때 아래 목록과 띄움 */
 .has-rr .n-done__side { display: flex; flex-direction: column; }
-.has-rr .rr-card.nr-cls--side + * { margin-top: 16px; }
+.has-rr .rr-card.nr-cls--side + *, .rr-card.nr-cls--all + * { margin-top: 16px; }
 @media (max-width: 599.98px) {
   .has-rr .n-done__acts { flex-direction: column; } /* 주 단추를 위에, 폭 가득(RESULT3 휴대폰 그림과 같게) */
 }
 /* PC 가로: 왼쪽 판 위에서부터 차례로(큰 숫자 → 그림 → 카드). 그림이 남는 높이를 차지하던 판은 카드 자리를 내준다 */
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
-  .has-rr .n-done__sum { justify-content: flex-start; gap: 20px; padding-top: 24px; }
+  .has-rr:not(.is-rr-side) .n-done__sum { justify-content: flex-start; gap: 20px; padding-top: 24px; }
   .has-rr .rr-card.nr-cls--stage { flex: none; width: 100%; max-width: 760px; }
   .has-rr .rr-card.nr-cls--side + * { margin-top: 0; }
 }
@@ -32,4 +32,21 @@
   .n-done .n-choose > .nfin-fb { order: 1; }
   .n-done .n-choose > .nfin-fb .nfin-card { margin-top: 20px; }
   .n-done .n-done__acts { order: 2; margin-top: auto; padding-top: 24px; }
+}
+
+/* 모션(RESULT4 지시: 막대 차오르기 transform 300ms): 분석 카드 막대는 RESULT3 의 nr-grow-x 를 300ms 로. 움직임 줄이기면 nd-result2.css 규칙대로 끔 */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion="true"]) .rr-card .nr-cls__bar > i { animation-duration: 300ms; }
+}
+/* 오른쪽 열에 둔 카드(놀이·대화, PC): 열이 좁아 이름 칸을 줄인다 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nr-cls--all .nr-cls__row { grid-template-columns: minmax(0, 10em) minmax(0, 1fr) 5.2em; grid-template-areas: "name bar n"; }
+  .is-rr-side .n-done__side > .rr-card + * { margin-top: 20px; }
+}
+/* 카드가 오른쪽 열에 들어가 목록이 길어지면 단추가 첫 화면 밖으로 밀린다(스무고개 4줄 1440×900): 목록 줄 높이를 줄인다 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .is-rr-side .np2-word, .is-rr-side .np2-words.is-plain .np2-word { min-height: 66px; padding-top: 6px; padding-bottom: 6px; }
+  .is-rr-side .npl-word { min-height: 64px; }
+  .is-rr-side .n-done__side > h2 + * { margin-top: 8px; }
+  .is-rr-side .rr-card { gap: 10px; padding: 16px 20px 18px; }
 }

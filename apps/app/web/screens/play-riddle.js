@@ -186,12 +186,12 @@ export function mount(view, ctx) {
     }
     const marks = Array.from({ length: total }, (_, i) => { const ok = !!oks[i]; return { ok, html: `<i class="np2-tile${ok ? ' is-on' : ''}"></i>` }; });
     const rows = missed.length
-      ? missed.slice(0, rank ? 3 : total)
+      ? missed.slice(0, rank ? 3 : 4) // 분석 카드가 오른쪽 열 위에 들어가 4줄까지(단추가 첫 화면 안에, RESULT4)
       : items.slice(0, 3).map((it) => ({ text: isProverb(it) ? `${front(it)} ${answerOf(it)}` : answerOf(it), show: isProverb(it) ? [front(it), answerOf(it)] : answerOf(it) }));
     root.innerHTML = withRoundCard(doneFrame({
       ...o, cls: `np2-riddle${rank ? ' is-rank' : ''}`, big: `${n}개`, unit: '한 번에 맞혔어요', marks, sayMarks: `${total}문제 가운데 ${n}개를 한 번에 맞혔어요`,
       sideTitle: missed.length ? '어려웠던 말' : '이번에 맞힌 말', side: wordRows(rows, { kind: '수수께끼·속담' }),
-    }), riddleReport(trials, { textOn: textAll }));
+    }), riddleReport(trials, { textOn: textAll }), { place: 'side' });
   };
 
   const onClick = (e) => {

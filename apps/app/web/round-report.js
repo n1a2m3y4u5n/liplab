@@ -135,7 +135,7 @@ export function talkReport(turns, aids = {}, heard = {}) {
   const stuck = lines[0] || null;
   let tip;
   if (!stuck && allGood(rows)) tip = '도움 없이 끝까지 듣고 말했어요.';
-  else if (stuck) tip = `다음엔 ${stuck.i + 1}번째 ${stuck.me ? '내 말' : '말'} ${quote(stuck.text)}부터 해 봐요.${stuck.me ? '' : ' 처음엔 글자 없이 들어 봐요.'}`;
+  else if (stuck) tip = `다음엔 ${stuck.i ? `${stuck.i + 1}번째` : '첫'} ${stuck.me ? '내 말' : '말'} ${quote(stuck.text)}부터 해 봐요.${stuck.me ? '' : ' 처음엔 글자 없이 들어 봐요.'}`;
   else tip = '한 번 더 하면 더 익숙해져요.';
   return { title: '어느 말에서 막혔나', rows, tip, lines, from: stuck ? stuck.i + 1 : 0 };
 }
@@ -209,8 +209,8 @@ export function choiceReport(trials, { mode = 'lips', classes = true, groupTitle
 export function orderTip(rows, miss) {
   if (allGood(rows)) return '소음이 커져도 고르게 잘 알아들었어요.';
   const firstBad = rows.find((r) => r.p < GOOD);
-  if (rows.length === 1 && firstBad) return `${firstBad.name}에서 ${firstBad.n - firstBad.ok}번 놓쳤어요.${miss ? ` ${quote(miss.answer)}${eul(miss.answer)} ${quote(miss.picked)}${ro(miss.picked)} 들었어요.` : ''}`;
-  const ex = miss ? ` ${quote(miss.answer)}${eul(miss.answer)} ${quote(miss.picked)}${ro(miss.picked)} 들었어요.` : '';
+  if (rows.length === 1 && firstBad) return `${firstBad.name}에서 ${firstBad.n - firstBad.ok}번 놓쳤어요.${miss ? ` ${quote(miss.answer)} 대신 ${quote(miss.picked)}${eul(miss.picked)} 골랐어요.` : ''}`;
+  const ex = miss ? ` ${quote(miss.answer)} 대신 ${quote(miss.picked)}${eul(miss.picked)} 골랐어요.` : '';
   return firstBad ? `${firstBad.name}부터 놓치기 시작했어요.${ex}` : ex.trim();
 }
 /** 길 찾기: 안내 방향별 — 어느 방향 안내를 잘못 알아들었나 */

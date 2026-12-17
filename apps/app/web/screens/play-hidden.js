@@ -290,7 +290,7 @@ export function mount(view, ctx) {
       marks: oks.map((ok, k) => ({ ok, html: objectSvg(a, k, ok ? 'is-on' : '') })),
       sideTitle: missed.length ? '어려웠던 소리' : '이번에 찾은 소리',
       side: wordRows((missed.length ? missed : scene().targets).map((t) => ({ text: t.label, note: t.cue, ...(missed.length ? { say: [t.cue] } : {}) })), { kind: '소리 숨은그림' }),
-    }), hiddenReport(tries));
+    }), hiddenReport(tries), { place: 'side' });
   };
 
   const openSettings = (gear) => {

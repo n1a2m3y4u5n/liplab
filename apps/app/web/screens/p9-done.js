@@ -62,13 +62,13 @@ export function render(ctx) {
   const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}${noisy ? '&noise=1' : ''}` : '#/practice/my-situation/play';
   // 판 끝 분석(RESULT4): 도움 없이 들은 말·앱에 그대로 들린 내 말, 도움을 쓴 말·막힌 말, 다음엔 이 줄부터
   const rep = talkReport(turns, p9State.aids || {}, p9State.heard || {});
-  const from = rep?.from ? { label: `${rep.from}번째 말부터 다시`, href: `${again}${again.includes('?') ? '&' : '?'}turn=${rep.from}` } : null;
+  const from = rep?.from > 1 ? { label: `${rep.from}번째 말부터 다시`, href: `${again}${again.includes('?') ? '&' : '?'}turn=${rep.from}` } : null;
   return withRoundCard(nDone({
     exit: '#/practice', title: titleOf(noisy), cls: 'nk-done', art: art(turns),
     sideTitle: '내가 한 말',
     side: `<div>${mine.map((text, i) => `<div class="nk-mine"><p class="n-t-card">${esc(text)}</p>${has(text) ? kept() : nButton({ label: '카드에 담기', attrs: { 'data-keep': i, 'aria-label': `‘${text}’ 카드에 담기` } })}</div>`).join('')}</div>`,
-    actions: from ? [from, { label: '처음부터 다시', href: again }] : [{ label: '한 번 더 하기', href: again }, { label: '나가기', href: '#/practice' }],
-  }), rep);
+    actions: from ? [from, { label: '처음부터 다시', href: again }] : rep?.from === 1 ? [{ label: '처음부터 다시', href: again }, { label: '나가기', href: '#/practice' }] : [{ label: '한 번 더 하기', href: again }, { label: '나가기', href: '#/practice' }],
+  }), rep, { place: 'side' });
 }
 
 export function mount(root, ctx) {

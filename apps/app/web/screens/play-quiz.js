@@ -73,7 +73,7 @@ export function mount(root, ctx) {
       side: wrongHtml || (rows.length ? nWords(rows, { kind: '독화 퀴즈' }) : ''),
       // 다음에 할 것 하나: 약한 입 모양 계열이 있으면 그 낱말 입 모양 견주기, 없으면 한 판 더
       actions: rep?.act ? [rep.act, { label: '한 판 더 하기', id: 'gq-retry' }] : [{ label: '한 판 더 하기', id: 'gq-retry' }, { label: '나가기', href: EXIT }],
-    }), rep);
+    }), rep, { place: 'side' });
     window.scrollTo(0, 0);
     appear(slot.firstElementChild);
   };

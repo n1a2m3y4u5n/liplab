@@ -3,7 +3,7 @@
 // p8-complete.js 는 다른 작업(FIXB)도 만질 수 있어 이 카드는 따로 둔다. 계산은 ../round-report.js.
 // 놓는 곳: PC 가로는 왼쪽 판(art 아래, where='stage'), 휴대폰·태블릿은 오른쪽(아래) 판 맨 위(where='side'). 같은 카드를 두 곳에 두고 화면 폭으로 하나만 보인다.
 import { esc, nIcon } from '../nd.js';
-import { haptic } from '../motion.js';
+import { haptic, countUp } from '../motion.js';
 import { stop as stopTts, preload } from '../tts-play.js';
 import { playSteps, sayStep } from './p7-review.js';
 
@@ -44,10 +44,29 @@ export function bindRoundCard(root) {
 }
 
 /** 끝 화면 html 에 카드 넣기: art 뒤(왼쪽 판)와 오른쪽 판 맨 앞. nDone 이 만든 글을 그대로 받아 고친다 */
-export function withRoundCard(html, rep) {
+export function withRoundCard(html, rep, { place = 'stage' } = {}) {
   if (!rep || !rep.rows?.length) return html;
+  // place 'side': 왼쪽 판에 큰 그림이 있는 놀이·대화 끝 화면은 PC 에서도 오른쪽 열 맨 위(그림을 밀어내거나 첫 화면 밖으로 밀지 않게)
+  if (place === 'side') return html.replace('class="n-focus n-done', 'class="n-focus n-done has-rr is-rr-side').replace('<div class="n-done__side">', `<div class="n-done__side">${roundCard(rep, 'all')}`);
   const c = roundCards(rep);
   const i = html.indexOf('<section class="n-choose">'); const j = i > 0 ? html.lastIndexOf('</div></section>', i) : -1; // 왼쪽 판(.n-done__sum) 끝
   const out = j > 0 ? `${html.slice(0, j)}${c.stage}${html.slice(j)}` : html;
   return out.replace('class="n-focus n-done', 'class="n-focus n-done has-rr').replace('<div class="n-done__side">', `<div class="n-done__side">${c.side}`);
+}
+
+/* 모션(RESULT4): 분석 카드가 붙은 끝 화면이 나타나면 큰 숫자를 0→값으로 센다(300ms, 움직임 줄이기면 countUp 이 바로 끝 값).
+   끝 화면을 그리는 곳이 판마다 달라(innerHTML) 화면 틀(#app)에 한 번만 지켜보기를 단다. 막대 차오름은 CSS(nd-result4.css) */
+const counted = new WeakSet();
+function countBig(done) {
+  if (counted.has(done)) return; counted.add(done);
+  const el = done.querySelector('.n-done__big strong'); if (!el) return;
+  const m = /^(\d+)(.*)$/.exec(el.textContent.trim()); if (!m || m[1] === '0') return;
+  countUp(el, Number(m[1]), { duration: 300, suffix: m[2] });
+}
+if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+  const watch = () => {
+    const app = document.getElementById('app'); if (!app) return;
+    new MutationObserver(() => { app.querySelectorAll('.n-done.has-rr').forEach(countBig); }).observe(app, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch, { once: true }); else watch();
 }

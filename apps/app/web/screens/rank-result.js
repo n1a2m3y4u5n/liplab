@@ -35,7 +35,7 @@ export const render = () => {
     side: `${rows.length ? nWords(rows, { kind: '랭킹전' }) : ''}${mine}`,
     actions: rep?.act ? [rep.act, { label: '한 판 더 하기', href: '#/rank/play' }] : [{ label: '한 판 더 하기', href: '#/rank/play' }, { label: '나가기', href: '#/play' }],
     cls: `npl-res${score ? '' : ' is-zero'}`,
-  }), rep);
+  }), rep, { place: 'side' });
 };
 
 export function mount(root) {

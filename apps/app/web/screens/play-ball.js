@@ -154,7 +154,7 @@ export function mount(root, ctx) {
       sideTitle: '대화할 때 쓰는 말',
       side: nWords(TALK.map((show) => ({ text: show.join(' '), show })), { kind: '목소리 놀이', cls: 'is-lines' }),
       actions: [{ label: '한 번 더 날기', id: 'gb-retry' }, { label: '나가기', href: EXIT }], cls: 'npl-ball-done',
-    }), rep);
+    }), rep, { place: 'side' });
     window.scrollTo(0, 0); appear(slot.firstElementChild);
   };
 
