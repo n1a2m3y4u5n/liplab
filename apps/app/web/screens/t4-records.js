@@ -13,6 +13,7 @@ import { store, saveShared } from './dc3-extra.js';
 import { isExhibit } from '../exhibit.js';
 import { weeksOf } from './r2-trends.js';
 import { firstTries } from '../result-stats.js';
+import { weekTrend, weekAvg, weekWeak } from '../speak-quant.js';
 
 export const nd = true;
 
@@ -279,7 +280,31 @@ function tilesPart(state) {
   const hardTile = `<a class="nr-t nr-t--hard" href="#/practice/review${empty ? '?empty=1' : ''}"${at({ 'aria-label': `복습, ${words.length ? `${words.length}개` : '아직 없어요'}. 누르면 복습으로 가요` })}>
     <span class="nr-t__name"><b>복습</b><span class="n-num">${words.length ? `${words.length}개` : '없어요'}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
     ${words.length ? `<span class="nr-t__chips" aria-hidden="true">${chips}</span>` : `<span class="nr-t__empty n-t-body-b">${nIcon('check', { size: 20 })}연습에서 놓친 말이 여기 모여요</span>`}</a>`;
-  return `<nav class="nr-hub" aria-label="기록 자세히">${mapTile}${trendTile}${hardTile}</nav>`;
+  return `<nav class="nr-hub" aria-label="기록 자세히">${mapTile}${trendTile}${speakTile(empty)}${hardTile}</nav>`;
+}
+
+/* 말하기 점수 타일(SPEAKQ 12-17): 최근 7일 날짜별 평균 참고 점수(점 + 선 + 숫자), 소리별 정확도 약한 소리 3개.
+   이 기기 기록(events 의 score·tok)에서만. 점수가 하나도 없으면 그림 대신 한 줄. 누르면 문장 읽기 */
+function speakTile(empty) {
+  const ev = empty ? [] : learnRaw().events;
+  const now = Date.now(); const t0 = today0().getTime();
+  const trend = weekTrend(ev, now); const avg = weekAvg(ev, now); const weak = weekWeak(ev, now);
+  const days = Array.from({ length: 7 }, (_, i) => t0 - (6 - i) * DAY);
+  const pts = days.map((t, i) => { const d = trend.find((x) => x.t === t); return d ? { i, v: d.avg } : null; }).filter(Boolean);
+  const lo = pts.length ? Math.max(0, Math.min(...pts.map((p) => p.v)) - 15) : 0; const hi = pts.length ? Math.min(100, Math.max(...pts.map((p) => p.v)) + 5) : 100;
+  const y = (v) => (hi > lo ? 1 - (v - lo) / (hi - lo) : 0.5); // 0 위 ~ 1 아래
+  const x = (i) => (i + 0.5) / 7;
+  const line = pts.length > 1 ? `<svg class="nr-sp__line" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((p) => `${x(p.i).toFixed(4)},${y(p.v).toFixed(4)}`).join(' ')}" vector-effect="non-scaling-stroke"/></svg>` : '';
+  const dots = pts.map((p) => `<span class="nr-sp__dot" style="left:${(x(p.i) * 100).toFixed(2)}%;top:${(y(p.v) * 100).toFixed(2)}%;--i:${p.i}"><em class="n-num">${p.v}</em></span>`).join('');
+  const labels = days.map((t, i) => `<small class="n-num">${i === 6 ? '오늘' : DOW[(new Date(t).getDay() + 6) % 7]}</small>`).join('');
+  const chips = weak.map((w) => `<span class="nr-chip"><b>${esc(w.name)}</b><span class="n-num">${w.miss}번</span></span>`).join(''); // 짚힌 횟수(%는 늘 90%대라 뺌, 메인 검수)
+  const aria = avg == null ? '말하기 점수, 최근 7일 기록이 없어요'
+    : `말하기 점수, 최근 7일 평균 참고 ${avg}점, 날짜별 ${trend.map((d) => `${new Date(d.t).getMonth() + 1}월 ${new Date(d.t).getDate()}일 ${d.avg}점`).join(', ')}${weak.length ? `, 많이 짚힌 소리 ${weak.map((w) => `${w.label} ${w.miss}번`).join(', ')}` : ''}. 누르면 문장 읽기로 가요`;
+  const body = avg == null
+    ? `<span class="nr-t__empty n-t-body-b">${nIcon('mic', { size: 20 })}문장을 말하면 참고 점수가 쌓여요</span>`
+    : `<span class="nr-sp" aria-hidden="true"><span class="nr-sp__plot">${line}${dots}</span><span class="nr-sp__days">${labels}</span></span>${chips ? `<span class="nr-t__chips" aria-hidden="true">${chips}</span>` : ''}`;
+  return `<a class="nr-t nr-t--speak" href="#/practice/speak"${at({ 'aria-label': aria })}>
+    <span class="nr-t__name"><b>말하기</b><span class="n-num">${avg == null ? '참고' : `7일 평균 ${avg}점 참고`}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>${body}</a>`;
 }
 
 /* ═════════ 화면 ═════════ */

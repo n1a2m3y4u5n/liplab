@@ -4,7 +4,7 @@
 // 숫자와 목록은 방금 마친 회차(learn-store)에서 온다. 마친 회차가 없을 때(주소로 바로 열었을 때)만 피그마의 예시를 보여 준다.
 import { nDone, nBars, nIcon, nEmpty, nButton, nQuit, nMissRows, esc } from '../nd.js';
 import { currentSession, finishSession, pastSessions, attemptsSince } from '../learn-store.js';
-import { AXES, classRows, speakRows, tally, tipOf, trendLine, pickPair, pickedJamo, jamoLabel, usable } from '../sound-classes.js';
+import { AXES, classRows, tally, tipOf, trendLine, pickPair, pickedJamo, jamoLabel, usable } from '../sound-classes.js';
 import { confusions, slotStats, sessionKey, lastOk, coachOf, eulo, firstTries } from '../result-stats.js';
 import { stageOfUnit, stageHref } from '../curriculum.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
@@ -15,11 +15,15 @@ import { severeStep, startHref } from '../learner.js';
 import { isExhibit } from '../exhibit.js';
 import { mountExtras } from './p8-extras.js';
 import { mountDoneFeedback } from '../feedback-ui.js';
+import { roundSummary, lastAvg, deltaText, weakPractice, hitsLine } from '../speak-quant.js';
+import { BOARDS } from '../speak-words.js';
 
 export const nd = true;
 
-/** 이번에 말한 문장들. 말하기 화면(p5)이 채우고 여기서 읽는다. {text, url, score, band} */
+/** 이번에 말한 문장들. 말하기 화면(p5)이 채우고 여기서 읽는다. {text, url, score, band, tok, alt, voice} */
 export const speakLog = [];
+/** 이번 말하기 판의 열쇠(SPEAKQ '지난번 같은 판 대비'): 'speak:sent'(문장 읽기) | 'speak:<낱말 판 id>'. p5 가 채운다 */
+export const speakRound = { key: '' };
 export const BAND_LABEL = { low: '조금 달라요', mid: '꽤 비슷해요', high: '아주 가까워요' };
 
 const KINDS = { listen: 'listen', lipread: 'lips', 'lipread-sentence': 'lips', speak: 'speak', situation: 'talk', review: 'review' };
@@ -71,14 +75,18 @@ function result(want, from = '') {
   // 판 끝 숫자·헷갈린 짝·자리별 비율은 첫 시도만 세야 문항 수(n)와 맞으므로 여기서 뺀다
   const live = cur && cur.n > 0 ? { kind: cur.kind, n: cur.n, ok: cur.ok, trials: firstTries(cur.trials), sid: cur.sid } : null;
   if (live && live.kind !== 'speak') cur.key = keyOf(live.trials, from); // 회차 기록에 같은 판 열쇠를 같이 남긴다(다음 판의 '지난번')
+  // 말하기 정량 요약(SPEAKQ): 회차 기록에 같은 판 열쇠와 평균 점수를 남긴다(다음 판의 '지난번보다 +N점')
+  const q = live?.kind === 'speak' ? roundSummary(speakLog.map((x) => ({ text: x.text, score: typeof x.score === 'number' ? x.score : null, tok: x.tok || '', alt: x.alt || '', voice: x.voice || {} }))) : null;
+  if (q && speakRound.key) { cur.key = speakRound.key; if (q.avg != null) cur.avg = q.avg; }
   finishSession(want);
   if (live) {
     const { kind } = live;
     const trials = live.trials.filter((t) => !t.retest); // 첫 시도만(LISTENHINT ③ 다시 retest:true 는 빼고, QADATA)
     if (kind === 'speak') {
-      // 판 끝 계열(RESULT3): 채점기가 짚은 소리(recheck token)를 계열로. 참고 결과가 나온 문장만 센다
-      const all = speakLog.map((x) => ({ text: x.text, tok: x.tok || '', alt: x.alt || '', re: x.re || '', scored: !!x.band || typeof x.score === 'number' }));
-      return keep({ kind, at: Date.now(), oks: bars(speakLog.length || live.n), says: saysOf(speakLog), cls: speakRows(all) });
+      const prev = q.avg != null ? lastAvg(pastSessions(), { key: speakRound.key, exceptId: live.sid }) : null;
+      const altOf = q.weak ? (speakLog.find((x) => x.tok === q.weak.tok && x.alt)?.alt || '').split(':')[1] || '' : '';
+      const act = weakPractice(q.weak, BOARDS[3], altOf);
+      return keep({ kind, at: Date.now(), oks: bars(speakLog.length || live.n), says: saysOf(speakLog), q: { ...q, prev, delta: deltaText(q.avg, prev), act } });
     }
     const oks = trials.length ? trials.map((t) => !!t.correct) : Array.from({ length: live.n }, (_, i) => i < live.ok);
     // 독화는 틀린 문항 목록(정답 · 내 답)과 같은 짝이 몇 번이었는지도 같이 남긴다
@@ -98,7 +106,10 @@ function result(want, from = '') {
 const playBtn = (label, data) => `<button type="button" class="n-playbtn" aria-label="${esc(label)}" ${data}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button>`;
 const missesOf = (r) => r.misses ?? (r.pairs ?? []).map((p) => ({ answer: p[0], picked: p[1] }));
 /** 띠 이름은 문장 오른쪽 칩 하나(FIXB, QADESIGN 12: 굵은 문장 + 작은 회색 줄 금지). 글은 띠 이름만(숫자 점수가 없는데 '점수'라 하지 않게, FIXA·SPEAKSHOT). 화면 읽기에는 '참고'를 붙인다 */
-const bandChip = (s) => { const t = BAND_LABEL[s.band] || ''; return t ? `<span class="nfin-say__chip n-num"><span class="sr-only">참고 </span>${esc(t)}</span>` : ''; };
+const bandChip = (s) => {
+  if (typeof s.score === 'number') return `<span class="nfin-say__chip n-num"><span class="sr-only">참고 </span>${s.score}점</span>`; // SPEAKQ: 점수가 있으면 숫자
+  const t = BAND_LABEL[s.band] || ''; return t ? `<span class="nfin-say__chip n-num"><span class="sr-only">참고 </span>${esc(t)}</span>` : '';
+};
 const sayRow = (s, i) => `<li class="n-playline nfin-say"><span class="nfin-say__text"><span class="nfin-say__top"><span class="n-t-card">${esc(s.text)}</span>${bandChip(s)}</span>${s.re ? `<span class="n-t-sub nfin-say__re">${esc(s.re)}</span>` : ''}</span>${playBtn(`${s.text} 본보기와 내 목소리 듣기`, `data-say="${i}"`)}</li>`;
 
 /* ───────── 판 끝 분석(RESULT2 12-17, 피그마 '12 AI 코치·분석 안' result-*) ─────────
@@ -219,6 +230,42 @@ function clsCard(cls, where) {
   return `<section class="nr-cls nr-cls--${where}" aria-label="${CLS_TITLE[cls.mode]}"><h2 class="n-t-card">${CLS_TITLE[cls.mode]}</h2><ul class="nr-cls__rows">${rows}</ul>${tip ? `<p class="nr-cls__tip n-t-body-b">${esc(tip)}</p>` : ''}</section>`;
 }
 
+/* ───────── 말하기 판 끝 정량 요약(SPEAKQ 12-17) ─────────
+   큰 숫자 = 문장 평균 참고 점수 + '지난번보다 +N점'(같은 판, 처음이면 없음) · 문장별 점수 막대 ·
+   카드(RESULT3 .nr-cls 모양): 소리별 정확도(초성·중성·종성 맞음/전체 %) · 목소리 평균(크기 dB·높낮이 반음·빠르기 자/초, 범위 안 n/m) · 가장 약한 소리 한 줄.
+   주 단추 = 그 소리 연습. 숫자는 모두 speak-quant.js 계산, 셀 수 없으면 '–' */
+function scoreBars(scores) {
+  const aria = `문장별 참고 점수 ${scores.map((v, i) => `${i + 1}번 ${v == null ? '점수 없음' : `${v}점`}`).join(', ')}`;
+  return `<div class="nq-bars" role="img" aria-label="${esc(aria)}">${scores.map((v, i) => `<span class="nq-bar${v == null ? ' is-none' : ''}" style="--p:${v == null ? 0 : (v / 100).toFixed(2)};--i:${i}"><b class="n-num">${v == null ? '–' : v}</b><span class="nq-bar__col"><i></i></span><small class="n-num">${i + 1}</small></span>`).join('')}</div>`;
+}
+const qRow = (name, p, val, { weak = false, aria = '', i = 0 } = {}) => `<li class="nr-cls__row${weak ? ' is-weak' : ''}" style="--i:${i}"><span class="nr-cls__name n-t-body-b">${esc(name)}</span><span class="nr-cls__bar" role="img" aria-label="${esc(aria)}"><i style="--p:${p == null ? 0 : p.toFixed(3)}"></i></span><span class="nr-cls__n n-t-body-b n-num">${val}</span></li>`;
+function quantCard(q, where) {
+  // 짚힌 소리: %는 빼고 횟수만(메인 검수 12-17 — 채점기가 문장마다 최대 1개만 짚어 %가 늘 90%대라 오해를 준다)
+  const hits = q.scored ? `<p class="nq-hits n-t-card n-num">${esc(hitsLine(q.hits))}</p>` : '<p class="n-t-body-b nq-none">점수가 나온 문장이 없어 셀 수 없어요</p>';
+  // 목소리 평균: 크기는 dB 값 대신 기준 범위와의 차이 말('알맞아요' · '기준보다 3dB 작아요')
+  const v = [
+    ['크기', q.loud, q.loud && q.loud.word],
+    ['높낮이', q.pitch, q.pitch && `반음 ${q.pitch.value.toFixed(1)}`],
+    ['빠르기', q.pace, q.pace && `${q.pace.value.toFixed(1)}자/초`],
+  ].map(([name, x, val], i) => (x
+    ? qRow(name, x.inside / x.n, `${esc(val)} · <b>${x.inside}</b>/${x.n}`, { i, aria: `${name} 평균 ${val}, ${x.n}문장 중 ${x.inside}문장이 알맞은 범위 안` })
+    : qRow(name, null, '–', { i, aria: `${name} 잴 수 없었어요` }))).join('');
+  return `<section class="nr-cls nq-card nr-cls--${where}" aria-label="말하기 정량 분석"><h2 class="n-t-card">짚힌 소리</h2>${hits}<h2 class="n-t-card">목소리 평균 · 범위 안 문장</h2><ul class="nr-cls__rows">${v}</ul></section>`;
+}
+function speakDone(r, rows, from, c) {
+  const q = r.q;
+  const has = q.avg != null;
+  const big = has ? `${q.avg}점` : `${r.oks.length}문장`;
+  const unit = has ? '평균 참고' : c.did;
+  const delta = has && q.delta ? `<p class="nq-delta n-t-body-b n-num">${esc(q.delta)}</p>` : ''; // 처음이면 없음
+  const list = rows.length ? `<h2 class="n-t-card nfin-list__h">${esc(c.side)}</h2><ul class="nfin-list">${rows.join('')}</ul>` : '';
+  return nDone({
+    exit: '#/today', cls: 'nfin has-cls nq', title: c.title, big, unit, art: delta + scoreBars(q.scores) + quantCard(q, 'stage'),
+    side: `${quantCard(q, 'side')}${list}<div id="nfin-extra"></div>`, after: FEEDBACK_SLOT,
+    actions: [q.act ?? { label: '한 번 더 하기', href: AGAIN[from] ?? c.again }, { label: '나가기', href: '#/today' }],
+  });
+}
+
 let shown = null; let shownA = null;
 /** 이번 연습 어땠어요? 칸은 주 단추 아래(FIXB, QADESIGN 8: 폰 첫 화면에서 주 단추를 밀어내지 않게) */
 const FEEDBACK_SLOT = '<div id="nfin-feedback" class="nfin-fb"></div>';
@@ -245,6 +292,7 @@ export function render(ctx) {
     });
   }
   const rows = (r.says ?? []).map(sayRow);
+  if (r.kind === 'speak' && r.q) return speakDone(r, rows, from, c);
   const sc = r.kind === 'speak' && r.cls ? { ...r.cls, mode: 'speak' } : null; // 말하기 판 끝 계열(RESULT3): 채점기가 짚은 소리
   const list = rows.length ? `${sc ? `<h2 class="n-t-card nfin-list__h">${esc(c.side)}</h2>` : ''}<ul class="nfin-list">${rows.join('')}</ul>` : '';
   return nDone({
@@ -264,6 +312,8 @@ export function mount(root) {
     const big = root.querySelector('.nr .n-done__big strong'); const n = r.oks.length;
     if (big) countUp(big, r.oks.filter(Boolean).length, { duration: 600, suffix: ` / ${n}` });
   }
+  // SPEAKQ: 평균 점수 0→값 세기 300ms(움직임 줄이기면 바로 끝 값). 막대 차오르기는 CSS
+  if (r?.q?.avg != null) { const big = root.querySelector('.nq .n-done__big strong'); if (big) countUp(big, r.q.avg, { duration: 300, suffix: '점' }); }
   const offFeedback = mountDoneFeedback(root.querySelector('#nfin-feedback'), r); // 이번 연습 어땠어요? 그림 3개(첫 3번은 매번, 그다음 하루 한 번)
   const offExtras = mountExtras(root, r); // 알림 허용 묻기 · 리뷰 요청(조건을 채웠을 때만)
   if (!list || !r) return () => { offFeedback?.(); offExtras?.(); };

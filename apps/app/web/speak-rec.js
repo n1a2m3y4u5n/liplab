@@ -2,6 +2,7 @@
 // 마이크(MediaRecorder) → 소리 크기(AnalyserNode) → 16kHz 모노 WAV → API speaking/check → '참고' 결과(점수 숫자 없음)
 import { api, ensureLearner } from './api-client.js';
 import { keepAwake, haptic } from './native/native.js'; // 앱에서만 동작(웹은 조용히 무시)
+import { scoreOf } from './speak-quant.js';
 
 /** 채점을 못 받았을 때: 인터넷 끊김과 서버 오류를 다른 말로(SPEAKSHOT: 둘이 같은 문구였다). 끊겼으면 다시 묻지 않는다 */
 export const OFFLINE_TEXT = '인터넷이 끊겨서 보내지 못했어요. 녹음은 그대로 들어 볼 수 있어요.';
@@ -222,14 +223,16 @@ export async function checkSentence(wav, text) {
   if (!res.ok) return { kind: 'abstain', reason: 'unavailable', retry: res.status >= 500, text: ABSTAIN_TEXT.unavailable };
   const d = res.data || {};
   const sc = d.scorer;
-  const level = { loud: !!d.clipped, quiet: typeof d.activeLevelDbfs === 'number' && d.activeLevelDbfs < -38 };
+  // db: 서버가 잰 활성 구간 평균 dBFS(SPEAKQ 크기 숫자). 못 받으면 화면이 같은 식으로 기기에서 잰다
+  const level = { loud: !!d.clipped, quiet: typeof d.activeLevelDbfs === 'number' && d.activeLevelDbfs < -38, ...(typeof d.activeLevelDbfs === 'number' ? { db: d.activeLevelDbfs } : {}) };
   if (!sc) return { kind: 'off', level, text: ABSTAIN_TEXT.unavailable };
   // '다시 들어 볼 소리'(결정 0030): 점수 없이 글자 하나. 서버가 안 주면 빈 목록
   // alt: 그 자리에서 대신 들린 같은 종류의 소리(예: o:ㅅ 대신 o:ㄷ). 예전 채점기는 안 준다
   const recheck = Array.isArray(sc.recheck) ? sc.recheck.filter((x) => Number.isInteger(x?.syllable) && typeof x.token === 'string').slice(0, 1)
     .map((x) => ({ syllable: x.syllable, token: x.token, alt: typeof x.alt === 'string' && x.alt[0] === x.token[0] && x.alt !== x.token ? x.alt : null, t0: typeof x.t0 === 'number' ? x.t0 : null, t1: typeof x.t1 === 'number' ? x.t1 : null })) : [];
   const noisy = sc.quality?.noisy === true;
-  if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, level, recheck, noisy, ...BAND_TEXT[sc.band] };
+  // score: 0~100 참고 점수(SPEAKQ, 사장님 결정 12-17). BAND 탭의 새 점수가 오면 그것, 아니면 therapist.display. 없으면 null(만들지 않음)
+  if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, score: scoreOf(sc), banded: typeof sc.score === 'number', level, recheck, noisy, ...BAND_TEXT[sc.band] };
   const reason = sc.abstain || 'unavailable';
   // 채점기가 바쁘거나 막 켜지는 중이면 잠시 뒤 같은 녹음으로 다시 물어볼 수 있다(화면이 이어서 시도)
   return { kind: 'abstain', reason, level, retry: reason === 'busy' || reason === 'unavailable', text: ABSTAIN_TEXT[reason] || ABSTAIN_TEXT.unavailable };
