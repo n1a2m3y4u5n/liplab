@@ -71,10 +71,11 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
     # '이렇게 들렸어요': the same aligner pass read freely (no target). Costs one argmax; goes out with every result
     # that got as far as the model, abstentions included (mismatch is exactly when the learner wants to know what was heard).
     result["heard"] = heard_mod.decode(a_lp).as_dict()
+    near = False
     if result["status"] == "scored" and recheck_params is not None and stats.snr_db is not None and stats.snr_db >= recheck_mod.MIN_SNR_DB:
         # 별도 신호('다시 들어 볼 소리', 결정 0030): 점수·칸은 그대로, 문턱을 넘은 글자 하나만. 실패해도 채점 결과는 그대로 나간다
         try:
-            result["recheck"] = recheck_mod.recheck(a_lp, s_lp, tokens, text, result["therapist"]["phones"], recheck_params)
+            result["recheck"], near = recheck_mod.scan(a_lp, s_lp, tokens, text, result["therapist"]["phones"], recheck_params)
         except Exception:  # noqa: BLE001
             result["recheck"] = []
     result["quality"] = {**quality, **result.get("quality", {})}
@@ -85,11 +86,14 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
             result["abstain"] = shown
     if result["status"] == "scored":
         result["quality"]["noisy"] = stats.snr_db is not None and stats.snr_db < scoring.NOISY_DB
-        band, why = scoring.cap_band(result["band"], result["quality"].get("mismatch"), bool(result.get("recheck")))
+        band, why = scoring.cap_band(result["band"], result["quality"].get("mismatch"), bool(result.get("recheck")), near)
         if why:  # 점수 숫자(therapist)는 그대로, 학습자가 보는 칸만 낮춘다(QAPROD 12-17)
             result["quality"]["bandWas"] = result["band"]
             result["quality"]["bandCap"] = why
             result["band"] = band
+        result["score"] = scoring.learner_score(result["therapist"]["display"], result["quality"].get("mismatch"), result["band"], why)
+    elif result.get("abstain") == "mismatch":
+        result["score"] = scoring.learner_score(None, result["quality"].get("mismatch"), None, None, "mismatch")
     return done(result, infer_ms)
 
 

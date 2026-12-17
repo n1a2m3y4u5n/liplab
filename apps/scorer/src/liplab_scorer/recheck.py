@@ -49,7 +49,8 @@ _NEAR = {"o": ONSET_NEAR, "n": NUC_NEAR, "c": CODA_NEAR}
 
 @dataclass(frozen=True)
 class Refs:
-    """문장별 합성 기준표(v1). sentences: 토큰 열 키 → (mA, sA, mS, sS) 후보 순서 배열."""
+    """문장별 합성 기준표(v1). sentences: 토큰 열 키 → (mA, sA, mS, sS) 후보 순서 배열.
+    tau_mid: 글자를 짚을 만큼은 아니어도 이보다 크면 띠를 mid 까지로(BAND 12-17, Zeroth 개발 사람 낭독 95% 분위)."""
     version: str
     tau: float
     c: float
@@ -57,6 +58,7 @@ class Refs:
     lam: float
     q: float
     sentences: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]
+    tau_mid: float | None = None
 
 
 @dataclass(frozen=True)
@@ -78,7 +80,8 @@ def load_refs(path: Path | None = None) -> Refs | None:
     try:
         d = json.loads((path or REFS_PATH).read_text(encoding="utf-8"))
         sents = {k: tuple(np.array(v[f], np.float32) for f in ("mA", "sA", "mS", "sS")) for k, v in d["sentences"].items()}
-        return Refs(d["version"], float(d["tau"]), float(d["c"]), float(d["beta"]), float(d["lam"]), float(d["q"]), sents)
+        return Refs(d["version"], float(d["tau"]), float(d["c"]), float(d["beta"]), float(d["lam"]), float(d["q"]), sents,
+                    float(d["tau_mid"]) if d.get("tau_mid") is not None else None)
     except (OSError, ValueError, KeyError):
         return None
 
@@ -168,11 +171,24 @@ def _scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str]
     return z1 - rf.lam * float(np.quantile(pm, rf.q)), cand, rf.tau
 
 
+def scan(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], text: str, phones: list[dict], params: Params) -> tuple[list[dict], bool]:
+    """→ (recheck 목록, 띠 상한 신호). 상한 신호: 기준표 문장에서 최댓값이 tau_mid 를 넘음(글자는 안 짚어도 '아주 가까워요'는 아님)."""
+    z, cand, tau = _scores(aligner_lp, scorer_lp, tokens, params)
+    rf = params.refs
+    in_table = rf is not None and tau == rf.tau and rf.tau_mid is not None
+    near = bool(in_table and len(z) and float(z.max()) > rf.tau_mid)
+    return _pick(z, cand, tau, tokens, text, phones), near
+
+
 def recheck(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], text: str, phones: list[dict], params: Params) -> list[dict]:
     """점수 없이 '다시 들어 볼 소리' 후보(최대 MAX_OUT개): {"syllable": 글자 순서(0부터), "token": "o:ㅂ", "alt": "o:ㅁ", "t0", "t1"}.
     alt: 그 자리에서 목표 소리 대신 더 잘 맞은 소리(같은 종류). 화면은 '앱에는 ㅂ이 ㅁ처럼 들렸어요'로만 쓴다(점수·확률 없음).
     phones: score_log_probs 가 낸 소리별 구간(채점 가능한 토큰 순서). 문턱을 못 넘으면 빈 목록."""
     z, cand, tau = _scores(aligner_lp, scorer_lp, tokens, params)
+    return _pick(z, cand, tau, tokens, text, phones)
+
+
+def _pick(z, cand, tau, tokens, text, phones) -> list[dict]:
     if not len(z) or float(z.max()) <= tau:
         return []
     i, alt = cand[int(z.argmax())]
@@ -190,4 +206,4 @@ def enabled() -> bool:
     return os.environ.get("LIPLAB_SCORER_RECHECK", "1").strip().lower() not in ("0", "false", "off", "no")
 
 
-__all__ = ["Params", "Refs", "load_params", "load_refs", "sentence_key", "recheck", "candidate_scores", "enabled", "MIN_SNR_DB"]
+__all__ = ["Params", "Refs", "load_params", "load_refs", "sentence_key", "recheck", "scan", "candidate_scores", "enabled", "MIN_SNR_DB"]

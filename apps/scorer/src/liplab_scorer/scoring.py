@@ -15,7 +15,7 @@ Abstain (07 §2 "보류가 첫 장치다") instead of scoring when:
 - ``too_long``   speech span > 12 s (latency target is for ≤ 10 s utterances; upload cap 15 s);
 - ``alignment``  forced alignment failed, or > 40 % of jamo sit on blank-dominated frames, or > 25 % of spans are
                  longer than 0.5 s (a token swallowing a pause: the path was forced through speech that isn't there);
-- ``mismatch``   the aligner's free (greedy) decoding is far from the target: jamo edit distance / target length > 0.75.
+- ``mismatch``   the aligner's free (greedy) decoding is far from the target: jamo edit distance / target length > 0.70.
 Thresholds are provisional (bench on TTS + silence/noise/wrong-sentence probes, scripts/bench.py); they get
 pre-registered with real app recordings in M5.
 """
@@ -46,22 +46,51 @@ BLANK_DOMINATED = 0.5  # mean blank posterior over a token's span above this = t
 MAX_BLANK_RATIO = 0.40
 LONG_SPAN_FRAMES = 25  # 0.5 s
 MAX_LONG_RATIO = 0.25
-MAX_MISMATCH = 0.75
-# QAPROD 12-17: 다른 문장을 읽어도 band high 가 나오던 것. 자유 읽기와 목표가 이만큼 다르면 band 를 low 로 낮춘다(점수 숫자는 그대로).
-# 0.64 = Zeroth 개발 화자(사람 낭독, 맞게 읽은 말) mismatch 99% 분위수. 사람 시험 화자에서 high 가 내려가는 비율 1.5~1.8%,
-# 합성 '다른 문장' 읽기는 83% 보류 + 13% low(docs/03-eval/scorer2-w2vbert-2026-12-17.md).
-BAND_LOW_MISMATCH = 0.64
+MAX_MISMATCH = 0.70  # BAND 12-17: 0.75→0.70(합성 다른 문장 읽기 보류 84→90%대, 사람 낭독 보류 0.8→1.0%)
+# BAND 12-17(사장님 '뭘 하든 아주 가까워요만'): 학습자 띠 상한. 점수 숫자(therapist)는 그대로, 칸만 낮춘다.
+# - mismatch(= 1 − 정렬기 자유 읽기와 목표의 자모 일치율) > 0.5 → mid 까지. 0.5 는 사람 낭독(Zeroth 개발) 약 90% 분위라
+#   더 낮추면 맞게 읽은 사람 말이 크게 깎인다(일치 90% 미만 mid 로 하면 사람 high 98%→12%).
+# - '다시 들어 볼 소리'가 글자를 짚음, 또는 기준표 문장에서 그 점수가 tau_mid 를 넘음 → mid 까지.
+# - 문장이 아예 다르면 MAX_MISMATCH(0.70) 넘어 보류 'mismatch'("화면의 문장과 다르게 들렸어요").
+# 근거와 표: docs/03-eval/band-cap-2026-12-17.md
+BAND_MID_MISMATCH = 0.50
 _BANDS = ("low", "mid", "high")
 
 
-def cap_band(band: str, mismatch: float | None, rechecked: bool) -> tuple[str, str | None]:
-    """band 상한: 목표와 많이 다르게 들리면 low, '다시 들어 볼 소리'가 글자를 짚었으면 mid 까지. → (band, 상한 이유 또는 None)"""
+def cap_band(band: str, mismatch: float | None, rechecked: bool, near: bool = False) -> tuple[str, str | None]:
+    """→ (band, 상한 이유 또는 None). 이유: 'mismatch' | 'recheck' | 'near'."""
     i = _BANDS.index(band)
-    if mismatch is not None and mismatch > BAND_LOW_MISMATCH and i > 0:
-        return "low", "mismatch"
-    if rechecked and i > 1:
+    if i < 2:
+        return band, None
+    if mismatch is not None and mismatch > BAND_MID_MISMATCH:
+        return "mid", "mismatch"
+    if rechecked:
         return "mid", "recheck"
+    if near:
+        return "mid", "near"
     return band, None
+
+
+# 학습자용 0~100 점수(BAND 12-17, 사장님 '숫자로'): 기존 display(소리값 평균을 펼친 값)는 소리 하나 틀림·다른 문장에도 80~90 이라
+# 그대로 쓰지 않는다. display 에서 자모 일치율이 75% 아래로 떨어진 만큼 빼고, 띠 상한 이유에 따라 위를 막은 뒤, 최종 띠의 구간
+# (high 80~100, mid 50~79, low 0~49)에 맞춘다. 문장이 다르게 들려 보류되면 0~30(일치율 × 40). 그 밖의 보류는 점수 없음.
+SCORE_RANGE = {"high": (80, 100), "mid": (50, 79), "low": (0, 49)}
+SCORE_CAP = {"recheck": 62, "near": 72, "mismatch": 70}
+
+
+def learner_score(display: float | None, mismatch: float | None, band: str | None, cap_reason: str | None,
+                  abstain: str | None = None) -> int | None:
+    if abstain is not None:
+        if abstain == "mismatch" and mismatch is not None:
+            return int(round(min(30.0, max(0.0, 40.0 * (1.0 - mismatch)))))
+        return None
+    if display is None or band not in SCORE_RANGE:
+        return None
+    s = float(display) - 40.0 * max(0.0, (mismatch or 0.0) - 0.25)
+    if cap_reason in SCORE_CAP:
+        s = min(s, SCORE_CAP[cap_reason])
+    lo, hi = SCORE_RANGE[band]
+    return int(round(min(hi, max(lo, s))))
 
 
 @dataclass(frozen=True)

@@ -34,7 +34,7 @@ for n, f in enumerate(files):
     toks = jamo.text_to_tokens(texts[t['target']]['text'])
     r = make_row(a, s, toks, dev=dev)  # 틀린 녹음도 목표 글 기준
     sc = scoring.score_log_probs(toks, a.float(), s.float())  # band·mismatch(QAPROD: 문장이 다르면 high 금지 검토용)
-    r.update({'status': sc['status'], 'band': sc.get('band'), 'abstain': sc.get('abstain'), 'mismatch': sc['quality']['mismatch'], 'speech_s': st.speech_s})
+    r.update({'status': sc['status'], 'band': sc.get('band'), 'display': (sc.get('therapist') or {}).get('display'), 'abstain': sc.get('abstain'), 'mismatch': sc['quality']['mismatch'], 'speech_s': st.speech_s})
     r.update({'cond': cond, 'voice': voice, 'id': tid, 'target': t['target'], 'wrong': bool(t.get('wrong')), 'split': t.get('split', ''), 'snr': st.snr_db})
     out.append(r)
     if n % 1000 == 0: print(n, len(files), flush=True)

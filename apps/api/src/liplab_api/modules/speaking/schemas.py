@@ -92,6 +92,12 @@ class HeardOut(_FromScorer):
 class ScorerOut(_FromScorer):
     status: Literal["scored", "abstain"]
     band: Band | None = None
+    score: int | None = Field(
+        default=None, ge=0, le=100,
+        description="Learner-facing 0-100 score (BAND 2026-12-17): display minus a penalty when the free reading disagrees with the target, "
+        "capped when a sound was flagged, kept inside the band's range (high 80-100, mid 50-79, low 0-49); 0-30 when the reading was a "
+        "different sentence (abstain 'mismatch'); null for other abstentions. therapist.display is unchanged.",
+    )
     abstain: AbstainReason | None = None
     therapist: TherapistOut | None = None
     quality: ScoreQualityOut | None = None

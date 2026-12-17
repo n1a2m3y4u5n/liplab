@@ -139,9 +139,23 @@ def test_isotonic_table_rejects_bad_input():
 
 
 def test_band_cap_when_heard_differs_or_recheck_flags():
-    """QAPROD 12-17: 다른 문장(mismatch 0.708)이면 high 금지, 글자를 짚었으면 mid 까지, 원래 낮으면 그대로."""
-    assert scoring.cap_band("high", 0.708, False) == ("low", "mismatch")
+    """BAND 12-17: 자유 읽기 일치가 낮거나(mismatch > 0.5) 글자를 짚었거나 기준표 점수가 높으면 high 금지(mid 까지)."""
+    assert scoring.cap_band("high", 0.62, False) == ("mid", "mismatch")
     assert scoring.cap_band("high", 0.3, True) == ("mid", "recheck")
-    assert scoring.cap_band("mid", 0.3, True) == ("mid", None)
+    assert scoring.cap_band("high", 0.3, False, near=True) == ("mid", "near")
     assert scoring.cap_band("high", 0.3, False) == ("high", None)
+    assert scoring.cap_band("mid", 0.9, True, True) == ("mid", None)
     assert scoring.cap_band("low", 0.9, True) == ("low", None)
+    assert scoring.MAX_MISMATCH == 0.70  # 문장이 아예 다르면(0.708) 보류 '다르게 들렸어요'
+
+
+def test_learner_score_follows_the_band_and_drops_for_wrong_readings():
+    """BAND 12-17: 맞게 읽음 높게(80~100), 짚힌 소리 62 이하, 다른 문장 0~30, 그 밖의 보류는 None."""
+    assert scoring.learner_score(86.0, 0.10, "high", None) == 86
+    assert scoring.learner_score(86.0, 0.40, "high", None) == 80          # 일치율 감점이 있어도 high 띠 안
+    assert scoring.learner_score(86.0, 0.29, "mid", "recheck") == 62
+    assert scoring.learner_score(88.0, 0.17, "mid", "near") == 72
+    assert 50 <= scoring.learner_score(86.0, 0.62, "mid", "mismatch") <= 70
+    assert scoring.learner_score(40.0, 0.2, "low", None) == 40
+    assert scoring.learner_score(None, 0.708, None, None, "mismatch") == 12
+    assert scoring.learner_score(None, None, None, None, "no_speech") is None

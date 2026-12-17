@@ -100,3 +100,18 @@ def test_refs_file_matches_candidate_order_when_present():
         toks = key.split(" ")
         n = sum(len(recheck._POOL[t.split(":")[0]]) - 1 for t in toks if jamo.is_scorable(t))
         assert all(len(x) == n for x in st)
+
+
+def test_scan_near_signal_only_for_table_sentences():
+    """BAND 12-17: 기준표 문장에서 점수가 tau_mid 를 넘으면 글자를 안 짚어도 띠 상한 신호(near)."""
+    p = recheck.load_params()
+    text = "머리가 아파요."
+    toks = jamo.text_to_tokens(text)
+    a, s = _random_lp(toks, seed=1), _random_lp(toks, seed=2)
+    phones = [{"t0": 0.1 * i, "t1": 0.1 * i + 0.1} for i in range(sum(1 for t in toks if jamo.is_scorable(t)))]
+    n = len(recheck.candidate_scores(a, s, toks, dataclasses.replace(p, refs=None))[1])
+    rf = dataclasses.replace(_refs_for(toks, n, 1e9), tau_mid=-1e9)
+    out, near = recheck.scan(a, s, toks, text, phones, dataclasses.replace(p, refs=rf))
+    assert out == [] and near is True
+    out, near = recheck.scan(a, s, toks, text, phones, dataclasses.replace(p, refs=None, tau=1e9))
+    assert out == [] and near is False
