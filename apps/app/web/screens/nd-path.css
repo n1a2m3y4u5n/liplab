@@ -190,3 +190,15 @@ html[data-reduce-motion="true"] .npm-cover { display: none; }
 .nst-lesson__ok svg { width: 20px; height: 20px; }
 .nst-lesson:disabled { color: var(--n-ink-sub); cursor: default; }
 @media (max-width: 599.98px) { .nst-stairs .npl-stair.is-passed:not(.is-me) .nst-stair__n { display: none; } }
+
+/* ───── PRACT3: 연습 ①②③④ 단계 화면(cell-stage.js) ───── */
+/* 해당 없음 단계(② 1·6단계): 흐린 점선 막대. 눌러도 빈 화면 없이 한 줄 + 가까운 단계 단추 */
+.nst-stairs .npl-stair.is-na .npl-stair__body { background: var(--n-screen); color: var(--n-ink-sub); outline: 2px dashed #D0D5DD; outline-offset: -2px; }
+.nst-stairs .npl-stair.is-na:not(.is-on) .npl-stair__body { opacity: 0.55; }
+.nst-na { margin: 0; color: var(--n-ink); word-break: keep-all; }
+/* 단계 바꿀 때 선택 테두리가 옮겨 가는 동안: 진짜 테두리는 숨기고 떠 있는 테두리만 */
+.nst-ring { display: block; box-shadow: inset 0 0 0 4px var(--n-blue); will-change: transform; }
+.nst-stairs .npl-stair.is-on .npl-stair__body.is-ringing { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .nst-ring { display: none; } }
+.npa-sub--top { margin-top: 4px; }
+.nst-na-go { margin-top: 14px; }

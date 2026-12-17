@@ -1,10 +1,12 @@
-// 단계 고르기 안쪽 화면 — 연습 탭(#/practice/stages?t=listen)·놀이 탭(#/play/stages?g=quiz)이 같이 쓴다.
+// 단계 고르기 안쪽 화면 — 연습 탭 ①②③④(#/practice/stages?c=1..4, cell-stage.js)·듣기(?t=listen)·상황 대화(?t=talk)·놀이 탭(#/play/stages?g=quiz)이 같이 쓴다.
+// PRACT3: 단계는 연습 탭이 아니라 이 화면 안의 계단에서 고른다. 계단을 누르면 선택 테두리가 옮겨 가고 아래 내용이 교차 전환(200ms, 움직임 줄이기면 없음).
 // 틀은 이번 주 랭킹전 입구(rank-entry.js)와 같다: 옆 메뉴 없는 전체 화면, 왼쪽 연한 파란 판에 큰 이름과 1~6단계 계단 막대
 // (낮은 단계 → 높은 단계로 높아짐, 지금 단계는 진한 막대 위 얼굴), 오른쪽 흰 판에 고른 단계 이름·소주제 칩·안내 두 줄·시작 단추.
 // 듣기는 '자동 섞기'가 기본(그 단계 소리 짝을 섞어 8문제). 칩으로 짝 하나만 고를 수도 있다. 보던 단계·짝은 주소(&n=4&p=L4-1)에 남는다.
 // 상황 대화도 같은 '소주제 고르기' 칩: '자동 추천'(기본, 안 해 본 곳·덜 한 곳 위주) + 장소 칩 전부. 고른 장소는 주소(&pl=hospital)에 남는다.
 import { nButton, nPick, nIcon, esc } from '../nd.js';
-import { haptic } from '../motion.js';
+import { haptic, reducedMotion } from '../motion.js';
+import { cellStageHtml } from './cell-stage.js';
 import { THEMES, GAMES, rememberPick, ladderOf, ROWS6, listenLessons, wrongItems, passLine, mapOf } from '../curriculum.js';
 import { pairDone } from '../learner.js';
 import { stageInfo, stageArt, autoPlace, talkPlaces } from './curr-parts.js';
@@ -17,8 +19,8 @@ export const nd = true;
 export const layout = 'focus';
 
 let st = null;
-/** 옛 유형 단계(n) → 지도 칸 id. 0 = 단계 없이 들어왔을 때 */
-const TO_MAP = {
+/** 옛 유형 단계(n) → 칸 id(옛 주소 ?t=lips·speak&n= 를 ②·④ 단계 화면의 그 단계로). 0 = 단계 없이 들어왔을 때 */
+const TO_CELL = {
   lips: { 0: 's4.lips', 1: 's2.lips', 2: 's4.lips', 3: 's5.lips' },
   speak: { 0: 's1.speak', 1: 's1.speak', 2: 's1.speak', 3: 's1.speak', 4: 's2.speak', 5: 's5.speak' },
 };
@@ -96,14 +98,23 @@ function html() {
   });
 }
 
+/** 연습 ①②③④ 단계 화면(?c=1..4). 옛 ?t=lips·speak 도 ②·④로(CURR6 의 지도 넘김을 되돌림) */
+function cellState(ctx, play) {
+  if (play) return null;
+  const q = ctx?.query; const t = q?.get('t');
+  let col = Number(q?.get('c')); let open = Number(q?.get('n')) || null;
+  if (!(col >= 1 && col <= 4) && TO_CELL[t]) { const id = TO_CELL[t][open || 0] || TO_CELL[t][0]; col = t === 'lips' ? 2 : 4; open = q.get('n') ? Number(id.slice(1, 2)) : null; }
+  if (!(col >= 1 && col <= 4)) return null;
+  return { cell: true, col, open: open >= 1 && open <= 6 ? open : null, pick: q?.get('p') || '', back: '#/practice' };
+}
+
 export function render(ctx) {
   const play = isPlay(ctx);
+  const cs = cellState(ctx, play);
+  if (cs) { migrateReview(); applyLearning(); st = cs; return `<div id="nst-slot">${cellStageHtml(st).html}</div>`; }
   const key = ctx?.query?.get(play ? 'g' : 't');
   const def = play ? GAMES[key] : THEMES[key];
   if (!def) { st = { bad: play ? '#/play' : '#/practice' }; return '<div class="n-page"></div>'; }
-  // CURR6: 독화·말하기 단계 화면은 내 길 지도(6단계 × 4칸)와 겹쳐 지도의 해당 칸으로 보낸다(예전 주소·링크는 그대로 동작).
-  // 듣기(소주제 칩·자동 섞기)와 상황 대화(장소 고르기)는 지도에 없는 고르기라 이 화면을 그대로 쓴다.
-  if (!play && TO_MAP[key]) { const n = Number(ctx.query.get('n')); st = { bad: `#/practice/map?c=${TO_MAP[key][n] || TO_MAP[key][0]}` }; return '<div class="n-page"></div>'; }
   if (!play) { migrateReview(); applyLearning(); }
   st = {
     key, play, back: play ? '#/play' : '#/practice',
@@ -118,6 +129,11 @@ export function render(ctx) {
 
 /** 보던 단계·고른 짝을 주소에 남긴다(화면을 다시 그리지 않게 replaceState) */
 function markUrl() {
+  if (st.cell) {
+    if (!location.hash.startsWith('#/practice/stages')) return;
+    try { history.replaceState(history.state, '', `#/practice/stages?c=${st.col}${st.open ? `&n=${st.open}` : ''}${st.pick ? `&p=${encodeURIComponent(st.pick)}` : ''}`); } catch { /* 막힌 환경 */ }
+    return;
+  }
   const base = st.play ? `#/play/stages?g=${st.key}` : `#/practice/stages?t=${st.key}`;
   const p = st.key === 'listen' && st.pair && st.pair !== 'mix' && st.pair !== 'wrong' ? `&p=${st.pair}` : st.key === 'talk' && st.pick !== 'auto' ? `&pl=${st.pick}` : '';
   if (!location.hash.startsWith(base.split('?')[0])) return;
@@ -126,16 +142,35 @@ function markUrl() {
 
 export function mount(root) {
   if (st?.bad) { location.replace(st.bad); return () => {}; }
-  rememberPick(st.play ? 'play' : 'practice', st.key);
+  if (!st.cell) rememberPick(st.play ? 'play' : 'practice', st.key);
   const slot = root.querySelector('#nst-slot');
-  const redraw = (focusSel) => { slot.innerHTML = html(); markUrl(); if (focusSel) slot.querySelector(focusSel)?.focus({ preventScroll: true }); };
+  const paint = () => (st.cell ? cellStageHtml(st).html : html());
+  const redraw = (focusSel) => { slot.innerHTML = paint(); markUrl(); if (focusSel) slot.querySelector(focusSel)?.focus({ preventScroll: true }); };
+  /** 단계 바꾸기: 선택 테두리가 새 막대로 옮겨 가고(FLIP), 오른쪽(폰은 아래) 내용은 교차 전환 200ms */
+  const switchStage = (n) => {
+    const reduced = reducedMotion();
+    const oldOn = slot.querySelector('.nst-stairs .npl-stair.is-on .npl-stair__body');
+    const oldSide = slot.querySelector('.npl-start__side');
+    const from = !reduced && oldOn ? oldOn.getBoundingClientRect() : null;
+    const ghost = !reduced && oldSide ? stageGhost(oldSide) : null;
+    st.open = n; if (st.cell) st.pick = '';
+    redraw(`.nst-stairs [data-stage="${n}"]`);
+    if (reduced) return;
+    const side = slot.querySelector('.npl-start__side');
+    side?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    if (ghost) { document.body.appendChild(ghost); const a = ghost.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }); if (a) a.onfinish = () => ghost.remove(); else ghost.remove(); }
+    const now = slot.querySelector('.nst-stairs .npl-stair.is-on .npl-stair__body');
+    if (from && now) ringMove(now, from);
+  };
   const onClick = (e) => {
-    const bar = e.target.closest('.nst-stairs [data-stage]');
-    if (bar) { st.open = Number(bar.dataset.stage); haptic('select'); redraw(`.nst-stairs [data-stage="${st.open}"]`); return; }
+    const bar = e.target.closest('.nst-stairs [data-stage]') || e.target.closest('[data-jump]');
+    if (bar) { e.preventDefault(); haptic('select'); switchStage(Number(bar.dataset.stage || bar.dataset.jump)); return; }
     const les = e.target.closest('[data-lesson]');
+    if (les && !les.disabled && st.cell) { st.pick = les.dataset.lesson; haptic('select'); redraw(`[data-lesson="${CSS.escape(st.pick)}"]`); return; }
     if (les && !les.disabled) { st.pair = les.dataset.lesson; haptic('select'); redraw(`[data-lesson="${st.pair}"]`); return; }
     const go = e.target.closest('[data-go]');
     // 내가 칩으로 고른 짝은 추천보다 앞선다(24시간, 예전 듣기 단원 화면과 같은 규칙)
+    if (go && st.cell && go.dataset.pin) pinPair(go.dataset.pin);
     if (go && st.key === 'listen' && st.pair && st.pair !== 'mix' && st.pair !== 'wrong' && !(go.getAttribute('href') || '').includes('mix=')) pinPair(st.pair);
   };
   const onPick = (e) => {
@@ -147,4 +182,27 @@ export function mount(root) {
   slot.addEventListener('click', onClick);
   slot.addEventListener('n-pick', onPick);
   return () => { slot.removeEventListener('click', onClick); slot.removeEventListener('n-pick', onPick); };
+}
+
+/** 바뀌기 전 오른쪽 판을 그 자리에 덮어 두는 복사본(교차 전환용, 누를 수 없음) */
+function stageGhost(side) {
+  const r = side.getBoundingClientRect(); if (!r.width || !r.height) return null;
+  const g = side.cloneNode(true);
+  g.removeAttribute('id'); g.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+  g.setAttribute('aria-hidden', 'true'); g.inert = true;
+  const cs = getComputedStyle(side);
+  Object.assign(g.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', zIndex: '5', pointerEvents: 'none', background: cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? 'var(--n-screen, #fff)' : cs.backgroundColor, boxSizing: 'border-box', overflow: 'hidden' });
+  return g;
+}
+/** 선택 테두리 옮기기: 새 막대 위에 같은 테두리를 띄워 옛 막대 자리에서 미끄러져 오게 한다(transform 만) */
+function ringMove(to, from) {
+  const r = to.getBoundingClientRect(); if (!r.width || !from.width) return;
+  const ring = document.createElement('span'); ring.className = 'nst-ring'; ring.setAttribute('aria-hidden', 'true');
+  Object.assign(ring.style, { borderRadius: getComputedStyle(to).borderRadius, position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, transformOrigin: '0 0', pointerEvents: 'none', zIndex: '6' });
+  document.body.appendChild(ring);
+  const dx = from.left - r.left; const dy = from.top - r.top; const sx = from.width / r.width; const sy = from.height / r.height;
+  to.classList.add('is-ringing');
+  const a = ring.animate?.([{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  const done = () => { ring.remove(); to.classList.remove('is-ringing'); };
+  if (a) a.onfinish = done; else done();
 }
