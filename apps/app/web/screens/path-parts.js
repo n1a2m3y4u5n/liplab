@@ -40,10 +40,13 @@ export function rowChips(map, { on = map.curRow, link = false } = {}) {
 }
 
 /** 오늘 탭 '내 길' 줄: 제목(내 길 · 3단계 자음) + 전체 지도 › + 6칸(누르면 지도) */
-export function pathRow(map = loadMap(), { title = '내 길', on } = {}) {
+export function pathRow(map = loadMap(), { title = '내 길', on, count = false } = {}) {
   const r = map.rows[(on || map.curRow) - 1];
+  // count: 오늘 탭 모양(TODAY2) — 제목 그대로('내 길 · 듣기'), 오른쪽은 '6단계 중 3단계'(누르면 지도)
+  const h = count ? esc(title) : `${esc(title)} · ${r.n}단계 ${esc(r.name)}`;
+  const more = count ? `<span class="sr-only">내 길 지도, </span>${map.rows.length}단계 중 ${r.n}단계` : '전체 지도<span aria-hidden="true"> ›</span>';
   return `<section class="npa-path" aria-labelledby="npa-path-h">
-    <div class="npa-path__top"><h2 class="npa-path__h" id="npa-path-h">${esc(title)} · ${r.n}단계 ${esc(r.name)}</h2><a class="npa-more" href="#/practice/map">전체 지도<span aria-hidden="true"> ›</span></a></div>
+    <div class="npa-path__top"><h2 class="npa-path__h" id="npa-path-h">${h}</h2><a class="npa-more" href="#/practice/map">${more}</a></div>
     ${rowChips(map, { on: r.n, link: true })}
   </section>`;
 }

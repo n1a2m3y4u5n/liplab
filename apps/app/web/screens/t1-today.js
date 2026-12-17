@@ -1,7 +1,7 @@
 // T1 · 오늘 (피그마 '오늘' 페이지 확정 화면)
 // 오늘 연습 하나를 크게, 옆에 더 하고 싶을 때 네 줄, 아래에 이번 주와 소리 지도 선명도.
 // 상황: 보통 · 기록이 없을 때(?state=empty) · 인터넷이 끊겼을 때(?state=offline) · 오늘 연습을 마쳤을 때(?state=done)
-import { nHead, nButton, nWeek, nSoundWave, nIcon, esc, openRead } from '../nd.js';
+import { nHead, nIcon, esc, openRead } from '../nd.js';
 import { dayText } from '../review-store.js';
 import { cachedNotices, fetchNotices, readIds, markRead, noticeDate, noticeBodyHtml, noticeImageUrl } from '../notices-store.js';
 import { USER, TODAY } from '../data.js';
@@ -9,7 +9,7 @@ import { say, stop as stopTts, preload } from '../tts-play.js';
 import { applyLearning, sessionToday, migrateReview } from '../learn-store.js';
 import { severeStep, eyesFirst, todayPair } from '../learner.js';
 import { vibrationFor } from '../nd-listen.js';
-import { hapticPattern } from '../motion.js';
+import { hapticPattern, reducedMotion } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
 import { toast } from '../components.js';
 import { feedbackBox, mountFeedbackBox } from '../feedback-ui.js';
@@ -19,6 +19,9 @@ import { hasNewAnswer } from '../feedback-store.js';
 import { todayBoard } from '../today-rank.js';
 import { serverRank, fetchBoard, flushRounds, RANK_EVENT } from '../rank-server.js';
 import { firstDay, beforeCount } from '../today-week.js';
+import { planCard, bumpRot, newlyDone } from '../today-plan.js';
+import { pathRow, loadMap } from './path-parts.js';
+import { ROUTE_MAP } from '../routes.js';
 
 export const nd = true;
 
@@ -138,37 +141,101 @@ const TICKETS = 'liplab.today.tickets';
 const owner = () => String(authClient.getCachedSession().user?.id ?? '');
 const savedTickets = () => { try { const v = JSON.parse(localStorage.getItem(TICKETS) || 'null'); return v && v.owner === owner() ? v.list : []; } catch { return []; } };
 const saveTickets = (list) => { try { localStorage.setItem(TICKETS, JSON.stringify({ owner: owner(), list: list.map(({ id, status, updatedAt }) => ({ id, status, updatedAt })) })); } catch { /* 못 적으면 다음에 다시 받는다 */ } };
-const answerLine = () => (!isExhibit() && authClient.getCachedSession().authenticated && hasNewAnswer(savedTickets())
-  ? `<a class="nt-answer" href="#/help/contact?tab=mine">${nIcon('inquiry')}<span class="nt-answer__t">문의에 답이 왔어요</span><span class="fb-dot" aria-hidden="true"></span>${nIcon('more', { cls: 'nt-answer__more' })}</a>` : '');
+// '문의에 답이 왔어요'는 문의하기 타일의 점과 주소(?tab=mine)로 옮겼다(TODAY2, tilesHtml)
 let shownNotices = []; // 이 화면에 보이는 공지(서버에서 새로 받으면 바뀐다)
 
-function body(state) {
+/* ───────── TODAY2 새 구조(피그마 '11 구조 안' today-phone·today-pc) ─────────
+ * 맨 위 코치 추천(오늘 할 3개, today-plan.js) → 코치와 상담·문의하기 타일 → 내 길 줄(path-parts.js pathRow) → 이번 주(A안) → 리그.
+ * PC: 왼쪽 열(코치 추천·내 길·이번 주), 오른쪽 열(상담·문의·리그). 폰: 한 줄, 리그는 맨 아래.
+ * 예전 오늘 탭 기능은 그대로 둔다: 인터넷 끊김 줄(맨 위), 문의 답 알림(문의하기 타일의 점), 공지사항·의견 보내기(폰은 리그 위, PC는 오른쪽 열 리그 아래). */
+// AI 코치 화면(COACH 탭)이 들어오기 전에는 타일을 숨긴다('준비 중' 화면 없음). 경로(#/coach)가 생기면 저절로 보인다.
+// liplab.qa.coachTile=1 은 캡처 확인용(그림과 나란히 볼 때만)
+const HAS_COACH = () => { if (ROUTE_MAP.has('/coach')) return true; try { return localStorage.getItem('liplab.qa.coachTile') === '1'; } catch { return false; } };
+const CHECK = (cls) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.6L9.6 18.2L20.4 6" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ART_COACH = '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="3" y="6" width="22" height="15" rx="5" fill="var(--n-blue-soft)"/><rect x="13" y="16" width="24" height="16" rx="5" fill="var(--n-ink)"/></svg>';
+const ART_MAIL = '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="4" y="8" width="32" height="24" rx="4" fill="var(--n-blue-soft)"/><path d="M6 11L20 21.5L34 11" stroke="var(--n-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV = '<svg class="nt2-tile__go" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+let plan = null; // 마지막으로 그린 코치 추천 값(바꾸기·모션에서 쓴다)
+function planInner(c) {
+  if (!c.items.length) return '<p class="nt2-why">추천할 칸이 없어요. 내 길 지도에서 골라 주세요.</p>';
+  const why = c.allDone ? `오늘 추천 ${c.items.length}개를 다 했어요` : c.why;
+  return `<p class="nt2-why">${esc(why)}</p><ol class="nt2-rows">${c.items.map((x, i) => {
+    const said = `${i + 1}. ${x.name}${x.done ? ', 오늘 했어요' : x.right ? `, ${x.right}` : ''}`;
+    return `<li><a class="nt2-row${x.done ? ' is-done' : ''}${x.next ? ' is-next' : ''}" href="${esc(x.href || '#/practice/map')}" data-plan="${esc(x.id)}" aria-label="${esc(said)}"><span class="nt2-row__n num" aria-hidden="true">${i + 1}</span><span class="nt2-row__t" aria-hidden="true">${esc(x.name)}</span><span class="nt2-row__r num" aria-hidden="true">${x.done ? CHECK('nt2-ok') : esc(x.right)}</span></a></li>`;
+  }).join('')}</ol>`;
+}
+function planCardHtml() {
+  try { plan = planCard(); } catch { plan = { items: [], why: '', allDone: false }; }
+  const swap = plan.items.length > 1 ? '<button type="button" class="nt2-swap" data-swap aria-label="추천 순서 바꾸기">바꾸기<span aria-hidden="true"> ›</span></button>' : '';
+  return `<section class="nt2-card nt2-plan" aria-labelledby="nt2-plan-h"><div class="nt2-top"><h2 class="nt2-h" id="nt2-plan-h">코치 추천</h2>${swap}</div><div class="nt2-plan__body">${planInner(plan)}</div></section>`;
+}
+function tilesHtml() {
+  const ans = !isExhibit() && authClient.getCachedSession().authenticated && hasNewAnswer(savedTickets());
+  const coach = HAS_COACH() ? `<a class="nt2-tile" href="#/coach"><span class="nt2-tile__ic">${ART_COACH}</span><span class="nt2-tile__t">코치와 상담</span>${CHEV}</a>` : '';
+  const inq = `<a class="nt2-tile${ans ? ' has-answer' : ''}" href="${ans ? '#/help/contact?tab=mine' : '#/help/contact'}"${ans ? ' aria-label="문의하기, 문의에 답이 왔어요"' : ''}><span class="nt2-tile__ic">${ART_MAIL}</span><span class="nt2-tile__t">문의하기${ans ? '<span class="fb-dot" aria-hidden="true"></span>' : ''}</span>${CHEV}</a>`;
+  return `<div class="nt2-tiles${coach ? '' : ' is-one'}">${coach}${inq}</div>`;
+}
+function pathHtml() {
+  try { return pathRow(loadMap(), { title: '내 길 · 듣기', count: true }); } catch { return ''; }
+}
+function weekHtml(state) {
   const empty = state === 'empty';
   const week = empty ? USER.week.map((d) => ({ ...d, state: d.state === 'done' ? 'none' : d.state })) : USER.week;
-  // 시작하기 전 날(가입 전)은 '못 한 날(✕)'이 아니라 빈 칸. 전시판은 예시 그대로
+  // 시작하기 전 날(가입 전)은 회색 칸. 전시판은 예시 그대로
   const before = isExhibit() ? 0 : beforeCount(week.map((d) => d.state), firstDay(authClient.getCachedSession().user?.id));
-  const days = week.map((d, i) => (i < before && d.state !== 'done' ? { ...d, before: true } : d));
+  const now = week.findIndex((d) => d.today || d.state === 'today');
   const count = empty ? 0 : USER.weekDays;
+  const goal = count >= USER.goalDays ? '목표를 채웠어요' : `목표 ${USER.goalDays}일`;
+  const cells = week.map((d, i) => {
+    const done = d.state === 'done'; const today = i === now; const pre = i < before && !done;
+    const kind = done ? 'is-done' : pre ? 'is-before' : 'is-open';
+    const say = `${d.label}요일${today ? '(오늘)' : ''} ${done ? '했어요' : pre ? '시작 전' : now >= 0 && i > now ? '아직이에요' : today ? '아직 안 했어요' : '안 했어요'}`;
+    return `<li class="nt2-day${today ? ' is-today' : ''}" aria-label="${esc(say)}"><span class="nt2-day__l" aria-hidden="true">${today ? '오늘' : esc(d.label)}</span><span class="nt2-day__b ${kind}" aria-hidden="true">${done ? CHECK('nt2-dck') : ''}</span></li>`;
+  }).join('');
+  return `<section class="nt2-card nt2-week" aria-labelledby="nt2-week-h"><div class="nt2-top"><h2 class="nt2-h" id="nt2-week-h">이번 주에 ${count}일 했어요</h2><span class="nt2-goal">${goal}</span></div><ol class="nt2-days">${cells}</ol></section>`;
+}
 
-  return `<div class="n-page nt-page" data-state="${state}">
+function body(state) {
+  return `<div class="n-page nt-page nt2" data-state="${state}">
     <div class="nt-top">
       ${nHead({ title: '오늘', me: true })}
       ${state === 'offline' ? `<div class="nt-notice" role="status">${nIcon('alert')}<span>인터넷이 끊겼어요</span><button type="button" id="nt-retry">다시 연결</button></div>` : ''}
-      ${answerLine()}
     </div>
-    <div class="nt-cols">
-    <div class="nt-col nt-col--a">
-    <section class="n-card nt-today is-rank" aria-label="이번 주 랭킹전">
-      <div class="nt-today__act">${rankRow(state)}</div>
-    </section>
-    <section class="nt-week"><div class="nt-line"><h2 class="n-t-body-b">이번 주에 ${count}일 했어요</h2><span class="n-t-sub n-c-sub">${count >= USER.goalDays ? '목표를 채웠어요' : `목표 ${USER.goalDays}일`}</span></div>${nWeek(days)}</section>
-    </div>
-    <div class="nt-col nt-col--b">
-      ${cachedNotices().length ? `<section class="nt-box nt-notices" aria-label="공지사항">${noticeBox(cachedNotices())}</section>` : `<section class="nt-box nt-notices" aria-label="공지사항" aria-busy="true" data-skel>${noticeSkel()}</section>`}
-      ${feedbackBox()}
-    </div>
+    <div class="nt2-cols">
+      <div class="nt2-col nt2-col--a">
+        ${planCardHtml()}
+        ${pathHtml()}
+        ${weekHtml(state)}
+      </div>
+      <div class="nt2-col nt2-col--b">
+        ${tilesHtml()}
+        <section class="n-card nt-today is-rank nt2-league" aria-label="이번 주 랭킹전">
+          <div class="nt-today__act">${rankRow(state)}</div>
+        </section>
+        ${cachedNotices().length ? `<section class="nt-box nt-notices" aria-label="공지사항">${noticeBox(cachedNotices())}</section>` : `<section class="nt-box nt-notices" aria-label="공지사항" aria-busy="true" data-skel>${noticeSkel()}</section>`}
+        ${feedbackBox()}
+      </div>
     </div>
   </div>`;
+}
+
+/* 모션(피그마 13 '모션 메모'): 코치 추천 3줄 차례 등장 · 끝낸 줄 체크 팝 · 이번 주 오늘 칸 체크 팝.
+ * 오늘 탭은 위아래로 움직이면 화면이 들썩여 보인다(12-15 흔들림 고침) → 제자리 opacity·scale만. 움직임 줄이기면 아무것도 안 함 */
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'; // motion.css --mo-ease-out
+const POP = [{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.7 }, { opacity: 1, transform: 'scale(1)' }];
+function todayMotion(root, { rows = true } = {}) {
+  const c = plan; if (!c) return;
+  const pops = newlyDone(c.items.filter((x) => x.done).map((x) => x.id), !!root.querySelector('.nt2-day.is-today .nt2-dck'));
+  if (reducedMotion()) return;
+  const list = [...root.querySelectorAll('.nt2-row')];
+  if (rows) list.forEach((el, i) => el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 60 + i * 70, easing: EASE, fill: 'backwards' }));
+  const after = rows ? 60 + list.length * 70 + 120 : 0;
+  for (const id of pops.ids) {
+    const ok = list.find((a) => a.dataset.plan === id)?.querySelector('.nt2-ok');
+    ok?.animate?.(POP, { duration: 320, delay: after, easing: EASE, fill: 'backwards' });
+  }
+  if (pops.week) root.querySelector('.nt2-day.is-today .nt2-dck')?.animate?.(POP, { duration: 320, delay: after + 80, easing: EASE, fill: 'backwards' });
 }
 
 function stateOf(ctx) {
@@ -195,6 +262,12 @@ export function mount(root, ctx) {
       return;
     }
     if (e.target.closest('#nt-retry')) { redraw(); return; }
+    if (e.target.closest('[data-swap]')) { // 바꾸기: 코치 대화가 붙기 전까지는 추천 순서를 돌린다(카드 안만 다시 그림)
+      bumpRot();
+      const host = root.querySelector('.nt2-plan__body');
+      if (host) { try { plan = planCard(); } catch { return; } host.innerHTML = planInner(plan); todayMotion(root); }
+      return;
+    }
     const q = e.target.closest('[data-notice]');
     if (q) { openNotice(q.dataset.notice); return; }
     if (e.target.closest('[data-allnotices]')) openList();
@@ -229,7 +302,7 @@ export function mount(root, ctx) {
     });
     if (focusId) [...o.win.querySelectorAll('[data-notice]')].find((b) => b.dataset.notice === focusId)?.focus({ preventScroll: false });
   };
-  const redraw = () => { root.innerHTML = body(stateOf(ctx)); };
+  const redraw = () => { root.innerHTML = body(stateOf(ctx)); todayMotion(root); };
   const paintNotices = (items = cachedNotices()) => {
     const box = root.querySelector('.nt-notices'); if (!box) return;
     box.hidden = !items.length;
@@ -264,7 +337,7 @@ export function mount(root, ctx) {
     listTickets().then((list) => {
       const had = hasNewAnswer(savedTickets());
       saveTickets(list || []);
-      if (alive && !had && hasNewAnswer(list || []) && !root.querySelector('.nt-answer')) toast('문의에 답이 왔어요. 나 > 문의에서 볼 수 있어요', { icon: 'info' });
+      if (alive && !had && hasNewAnswer(list || []) && !root.querySelector('.nt2-tile.has-answer')) toast('문의에 답이 왔어요. 나 > 문의에서 볼 수 있어요', { icon: 'info' });
     }).catch(() => {});
   }
   // 랭킹전 순위판: 서버 값이 새로 오면 이 칸만 바꾼다(같으면 그대로 → 흔들림 없음)
@@ -278,6 +351,7 @@ export function mount(root, ctx) {
     flushRounds().then(() => fetchBoard('lipread', 'this')).catch(() => { /* 못 받으면 기기 값 그대로 */ });
   }
   root.addEventListener('click', onClick);
+  try { todayMotion(root); } catch { /* 모션 없이 계속 */ }
   window.addEventListener('online', redraw);
   window.addEventListener('offline', redraw);
   return () => {
