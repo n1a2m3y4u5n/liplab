@@ -64,7 +64,7 @@ for (const [w, h, tag] of [[390, 844, 'phone'], [1440, 900, 'pc']]) {
   await tile(page, ans).click();
   await page.waitForTimeout(400);
   await shot(page, `${tag}-c-right`);
-  must(/통과 기록/.test(await page.locator('.lq-note').innerText().catch(() => '')), `${tag}: ③ 맞힘 안내가 없다`);
+  must(/기록에 남겨요/.test(await page.locator('.lq-note').innerText().catch(() => '')), `${tag}: ③ 맞힘 안내가 없다`);
   // 기록 확인
   const rec = await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem('liplab.r5.learn.v1') || '{}');

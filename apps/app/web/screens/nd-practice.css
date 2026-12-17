@@ -137,7 +137,7 @@ html:is([data-text-scale], [data-big-text]) .lq-step > span { overflow: visible;
 .lq-face.is-noface .n-face, .lq-face.is-noface .n-facebox__cv { display: none; }
 .lq-face.is-noface .n-facebox__fail { top: 50%; transform: translateY(-50%); color: var(--n-ink); font-weight: 700; }
 /* ②에서 앞서 틀린 보기: 흐리게(다시 고를 수는 있다) */
-.lq .n-answer.is-dim:not(.is-wrong) { opacity: 0.45; }
+.lq .n-answer.is-dim:not(.is-wrong) { opacity: 0.3; }
 /* 고른 뒤 안내 한 줄 + 주 단추 */
 .lq-act { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .lq-act[hidden] { display: none; }
@@ -145,6 +145,26 @@ html:is([data-text-scale], [data-big-text]) .lq-step > span { overflow: visible;
 .lq-act[data-tone='wrong'] .lq-note { background: color-mix(in srgb, var(--n-point) 9%, var(--n-screen)); color: color-mix(in srgb, var(--n-point) 72%, var(--n-ink)); }
 .lq-act[data-tone='right'] .lq-note { background: color-mix(in srgb, var(--n-right-bg) 60%, var(--n-screen)); color: color-mix(in srgb, var(--n-right) 70%, var(--n-ink)); }
 @media (min-width: 600px) { .lq-act { margin-top: 20px; gap: 16px; } }
+/* 모션(IMPL-common '모션' 듣기 항목). transform·opacity 만, 움직임 줄이기(html.mo-rm)면 모두 끄고 최종 모습만 */
+html:not(.mo-rm) .lq .n-player:has(.n-round.is-playing) .n-lwave__in { transform-origin: 50% 50%; animation: lq-swell 320ms var(--mo-ease-move) infinite alternate; } /* 재생 중에만 물결이 출렁 */
+@keyframes lq-swell { from { transform: scaleY(0.94); } to { transform: scaleY(1.04); } }
+html:not(.mo-rm) .lq .n-answer.is-wrong { animation: lq-wrong var(--mo-shake) linear; } /* 좌우 6px 한 번(빨강 번짐은 답 칸 파도) */
+@keyframes lq-wrong { 20% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
+html:not(.mo-rm) .lq .n-answer.is-right { animation: lq-pop 220ms var(--mo-ease-out); } /* 0.96 → 1 팝(체크는 색연필 O 그리기) */
+@keyframes lq-pop { from { transform: scale(0.96); } }
+html:not(.mo-rm) .lq .n-answer.is-dim:not(.is-wrong) { animation: lq-dim var(--mo-dim) var(--mo-ease-out) both; }
+@keyframes lq-dim { from { opacity: 1; } to { opacity: 0.3; } }
+/* ①→② 소리 판 자리에 얼굴이 떠오르고(같은 자리·같은 높이), ③에서 소리 판이 다시 떠오른다 */
+html:not(.mo-rm) .lq-face { animation: lq-in var(--mo-route-in) var(--mo-ease-out) both; }
+html:not(.mo-rm) .lq[data-phase='retest'] #lq-player { animation: lq-in var(--mo-route-in) var(--mo-ease-out) both; }
+@keyframes lq-in { from { opacity: 0; transform: scale(0.98); } }
+/* 단계 칩: 지금 칩의 파랑이 왼쪽부터 차오르고, 지난 칩에 체크가 그려진다 */
+.lq-step { position: relative; isolation: isolate; overflow: hidden; }
+.lq-step.is-now { background: var(--n-screen); }
+.lq-step.is-now::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--n-blue); box-shadow: inset 0 -3px 0 var(--n-raise-blue-edge); }
+html:not(.mo-rm) .lq-step.is-now::before { transform-origin: 0 50%; animation: mo-grow-x var(--mo-tab) var(--mo-ease-out) both; }
+html:not(.mo-rm) .lq-step.is-done .lq-step__ok path { stroke-dasharray: 26; animation: lq-draw var(--mo-tab) var(--mo-ease-out) 80ms both; }
+@keyframes lq-draw { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
 
 /* ---------- 한 화면 맞추기: 태블릿·PC·폰 가로만(폰 세로는 내려서 본다). 글자 200%는 글자가 먼저라 넘치면 스크롤 ---------- */
 @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {

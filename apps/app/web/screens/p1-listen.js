@@ -38,7 +38,7 @@ const tags = (items, i = 0) => {
 
 /* ───────── 듣기 힌트 흐름(LISTENHINT, 12-17): ① 소리만 → 틀리면 ② 입 모양 힌트 → ③ 소리만 다시 ─────────
    ① 맞으면 바로 다음. 틀리면 '입 모양 힌트 보기' → ② 실시간 3D 얼굴과 함께 듣기(앞서 틀린 보기는 흐리게) →
-   맞히면 ③ 소리만 다시 → 맞으면 '통과 기록에 들어가요', 또 틀리면 정답을 보여 주고 다음.
+   맞히면 ③ 소리만 다시 → 맞으면 '기록에 남겨요'(통과 계산은 첫 시도만), 또 틀리면 정답을 보여 주고 다음.
    통과 계산은 ① 첫 시도만(curriculum.js 그대로). ③ 결과는 retest 기록으로 따로 남는다(learn-store.js logRetest).
    생활 소리(@…)·소음 구별(L0·L6)처럼 입 모양이 답과 상관없는 문항은 예전처럼 정답을 보여 주고 다음 문제. */
 const NO_LIPS_UNITS = new Set(['L0', 'L6']);
@@ -100,7 +100,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
       const hideAct = () => { act.hidden = true; onGo = null; };
       const setSteps = () => {
         const ol = root.querySelector('.lq-steps'); if (!ol) return;
-        ol.hidden = !hintable(items, idx); ol.dataset.step = phase;
+        ol.hidden = !hintable(items, idx); ol.dataset.step = phase; root.querySelector('.lq').dataset.phase = phase; // 모션: ③에서 소리 판이 다시 떠오름
         const at = STEP_NAMES.findIndex(([k]) => k === phase);
         [...ol.children].forEach((li, i) => {
           li.classList.toggle('is-now', i === at); li.classList.toggle('is-done', i < at);
@@ -193,8 +193,8 @@ export function createListenQuiz({ kind, items, exit, done }) {
           markAnswer(el, ok ? 'right' : 'wrong');
           if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal');
           haptic(ok ? 'ok' : 'err');
-          say(ok ? '소리만으로 맞혔어요. 통과 기록에 들어가요' : `틀렸어요. 정답은 ${it.answer}예요`);
-          setAct(ok ? 'right' : 'wrong', ok ? '소리만으로 맞혔어요 · 통과 기록에 들어가요' : `정답은 ${it.answer} · 다음에 다시 연습해요`, '다음 문제', next);
+          say(ok ? '소리만으로 맞혔어요. 기록에 남겨요' : `틀렸어요. 정답은 ${it.answer}예요`);
+          setAct(ok ? 'right' : 'wrong', ok ? '소리만으로 맞혔어요 · 기록에 남겨요' : `정답은 ${it.answer} · 다음에 다시 연습해요`, '다음 문제', next);
           return;
         }
         // ① 소리만(첫 시도): 통과 계산에 들어가는 답
