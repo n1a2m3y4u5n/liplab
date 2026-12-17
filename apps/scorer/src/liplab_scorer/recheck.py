@@ -59,6 +59,19 @@ class Refs:
     q: float
     sentences: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]
     tau_mid: float | None = None
+    v2: "RefsV2 | None" = None
+
+
+@dataclass(frozen=True)
+class RefsV2:
+    """SCORER3: 세 번째 모델(w2v-BERT) LLR 을 더한 판정. z = w_old·(정렬기 z + 채점기 z) + w_new·새 모델 z + beta·v0.
+    sentences: 토큰 열 키 → (mN, sN). 문턱 tau·tau_mid 는 v2 점수 기준(개발 세트로만 정함)."""
+    tau: float
+    tau_mid: float | None
+    w_old: float
+    w_new: float
+    beta: float
+    sentences: dict[str, tuple[np.ndarray, np.ndarray]]
 
 
 @dataclass(frozen=True)
@@ -80,8 +93,14 @@ def load_refs(path: Path | None = None) -> Refs | None:
     try:
         d = json.loads((path or REFS_PATH).read_text(encoding="utf-8"))
         sents = {k: tuple(np.array(v[f], np.float32) for f in ("mA", "sA", "mS", "sS")) for k, v in d["sentences"].items()}
+        v2 = None
+        if d.get("v2"):
+            e = d["v2"]
+            v2 = RefsV2(float(e["tau"]), float(e["tau_mid"]) if e.get("tau_mid") is not None else None, float(e["w_old"]),
+                        float(e["w_new"]), float(e["beta"]),
+                        {k: (np.array(v["mN"], np.float32), np.array(v["sN"], np.float32)) for k, v in d["sentences"].items() if "mN" in v})
         return Refs(d["version"], float(d["tau"]), float(d["c"]), float(d["beta"]), float(d["lam"]), float(d["q"]), sents,
-                    float(d["tau_mid"]) if d.get("tau_mid") is not None else None)
+                    float(d["tau_mid"]) if d.get("tau_mid") is not None else None, v2)
     except (OSError, ValueError, KeyError):
         return None
 
@@ -91,7 +110,7 @@ def load_params(path: Path | None = None, refs_path: Path | None = None) -> Para
         d = json.loads((path or PARAMS_PATH).read_text(encoding="utf-8"))
         null = {tuple(k.split("|", 1)): tuple(v) for k, v in d["null"].items()}
         refs = load_refs(refs_path)
-        version = d["version"] + (f"+{refs.version}" if refs else "")
+        version = d["version"] + (f"+{refs.version}" if refs else "") + ("+v2" if refs and refs.v2 else "")
         return Params(version, float(d["tau"]), np.array(d["mu"], np.float32), np.array(d["sd"], np.float32), np.array(d["p"], np.float64), null, refs)
     except (OSError, ValueError, KeyError):
         return None
@@ -111,13 +130,16 @@ def _loglik(lp: torch.Tensor, seqs: list[list[int]]) -> np.ndarray:
     return -loss.numpy()
 
 
-def candidate_scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], params: Params) -> tuple[np.ndarray, list[tuple[int, str]]]:
+def candidate_scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], params: Params,
+                     new_lp: torch.Tensor | None = None) -> tuple[np.ndarray, list[tuple[int, str]]]:
     """→ (후보별 판정 점수, [(토큰 자리, 대안 토큰)]). 문장 기준표가 있으면 v1 점수(문턱 refs.tau), 없으면 v0 로짓(문턱 params.tau)."""
-    z, cand, _ = _scores(aligner_lp, scorer_lp, tokens, params)
+    z, cand, _, _ = _scores(aligner_lp, scorer_lp, tokens, params, new_lp)
     return z, cand
 
 
-def _scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], params: Params) -> tuple[np.ndarray, list[tuple[int, str]], float]:
+def _scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], params: Params,
+            new_lp: torch.Tensor | None = None) -> tuple[np.ndarray, list[tuple[int, str]], float, float | None]:
+    """→ (z, 후보, 문턱, 띠 상한 문턱 또는 None). 기준표 문장이면 v1, 새 모델 lp 와 v2 기준이 있으면 v2."""
     base = [jamo.VOCAB[t] for t in tokens]
     seqs = [base]
     meta: list[tuple[int, str, str, bool]] = []
@@ -134,7 +156,7 @@ def _scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str]
             seqs.append(q)
             meta.append((i, tk, f"{kind}:{a}", a in near))
     if not meta:
-        return np.zeros(0), [], params.tau
+        return np.zeros(0), [], params.tau, None
     la_all = _loglik(aligner_lp.float(), seqs)
     ls_all = _loglik(scorer_lp.float(), seqs)
     la = (la_all[1:] - la_all[0]).astype(np.float32)
@@ -164,19 +186,28 @@ def _scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str]
     rf = params.refs
     st = rf.sentences.get(sentence_key(tokens)) if rf else None
     if st is None or len(st[0]) != n:
-        return z, cand, params.tau
+        return z, cand, params.tau, None
     mA, sA, mS, sS = st
-    z1 = (la - mA) / (sA + rf.c) + (ls - mS) / (sS + rf.c) + rf.beta * z
+    old = (la - mA) / (sA + rf.c) + (ls - mS) / (sS + rf.c)
+    tau, tau_mid = rf.tau, rf.tau_mid
+    ns = rf.v2.sentences.get(sentence_key(tokens)) if (rf.v2 is not None and new_lp is not None) else None
+    if ns is not None and len(ns[0]) == n:
+        ln_all = _loglik(new_lp.float(), seqs)
+        ln = (ln_all[1:] - ln_all[0]).astype(np.float32)
+        v = rf.v2
+        z1 = v.w_old * old + v.w_new * (ln - ns[0]) / (ns[1] + rf.c) + v.beta * z
+        tau, tau_mid = v.tau, v.tau_mid
+    else:
+        z1 = old + rf.beta * z
     pm = np.array([z1[pos == p].max() for p in sorted(set(pos.tolist()))])
-    return z1 - rf.lam * float(np.quantile(pm, rf.q)), cand, rf.tau
+    return z1 - rf.lam * float(np.quantile(pm, rf.q)), cand, tau, tau_mid
 
 
-def scan(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], text: str, phones: list[dict], params: Params) -> tuple[list[dict], bool]:
+def scan(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], text: str, phones: list[dict], params: Params,
+         new_lp: torch.Tensor | None = None) -> tuple[list[dict], bool]:
     """→ (recheck 목록, 띠 상한 신호). 상한 신호: 기준표 문장에서 최댓값이 tau_mid 를 넘음(글자는 안 짚어도 '아주 가까워요'는 아님)."""
-    z, cand, tau = _scores(aligner_lp, scorer_lp, tokens, params)
-    rf = params.refs
-    in_table = rf is not None and tau == rf.tau and rf.tau_mid is not None
-    near = bool(in_table and len(z) and float(z.max()) > rf.tau_mid)
+    z, cand, tau, tau_mid = _scores(aligner_lp, scorer_lp, tokens, params, new_lp)
+    near = bool(tau_mid is not None and len(z) and float(z.max()) > tau_mid)
     return _pick(z, cand, tau, tokens, text, phones), near
 
 
@@ -184,7 +215,7 @@ def recheck(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str]
     """점수 없이 '다시 들어 볼 소리' 후보(최대 MAX_OUT개): {"syllable": 글자 순서(0부터), "token": "o:ㅂ", "alt": "o:ㅁ", "t0", "t1"}.
     alt: 그 자리에서 목표 소리 대신 더 잘 맞은 소리(같은 종류). 화면은 '앱에는 ㅂ이 ㅁ처럼 들렸어요'로만 쓴다(점수·확률 없음).
     phones: score_log_probs 가 낸 소리별 구간(채점 가능한 토큰 순서). 문턱을 못 넘으면 빈 목록."""
-    z, cand, tau = _scores(aligner_lp, scorer_lp, tokens, params)
+    z, cand, tau, _ = _scores(aligner_lp, scorer_lp, tokens, params)
     return _pick(z, cand, tau, tokens, text, phones)
 
 
@@ -206,4 +237,4 @@ def enabled() -> bool:
     return os.environ.get("LIPLAB_SCORER_RECHECK", "1").strip().lower() not in ("0", "false", "off", "no")
 
 
-__all__ = ["Params", "Refs", "load_params", "load_refs", "sentence_key", "recheck", "scan", "candidate_scores", "enabled", "MIN_SNR_DB"]
+__all__ = ["Params", "Refs", "RefsV2", "load_params", "load_refs", "sentence_key", "recheck", "scan", "candidate_scores", "enabled", "MIN_SNR_DB"]
