@@ -37,7 +37,7 @@
 .npa-ok svg { width: 22px; height: 22px; }
 .npa-pill { flex: 0 0 auto; padding: 3px 10px; border-radius: 9px; font-size: calc(15px * var(--n-ts)); font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .npa-pill.is-now { background: var(--n-blue); color: var(--n-ink-on); }
-.npa-pill.is-red { background: var(--n-point); color: var(--n-ink-on); }
+.npa-pill.is-red { background: var(--n-point-text); color: var(--n-ink-on); } /* 흰 글자 빨간 알약은 진한 빨강 #C4162A(흰 글자 대비 6.0:1, 사장님 결정 12-17). 그림 속 빨강·틀림 표시는 --n-point 그대로 */
 .npa-pill.is-line { background: var(--n-screen); color: var(--n-blue-text); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF); }
 .npa-pill.is-soon { background: var(--n-screen); color: var(--n-ink-sub); }
 .npa-long { display: none; }
