@@ -8,12 +8,14 @@ import {
 import authClient from './auth-client.js';
 import { api, ensureLearner } from './api-client.js';
 import { isExhibit } from './exhibit.js';
-import { reviewStore } from './review-store.js';
+import { reviewStore, dropReviewCache } from './review-store.js';
 import { stepsForStart } from './real-data.js';
 import { usage } from './usage-log.js';
+import { eventsFromAttempts, mergeEvents } from './attempt-events.js';
+import { replayPasses, clearCurr } from './curriculum.js';
 
 const KEY = 'liplab.r5.learn.v1';
-const MAX_EVENTS = 400;
+const MAX_EVENTS = 2000; // 다른 기기 기록을 받아 합쳐도 통과 칸을 다시 셀 만큼(FIXA: 400 → 2000)
 const MAX_SESSIONS = 60;
 const MAX_ATTEMPTS = 5000; // 문항 기록(docs/app/attempt-record.md): 최근 90일, 최대 5,000건
 const ATTEMPT_DAYS = 90;
@@ -125,6 +127,11 @@ function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where
   if (extra?.speed && extra.speed < 1) a.slow = true;
   if (work?.cams) a.cams = Math.min(99, work.cams);
   if (work?.edits) a.edits = Math.min(99, work.edits);
+  // 다른 기기에서 진행을 다시 셀 때 쓰는 표시(FIXA, 서버 AttemptIn 선택 필드): 듣기 짝 id·섞기 판, 독화 문장, 말하기 종류
+  if (extra?.pid) a.pid = cut(extra.pid, 40);
+  if (extra?.mix) a.mix = true;
+  if (extra?.sent) a.sent = true;
+  if (extra?.sk) a.sk = cut(extra.sk, 12);
   return a;
 }
 /** 그날(dayStart~다음 날 0시) 문항 기록, 시간순 */
@@ -182,6 +189,7 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
   const rec = makeAttempt({ kind, item, chosen, ok, ms, options, hinted: hinted || !!extra?.hint, extra, where, step, shown, answer, heard, turns, t: now, sid: cur?.sid, work });
   if (trace) { rec.firstTry = !!ok; rec.hintUsed = false; } // 듣기 '소리만 → 입 모양 힌트 → 소리만 다시'(p1-listen.js): 첫 시도 결과. 힌트·재시험은 아래 두 함수가 채운다
   (s.attempts || (s.attempts = [])).push(rec);
+  ev.aid = rec.id; // 서버에서 같은 기록을 다시 받아도 겹치지 않게
   cur.n += 1;
   if (ok) cur.ok += 1;
   cur.jamo.push(...ev.jamo);
@@ -312,6 +320,26 @@ const SYNC_KEY = 'liplab.attempts.sync.v1';
 const readSync = () => { try { const v = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
 const writeSync = (v) => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(v)); } catch { /* 계속 */ } };
 let syncing = false;
+/* 계정별 기록(FIXA): 이 기기의 학습 기록·통과 칸·받기 커서·복습 목록은 마지막으로 맞춘 계정(owner) 것이다.
+   다른 계정으로 들어오면 지금 것을 '<열쇠>@<전 계정>' 으로 옮겨 두고, 새 계정 것이 있으면 되살린다(없으면 빈 기록 → 서버에서 받는다).
+   이렇게 해야 A 의 기록이 B 의 지도에 보이거나 B 계정으로 올라가지 않는다. 처음(owner 없음)에는 지금 기록을 그 계정 것으로 삼는다 */
+const OWNED_KEYS = [KEY, 'liplab.curr.v1', 'liplab.attempts.sync.v1', 'liplab.review.v1'];
+export function switchOwner(id) {
+  const s = load();
+  if (!id || s.owner === id) return false;
+  if (!s.owner) { s.owner = id; save(); return false; }
+  save();
+  try {
+    for (const k of OWNED_KEYS) { const v = localStorage.getItem(k); if (v != null) localStorage.setItem(`${k}@${s.owner}`, v); else localStorage.removeItem(`${k}@${s.owner}`); }
+    for (const k of OWNED_KEYS) { const v = localStorage.getItem(`${k}@${id}`); if (v != null) { localStorage.setItem(k, v); localStorage.removeItem(`${k}@${id}`); } else localStorage.removeItem(k); }
+  } catch { /* 저장소 막힘: 아래에서 빈 기록으로 */ }
+  mem = null; cur = null; lastSummary = null;
+  load().owner = id; save();
+  try { dropReviewCache(); } catch { /* 계속 */ }
+  applyLearning();
+  return true;
+}
+
 /** 돌려주는 값: 'ok' | 'skip'(로그인 안 함·인터넷 없음) | 'fail'. deps: 시험에서 api·ensureLearner·저장소를 바꿔 끼운다 */
 export async function syncAttempts(deps = {}) {
   if (syncing) return 'skip';
@@ -325,6 +353,7 @@ export async function syncAttempts(deps = {}) {
     }
     const me = await who();
     if (!me?.id) return 'skip';
+    switchOwner(String(me.id));
     const s = load();
     const st = readSync();
     const base = `/learners/${encodeURIComponent(me.id)}/attempts`;
@@ -357,9 +386,26 @@ export async function syncAttempts(deps = {}) {
       writeSync(st);
       if (!r.data?.hasMore) break;
     }
-    if (added) { s.attempts.sort((x, y) => x.t - y.t); save(); }
+    if (added) s.attempts.sort((x, y) => x.t - y.t);
+    if (added || !s.ev2) { mergeServerAttempts(s); save(); applyLearning(); }
     return 'ok';
   } catch { return 'fail'; } finally { syncing = false; }
+}
+
+/**
+ * 받은 문항 기록을 events 로도 합친다(FIXA): 오늘 탭·내 길·복습·소리 지도·통과 칸이 다른 기기에서도 같은 진행으로 보이게.
+ * 처음 한 번(ev2 표시 전)은 가진 문항 기록 전부를, 그 뒤로는 서버에서 받은 것(onServer)만 본다. 합친 뒤 통과 칸을 기록으로 다시 센다.
+ */
+export function mergeServerAttempts(s = load()) {
+  const src = (s.attempts || []).filter((a) => a.onServer || !s.ev2);
+  const added = mergeEvents(s.events, eventsFromAttempts(src, { jamoOf, diffPair }));
+  s.ev2 = 1;
+  if (added) {
+    s.events = s.events.slice(-MAX_EVENTS);
+    try { replayPasses({ events: s.events }); } catch { /* 통과 칸은 다음 지도 계산에서 */ }
+    try { window.dispatchEvent(new Event('liplab:synced')); } catch { /* 화면 없음(시험) */ }
+  }
+  return added;
 }
 
 /** 돌려주는 값: 'sent' 올림 · 'later' 나중에(보낼 칸에 둠) · 'skip' 올릴 것 없음·거절됨 */
@@ -621,6 +667,7 @@ export function sessionToday(kind) {
 export function resetLearning() {
   mem = blank();
   save();
+  try { clearCurr(); } catch { /* 계속 */ } // 통과 칸·판 기록(liplab.curr.v1)도 같이(FIXA: 지운 뒤에도 지도에 통과 칸이 남았다)
   applyLearning();
 }
 

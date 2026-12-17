@@ -295,6 +295,9 @@ export function reviewStore() {
   return shared;
 }
 
+/** 계정이 바뀌어 저장소 값을 바꿔 끼웠을 때(learn-store switchOwner): 다음 reviewStore() 가 새로 읽는다 */
+export function dropReviewCache() { shared = null; }
+
 /* ───────── 서버와 맞추기 ───────── */
 let timer = 0;
 let running = false;
