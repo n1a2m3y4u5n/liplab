@@ -7,7 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from ...db import Base, IdMixin, TimestampMixin
 
-ACCOUNT_CONSENTS = ("terms", "privacy")
+# coach_transfer: AI 코치 대화·연습 요약을 Anthropic(미국)으로 보내는 국외 이전 동의(처리방침 4판 제12조). 코치를 처음 쓸 때 받는다.
+ACCOUNT_CONSENTS = ("terms", "privacy", "coach_transfer")
 # health_data is the separate sensitive-information consent (05 §6.8); recording/research are optional.
 LEARNER_CONSENTS = ("health_data", "guardian_child", "recording_storage", "research")
 CONSENT_KINDS = ACCOUNT_CONSENTS + LEARNER_CONSENTS

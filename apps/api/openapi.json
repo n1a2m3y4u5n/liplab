@@ -874,6 +874,86 @@
     "title": "CatalogOut",
     "type": "object"
    },
+   "ChatIn": {
+    "additionalProperties": false,
+    "properties": {
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/CoachTurn"
+      },
+      "maxItems": 12,
+      "title": "History",
+      "type": "array"
+     },
+     "message": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "plan": {
+      "items": {
+       "$ref": "#/components/schemas/CoachPlanItemIn"
+      },
+      "maxItems": 5,
+      "title": "Plan",
+      "type": "array"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/CoachSummary"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ChatIn",
+    "type": "object"
+   },
+   "ChatOut": {
+    "properties": {
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "plan": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CoachPlanOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "reply": {
+      "title": "Reply",
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "ai",
+       "rule",
+       "limit",
+       "busy"
+      ],
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reply",
+     "source"
+    ],
+    "title": "ChatOut",
+    "type": "object"
+   },
    "CheckSummary": {
     "additionalProperties": false,
     "properties": {
@@ -1031,6 +1111,235 @@
     "title": "ClearOut",
     "type": "object"
    },
+   "CoachCellStat": {
+    "additionalProperties": false,
+    "description": "칸 하나의 최근 기록 요약(앱 coach-plan.js summaryFor). 문제 칸은 푼 수·정답률, 판 칸은 판 수만.",
+    "properties": {
+     "acc": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Acc"
+     },
+     "id": {
+      "maxLength": 24,
+      "title": "Id",
+      "type": "string"
+     },
+     "n": {
+      "maximum": 999.0,
+      "minimum": 0.0,
+      "title": "N",
+      "type": "integer"
+     },
+     "passed": {
+      "default": false,
+      "title": "Passed",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "n"
+    ],
+    "title": "CoachCellStat",
+    "type": "object"
+   },
+   "CoachConfused": {
+    "additionalProperties": false,
+    "properties": {
+     "as": {
+      "maxLength": 8,
+      "minLength": 1,
+      "title": "As",
+      "type": "string"
+     },
+     "heard": {
+      "maxLength": 8,
+      "minLength": 1,
+      "title": "Heard",
+      "type": "string"
+     },
+     "n": {
+      "maximum": 999.0,
+      "minimum": 1.0,
+      "title": "N",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "heard",
+     "as",
+     "n"
+    ],
+    "title": "CoachConfused",
+    "type": "object"
+   },
+   "CoachPlanItemIn": {
+    "additionalProperties": false,
+    "properties": {
+     "cellId": {
+      "maxLength": 24,
+      "title": "Cellid",
+      "type": "string"
+     },
+     "count": {
+      "maximum": 99.0,
+      "minimum": 0.0,
+      "title": "Count",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "cellId",
+     "count"
+    ],
+    "title": "CoachPlanItemIn",
+    "type": "object"
+   },
+   "CoachPlanItemOut": {
+    "properties": {
+     "cellId": {
+      "title": "Cellid",
+      "type": "string"
+     },
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "kind": {
+      "enum": [
+       "answers",
+       "rounds"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "prev": {
+      "title": "Prev",
+      "type": "integer"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cellId",
+     "title",
+     "kind",
+     "count",
+     "prev",
+     "reason"
+    ],
+    "title": "CoachPlanItemOut",
+    "type": "object"
+   },
+   "CoachPlanOut": {
+    "properties": {
+     "changed": {
+      "title": "Changed",
+      "type": "integer"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CoachPlanItemOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "minutes",
+     "changed"
+    ],
+    "title": "CoachPlanOut",
+    "type": "object"
+   },
+   "CoachSummary": {
+    "additionalProperties": false,
+    "description": "서버로 보내는 기록은 이것뿐이다: 칸별 정답률, 헷갈린 짝, 최근 7일 연습한 날 수, 지금 칸. 이름·이메일·녹음 없음.",
+    "properties": {
+     "cells": {
+      "items": {
+       "$ref": "#/components/schemas/CoachCellStat"
+      },
+      "maxItems": 24,
+      "title": "Cells",
+      "type": "array"
+     },
+     "confused": {
+      "items": {
+       "$ref": "#/components/schemas/CoachConfused"
+      },
+      "maxItems": 5,
+      "title": "Confused",
+      "type": "array"
+     },
+     "cur": {
+      "anyOf": [
+       {
+        "maxLength": 24,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cur"
+     },
+     "days7": {
+      "default": 0,
+      "maximum": 7.0,
+      "minimum": 0.0,
+      "title": "Days7",
+      "type": "integer"
+     }
+    },
+    "title": "CoachSummary",
+    "type": "object"
+   },
+   "CoachTurn": {
+    "additionalProperties": false,
+    "properties": {
+     "role": {
+      "enum": [
+       "me",
+       "coach"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "text": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "role",
+     "text"
+    ],
+    "title": "CoachTurn",
+    "type": "object"
+   },
    "ConfusionOut": {
     "additionalProperties": false,
     "properties": {
@@ -1081,6 +1390,7 @@
       "enum": [
        "terms",
        "privacy",
+       "coach_transfer",
        "health_data",
        "guardian_child",
        "recording_storage",
@@ -8638,6 +8948,48 @@
     "summary": "Webhook",
     "tags": [
      "billing"
+    ]
+   }
+  },
+  "/api/v1/coach/chat": {
+   "post": {
+    "description": "AI 코치와 한 번 주고받기. 로그인 필수. 한도를 넘거나 키가 없거나 실패해도 200 으로 정중한 안내(source)를 돌려준다.\n\n국외 이전 동의(consents 의 coach_transfer, 가장 최근 줄이 granted)가 없으면 403 CONSENT_REQUIRED — 앱은 동의 카드를 다시 보여 준다.",
+    "operationId": "coach_chat",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Coach Chat",
+    "tags": [
+     "coach"
     ]
    }
   },

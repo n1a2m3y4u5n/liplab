@@ -19,7 +19,7 @@ import { hasNewAnswer } from '../feedback-store.js';
 import { todayBoard } from '../today-rank.js';
 import { serverRank, fetchBoard, flushRounds, RANK_EVENT } from '../rank-server.js';
 import { firstDay, beforeCount } from '../today-week.js';
-import { planCard, bumpRot, newlyDone } from '../today-plan.js';
+import { planCard, newlyDone } from '../today-plan.js';
 import { pathRow, loadMap } from './path-parts.js';
 import { ROUTE_MAP } from '../routes.js';
 
@@ -197,10 +197,8 @@ let shownNotices = []; // 이 화면에 보이는 공지(서버에서 새로 받
 // liplab.qa.coachTile=1 은 캡처 확인용(그림과 나란히 볼 때만)
 const HAS_COACH = () => { if (ROUTE_MAP.has('/coach')) return true; try { return localStorage.getItem('liplab.qa.coachTile') === '1'; } catch { return false; } };
 const CHECK = (cls) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.6L9.6 18.2L20.4 6" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const ART_COACH = '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="3" y="6" width="22" height="15" rx="5" fill="var(--n-blue-soft)"/><rect x="13" y="16" width="24" height="16" rx="5" fill="var(--n-ink)"/></svg>';
-const CHEV = '<svg class="nt2-tile__go" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-let plan = null; // 마지막으로 그린 코치 추천 값(바꾸기·모션에서 쓴다)
+let plan = null; // 마지막으로 그린 코치 추천 값(모션에서 쓴다)
 function planInner(c) {
   if (!c.items.length) return '<p class="nt2-why">추천할 칸이 없어요. 내 길 지도에서 골라 주세요.</p>';
   const why = c.allDone ? `오늘 추천 ${c.items.length}개를 다 했어요` : c.why;
@@ -211,12 +209,9 @@ function planInner(c) {
 }
 function planCardHtml() {
   try { plan = planCard(); } catch { plan = { items: [], why: '', allDone: false }; }
-  const swap = plan.items.length > 1 ? '<button type="button" class="nt2-swap" data-swap aria-label="추천 순서 바꾸기">바꾸기<span aria-hidden="true"> ›</span></button>' : '';
-  return `<section class="nt2-card nt2-plan" aria-labelledby="nt2-plan-h"><div class="nt2-top"><h2 class="nt2-h" id="nt2-plan-h">코치 추천</h2>${swap}</div><div class="nt2-plan__body">${planInner(plan)}</div></section>`;
-}
-function tilesHtml() {
-  // TODAY3: 문의하기 타일은 뺐다(문의는 내 계정에서). 코치와 상담은 #/coach 경로가 생길 때만 한 줄로
-  return HAS_COACH() ? `<div class="nt2-tiles is-one"><a class="nt2-tile" href="#/coach"><span class="nt2-tile__ic">${ART_COACH}</span><span class="nt2-tile__t">코치와 상담</span>${CHEV}</a></div>` : '';
+  // COACH: 머리 줄 오른쪽은 '코치와 이야기 ›' 하나(예전 '바꾸기'는 없앰 — 순서·양은 코치 대화에서 정하고 [적용]하면 이 카드가 바뀐다)
+  const talk = HAS_COACH() ? '<a class="nt2-swap" href="#/coach">코치와 이야기<span aria-hidden="true"> ›</span></a>' : '';
+  return `<section class="nt2-card nt2-plan" aria-labelledby="nt2-plan-h"><div class="nt2-top"><h2 class="nt2-h" id="nt2-plan-h">코치 추천</h2>${talk}</div><div class="nt2-plan__body">${planInner(plan)}</div></section>`;
 }
 function pathHtml() {
   try { return pathRow(loadMap(), { title: '내 길 · 듣기', count: true }); } catch { return ''; }
@@ -247,7 +242,6 @@ function body(state) {
     <div class="nt2-cols">
       <div class="nt2-col nt2-col--a">
         ${planCardHtml()}
-        ${tilesHtml()}
         ${pathHtml()}
         ${feedbackBox()}
       </div>
@@ -308,12 +302,6 @@ export function mount(root, ctx) {
       return;
     }
     if (e.target.closest('#nt-retry')) { redraw(); return; }
-    if (e.target.closest('[data-swap]')) { // 바꾸기: 코치 대화가 붙기 전까지는 추천 순서를 돌린다(카드 안만 다시 그림)
-      bumpRot();
-      const host = root.querySelector('.nt2-plan__body');
-      if (host) { try { plan = planCard(); } catch { return; } host.innerHTML = planInner(plan); todayMotion(root); }
-      return;
-    }
     const q = e.target.closest('[data-notice]');
     if (q) { openNotice(q.dataset.notice); return; }
     if (e.target.closest('[data-allnotices]')) { openList(); return; }
