@@ -66,7 +66,9 @@ function saysOf(log) {
 }
 function result(want, from = '') {
   const cur = currentSession();
-  const live = cur && cur.n > 0 ? { kind: cur.kind, n: cur.n, ok: cur.ok, trials: cur.trials.slice(), sid: cur.sid } : null;
+  // 듣기 ③ 소리만 다시(LISTENHINT logRetest)는 cur.trials 에 retest:true 로 한 줄 더 쌓인다(서버 연습 기록용).
+  // 판 끝 숫자·헷갈린 짝·자리별 비율은 첫 시도만 세야 문항 수(n)와 맞으므로 여기서 뺀다
+  const live = cur && cur.n > 0 ? { kind: cur.kind, n: cur.n, ok: cur.ok, trials: cur.trials.filter((t) => !t.retest), sid: cur.sid } : null;
   if (live && live.kind !== 'speak') cur.key = keyOf(live.trials, from); // 회차 기록에 같은 판 열쇠를 같이 남긴다(다음 판의 '지난번')
   finishSession(want);
   if (live) {
