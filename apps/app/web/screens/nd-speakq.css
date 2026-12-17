@@ -1,0 +1,103 @@
+/* SPEAKQ(12-17): 말하기 결과에 숫자. 피그마 10:8(폰)·12:93(PC)·12:4(태블릿) speak-after-num.
+   한 문장 직후 큰 'NN점 참고' + 띠 칩 · 목소리 줄 수치와 기준 범위 · 문장별 점수 칸 / 판 끝 점수 막대·정량 카드 / 기록 탭 말하기 점수 타일.
+   색은 토큰만. 그라디언트·이모지 없음. 빨강 바탕 위 흰 글자는 쓰지 않는다(쓴다면 #C4162A). 모션은 transform·opacity, 300ms, 움직임 줄이기면 끔 */
+
+/* ───────── 한 문장 직후: 큰 점수 ───────── */
+.nspk-big { align-items: baseline; }
+.nspk-big__v.n-num { display: inline-flex; align-items: baseline; gap: 2px; }
+.nspk-big__n { font-size: calc(var(--n-fs-title) * 2); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.nspk-big__u { font-size: var(--n-fs-card); font-weight: 800; }
+.nspk-big__tag { align-self: baseline; }
+.nspk-big__chip { align-self: center; padding: 4px 12px; border-radius: var(--n-r-full); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-card-edge, #C9DCFF); color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+
+/* 목소리 줄: 막대 바탕은 옅게, 기준 범위는 연한 파랑 칸, 내 값은 파랑. 세 줄의 막대 시작·끝을 맞춘다(subgrid) */
+.nspk-c .nr-meter:has(> .nspk-m) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; row-gap: 10px; }
+.nspk-c .nr-meter > li.nspk-m { grid-column: 1 / -1; grid-template-columns: subgrid; }
+.nspk-m .nr-meter__bar { background: var(--n-line); }
+.nspk-m__ok { position: absolute; top: 0; bottom: 0; background: var(--n-blue-soft); }
+.nspk-m .nr-meter__bar > i { z-index: 1; }
+.nspk-m__v { font-weight: 800; }
+.nspk-m.is-off .nspk-m__v { color: var(--n-point-text); }
+
+/* 문장별 점수 칸: 숫자 */
+.nspk-sent__v > b { font-size: var(--n-fs-card); font-weight: 800; line-height: 1; }
+.nspk-sent { min-height: 60px; }
+
+@media (max-width: 599.98px) {
+  .nspk-big__n { font-size: calc(var(--n-fs-title) * 1.9); }
+  .nspk-c .nr-meter:has(> .nspk-m) { column-gap: 10px; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nspk-big__n { font-size: calc(var(--n-fs-practice) * 1.6); }
+  .nspk-big__u { font-size: var(--n-fs-title); }
+  .nspk-big__chip { font-size: var(--n-fs-body); padding: 6px 16px; }
+}
+/* 글자 150·200%: 목소리 줄은 이름·값 한 줄, 막대 아래 줄(FIXB 규칙과 같게) */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-c .nr-meter:has(> .nspk-m) { display: flex; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-c .nr-meter > li.nspk-m { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* ───────── 판 끝: 문장별 점수 막대 ───────── */
+.nq-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; height: 132px; }
+.nq-bar { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 4px; min-width: 0; }
+.nq-bar > b { font-size: var(--n-fs-card); font-weight: 800; line-height: 1.1; color: var(--n-ink); }
+.nq-bar > small { font-size: 14px; font-weight: 700; color: var(--n-ink-sub); line-height: 1; }
+.nq-bar__col { position: relative; width: 100%; max-width: 56px; border-radius: 10px; background: var(--n-blue-soft); overflow: hidden; }
+.nq-bar__col > i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--p, 0) * 100%); border-radius: 10px; background: var(--n-blue); }
+.nq-bar.is-none > b { color: var(--n-ink-sub); }
+.nq-bar.is-none .nq-bar__col { background: transparent; box-shadow: inset 0 0 0 2px var(--n-line); }
+/* 지난번 같은 판 대비 */
+.nq-delta { align-self: flex-start; margin: 0; padding: 4px 12px; border-radius: var(--n-r-full); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-card-edge, #C9DCFF); color: var(--n-blue-text); white-space: nowrap; }
+.nq .nfin-list__h { margin-top: 20px; }
+
+/* 정량 카드: 제목 둘(소리별 정확도 · 목소리 평균) */
+.nq-card > h2 + .nr-cls__rows { margin-top: -2px; }
+.nq-card > .nr-cls__rows + h2 { margin-top: 6px; }
+.nq-none { margin: 0; color: var(--n-ink); }
+.nq .nr-cls__n > b { font-weight: 800; }
+@media (max-width: 599.98px) {
+  .nq .nq-bars { height: 104px; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nq .nq-bars { flex: 1 1 96px; height: auto; min-height: 96px; max-height: 240px; }
+  .nq .nr-cls__row { grid-template-columns: minmax(0, 5em) minmax(0, 1fr) minmax(9.5em, auto); }
+  .nq .nr-cls { gap: 12px; padding: 18px 22px 21px; }
+  .nq .nr-cls__rows { gap: 10px; }
+}
+/* 폰: 이름 | 값 위, 막대 아래(RESULT3 그대로). 값 칸이 길어 이름 칸을 줄인다 */
+@media (max-width: 1023.98px) {
+  .nq .nr-cls__row { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* ───────── 기록 탭: 말하기 점수 타일 ───────── */
+.nr-sp { display: flex; flex-direction: column; gap: 6px; }
+.nr-sp__plot { position: relative; height: 96px; margin: 22px 0 0; }
+.nr-sp__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nr-sp__line polyline { fill: none; stroke: var(--n-blue); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.nr-sp__dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--n-blue); box-shadow: 0 0 0 3px var(--n-screen); }
+.nr-sp__dot > em { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: var(--n-fs-sub); font-weight: 800; color: var(--n-ink); white-space: nowrap; }
+.nr-sp__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.nr-sp__days > small { font-size: 13px; font-weight: 700; color: var(--n-ink-sub); }
+.nr-t--speak .nr-chip > span { color: var(--n-point-text); font-weight: 800; }
+.nr-t--speak .nr-t__name > span { white-space: nowrap; }
+@media (min-width: 768px) {
+  .nr-home .nr-hub { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nr-sp__plot { height: auto; flex: 1; min-height: 56px; }
+  .nr-t--speak .nr-sp { flex: 1; min-height: 0; }
+  .nr-t--speak .nr-t__chips { flex: none; gap: 6px; }
+  .nr-t--speak .nr-chip { padding: 4px 10px; }
+  .nr-t--speak .nr-chip > b { font-size: var(--n-fs-body); }
+  .nr-home .nr-t__map { grid-template-columns: repeat(5, minmax(0, 1fr)); } /* 타일이 넷이 되어 폭이 좁아진 만큼 자모 칸을 5열로 */
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .nr-home .nr-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+html[data-text-scale="150"] .nr-home .nr-hub, html[data-text-scale="200"] .nr-home .nr-hub { grid-template-columns: minmax(0, 1fr); }
+
+/* ───────── 모션: 큰 점수 세기(JS countUp 300ms) · 막대 차오르기 300ms ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion="true"]) .nq-bar__col > i { transform-origin: 50% 100%; animation: nr-grow-y 300ms var(--mo-ease-out, ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+  html:not([data-reduce-motion="true"]) .nq .nr-cls__bar > i { animation-duration: 300ms; }
+  html:not([data-reduce-motion="true"]) .nspk-c .nr-meter:not(.is-still) .nr-meter__bar > i { animation-duration: 300ms; }
+  html:not([data-reduce-motion="true"]) .nr-sp__dot { animation: nq-dot 300ms var(--mo-ease-out, ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
+}
+@keyframes nq-dot { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }

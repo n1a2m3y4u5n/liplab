@@ -6,7 +6,7 @@
 import { nQuit, nProgress, setNProgress, nRound, nButton, nIcon, appear, esc } from '../nd.js';
 import { nFacePlayer, bindFace } from '../nd-face.js';
 import { toast } from '../components.js';
-import { haptic, setRecording } from '../motion.js';
+import { haptic, setRecording, countUp } from '../motion.js';
 import { stepTo, stepBusy } from './nd-step.js';
 import { SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { stop as stopTts, preload, getKnownDuration, say } from '../tts-play.js';
@@ -14,9 +14,10 @@ import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnaps
 import { beginSession, logAttempt, recordVoice } from '../learn-store.js';
 import { mountReportCorner } from '../feedback-ui.js';
 import { questionId } from '../feedback-plan.js';
-import { speakLog, BAND_LABEL } from './p8-complete.js';
+import { speakLog, speakRound, BAND_LABEL } from './p8-complete.js';
 import { recheckView, noMarkLine } from '../speak-feedback.js';
-import { loudBar, pitchBar, paceBar, ysSpanSemis, pathSpanSemis, sylCount } from '../speak-voice.js';
+import { ysSpanSemis, pathSpanSemis, sylCount } from '../speak-voice.js';
+import { activeDbfs, loudQ, pitchQ, paceQ } from '../speak-quant.js';
 import { logRound, readRounds, worstListenPair } from '../curriculum.js';
 import { pickBoard, boardItems, wordNote, WORD_STAGE } from '../speak-words.js';
 
@@ -81,17 +82,27 @@ function lineHTML(it) {
 
 /* ───────── 말하기 자리 ───────── */
 const LOWER = { high: 'mid', mid: 'low' }; // 글자를 짚었을 때 머리글 띠
-/* 한 문장 직후(RESULT2, 피그마 speak-after-*): 점수 숫자는 없다(채점기는 띠 셋만 준다, 07-ml-avatar §2). 띠 이름을 크게 + '참고' */
+/* 한 문장 직후(SPEAKQ 12-17, 피그마 10:8 speak-after-num): 큰 숫자 'NN점 참고' + 띠 이름은 옆 작은 칩.
+   점수는 채점 응답에서만(speak-quant.js scoreOf). 점수가 없고 띠만 있으면(예전 채점기) 띠 이름을 크게 */
 function scoreHTML(r) {
   if (!r) return '';
   if (r.kind === 'checking') return '<span class="nspk-big__v">살펴보는 중</span><span class="nspk-wait" role="img" aria-label="살펴보는 중"><i></i><i></i><i></i></span>';
+  const chip = BAND_LABEL[r.band] ? `<span class="nspk-big__chip" aria-hidden="true">${BAND_LABEL[r.band]}</span>` : '';
+  if (typeof r.score === 'number') return `<span class="nspk-big__v n-num" aria-hidden="true"><b class="nspk-big__n">${r.score}</b><span class="nspk-big__u">점</span></span><span class="nspk-big__tag" aria-hidden="true">참고</span>${chip}<span class="sr-only">참고 점수 ${r.score}점${chip ? `, ${BAND_LABEL[r.band]}` : ''}</span>`;
   if (BAND_LABEL[r.band]) return `<span class="nspk-big__v">${BAND_LABEL[r.band]}</span><span class="nspk-big__tag">참고</span>`;
   return '';
 }
-/** 점수가 안 나왔을 때: 큰 자리에는 '못 냈어요', 이유와 할 일은 아래 카드에 그대로 남긴다(알림만으로는 금방 사라져 '채점이 안 된다'로 보였다) */
+/* 점수가 안 나왔을 때: 큰 자리에는 점수 대신 이유 한 줄(SPEAKQ), 할 일은 아래 카드에 그대로 */
+const WHY = {
+  no_speech: '목소리가 잘 안 들렸어요', too_short: '너무 짧게 녹음됐어요', too_long: '녹음이 너무 길었어요', low_snr: '주변 소리가 커요',
+  alignment: '문장과 소리를 맞추기 어려웠어요', mismatch: '문장과 다르게 들렸어요', unsupported_text: '이 문장은 점수를 낼 수 없어요', bad_audio: '녹음이 고르지 않았어요',
+  unclear: '또렷하게 듣기 어려웠어요', busy: '지금은 점수를 낼 수 없어요', unavailable: '지금은 점수를 낼 수 없어요',
+};
+const WHY_KIND = { login: '로그인하면 점수가 나와요', rate: '오늘 받을 수 있는 점수를 다 받았어요', invalid: '녹음을 읽지 못했어요', offline: '인터넷이 끊겨서 점수를 못 냈어요', down: '서버가 답하지 않아 점수를 못 냈어요', off: '지금은 점수를 낼 수 없어요' };
+const whyLine = (r) => WHY[r?.reason] || WHY_KIND[r?.kind] || '점수를 내지 못했어요';
 function noteHTML(r) {
   if (!r?.text) return '';
-  return '<span class="nspk-big__v">참고 결과를 못 냈어요</span>';
+  return `<span class="nspk-big__v">${esc(whyLine(r))}</span>`;
 }
 /** 글자 칸: 어절마다 묶고, 앱이 짚은 글자(n번째 한글 음절)는 연한 빨강 */
 function glyphsHTML(text, re = -1) {
@@ -143,25 +154,33 @@ function fbHTML(view, note, part) {
   if (!note) return '';
   return `<p class="nspk-c__line n-t-body-b">${esc(note)}</p><div class="nspk-chips">${chipPlay('nspk-fb-model', '본보기 듣기', '본보기 문장 듣기, 기계 생성 음성')}</div>${TTS_TAG}`;
 }
-const meterRow = (name, b, aria) => (b ? `<li><span class="n-t-body-b">${name}</span><span class="nr-meter__bar" role="img" aria-label="${esc(aria || `${name} ${b.word}`)}"><i style="width:${Math.round(b.fill * 100)}%"></i></span><span class="n-t-body-b">${esc(b.word)}</span></li>` : '');
-/** 목소리 카드: 크기·높낮이·빠르기(잴 수 있는 줄만, speak-voice.js). 머리에 [내 목소리] 전체 듣기 */
+/* 목소리 줄(SPEAKQ): 이름 · 막대(연한 칸 = 기준 범위, 파랑 = 내 값) · '−30dB · 알맞아요'. ok: 막대 눈금으로 옮긴 기준 범위 [시작, 끝](0~1) */
+const pc = (v) => `${Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10}%`;
+const meterRow = (name, b, val, ok, aria) => (b ? `<li class="nspk-m${b.key === 'ok' ? '' : ' is-off'}"><span class="n-t-body-b">${name}</span><span class="nr-meter__bar" role="img" aria-label="${esc(aria)}">${ok ? `<b class="nspk-m__ok" style="left:${pc(ok[0])};width:${pc(ok[1] - ok[0])}"></b>` : ''}<i style="width:${pc(b.fill)}"></i></span><span class="n-t-body-b n-num"><span class="nspk-m__v">${esc(val)}</span> · ${esc(b.word)}</span></li>` : '');
+export const sgn = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+/** 목소리 카드: 크기 dB·높낮이 반음·빠르기 자/초(잴 수 있는 줄만, speak-quant.js). 머리에 [내 목소리] 전체 듣기 */
 function voiceHTML(v = {}) {
+  const { loud, pitch, pace } = v;
   const rows = [
-    meterRow('크기', v.loud),
-    meterRow('높낮이', v.pitch, v.pitch && `높낮이 ${v.pitch.word}, 내 폭 ${v.pitch.mine.toFixed(1)}반음, 본보기 ${v.pitch.goal.toFixed(1)}반음`),
-    meterRow('빠르기', v.pace, v.pace && `빠르기 ${v.pace.word}${v.pace.sps ? `, 초당 ${v.pace.sps.toFixed(1)}글자` : ''}`),
+    meterRow('크기', loud, loud && `${sgn(loud.db)}dB`, loud && [(loud.lo + 60) / 50, (loud.hi + 60) / 50],
+      loud && `크기 ${loud.word}, 마이크 기준 ${sgn(loud.db)}데시벨, 알맞은 범위 ${sgn(loud.lo)}에서 ${sgn(loud.hi)}데시벨`),
+    meterRow('높낮이', pitch, pitch && `반음 ${pitch.semi.toFixed(1)}`, pitch && [0.6 / 2, 1.7 / 2],
+      pitch && `높낮이 ${pitch.word}, 오르내린 폭 ${pitch.semi.toFixed(1)}반음, 본보기 ${pitch.goal.toFixed(1)}반음, 알맞은 범위 ${pitch.lo}에서 ${pitch.hi}반음`),
+    meterRow('빠르기', pace, pace && `초당 ${pace.sps.toFixed(1)}자`, pace && [(1 / 1.45) / 2, (1 / 0.7) / 2],
+      pace && `빠르기 ${pace.word}, 초당 ${pace.sps.toFixed(1)}글자, 알맞은 범위 ${pace.lo}에서 ${pace.hi}글자`),
   ].join('');
   return `<div class="nspk-c__h"><h2 class="n-t-body-b">목소리</h2>${chipPlay('nspk-hear', '내 목소리', '내 목소리 듣기', ' nspk-chip--sm')}</div>${rows ? `<ul class="nr-meter">${rows}</ul>` : ''}`;
 }
-/** 문장별: 말한 문장은 띠(막대 1~3칸), 지금 문장은 파랑, 아직 안 말한 문장은 – */
+/** 문장별 점수(SPEAKQ): 말한 문장은 참고 점수 숫자, 지금 문장은 파랑, 아직 안 말한 문장은 회색 –, 점수를 못 낸 문장은 흰 칸 –.
+    said[i]: null(아직) | {score, band}(말함. score 가 없으면 띠 막대, 둘 다 없으면 –) */
 const FILL = { low: 1, mid: 2, high: 3 };
 function sentsHTML(said, now) {
-  return `<h2 class="n-t-body-b">문장별</h2><ol class="nspk-sents" style="--n:${said.length}">${said.map((b, i) => {
-    const cls = i === now ? ' is-now' : b == null ? ' is-todo' : '';
-    const f = FILL[b] || 0;
-    const v = b == null && i !== now ? '–' : f ? [1, 2, 3].map((k) => `<i${k <= f ? ' class="is-on"' : ''}></i>`).join('') : '·';
-    const aria = `${i + 1}번째 문장${i === now ? ', 지금' : ''}, ${BAND_LABEL[b] ? `참고 ${BAND_LABEL[b]}` : b == null ? '아직 안 말함' : '참고 결과 없음'}`;
-    return `<li class="nspk-sent${cls}" aria-label="${aria}"><span class="nspk-sent__v" aria-hidden="true">${v}</span><span class="nspk-sent__n" aria-hidden="true">${i + 1}</span></li>`;
+  return `<h2 class="n-t-body-b">${BOARD ? '낱말별 점수' : '문장별 점수'}</h2><ol class="nspk-sents" style="--n:${said.length}">${said.map((x, i) => {
+    const cls = i === now ? ' is-now' : x == null ? ' is-todo' : '';
+    const sc = typeof x?.score === 'number' ? x.score : null; const f = FILL[x?.band] || 0;
+    const v = sc != null ? `<b class="n-num">${sc}</b>` : f ? [1, 2, 3].map((k) => `<i${k <= f ? ' class="is-on"' : ''}></i>`).join('') : '–';
+    const what = sc != null ? `참고 ${sc}점` : BAND_LABEL[x?.band] ? `참고 ${BAND_LABEL[x.band]}` : x == null ? '아직 안 말함' : '점수 없음';
+    return `<li class="nspk-sent${cls}" aria-label="${i + 1}번째${i === now ? ', 지금' : ''}, ${what}"><span class="nspk-sent__v" aria-hidden="true">${v}</span><span class="nspk-sent__n" aria-hidden="true">${i + 1}</span></li>`;
   }).join('')}</ol>`;
 }
 function actHTML(st, last = false) {
@@ -171,7 +190,7 @@ function actHTML(st, last = false) {
     return `<h2 class="nspk-res__h n-t-card">들린 대로</h2>
       <section class="nspk-c is-said is-wait" id="nspk-fb" aria-label="들린 대로" aria-busy="true"></section>
       <section class="nspk-c" id="nspk-voice" aria-label="목소리"></section>
-      <section class="nspk-c" id="nspk-sents" aria-label="문장별"></section>
+      <section class="nspk-c" id="nspk-sents" aria-label="${BOARD ? '낱말별 점수' : '문장별 점수'}"></section>
       <div class="n-btns">${nButton({ label: '다시 말하기', id: 'nspk-again' })}${nButton({ label: last ? '결과 보기' : '다음 문장', kind: 'main', id: 'nspk-next' })}</div>`;
   }
   return `<div class="nspk-mic">${nRound({ id: 'nspk-start', label: '말하기 시작', icon: 'mic' })}</div>`;
@@ -236,10 +255,11 @@ export function mount(root, ctx) {
   let idx = 0; let st = 'ready'; let gone = false; let seq = 0; let opening = false; let step = () => {};
   let rec = null; let offPitch = null; let levels = [];
   let take = null; // 지금 문장에서 마지막으로 말한 것 { entry, ms, result, logged }
-  const said = ITEMS.map(() => null); // 문장별 참고 띠(low·mid·high), 말했지만 결과가 없으면 'none', 아직이면 null
+  const said = ITEMS.map(() => null); // 문장별 {score, band}(점수·띠가 없으면 null 값), 아직이면 null
   let audio = null;
   speakLog.forEach((x) => x.url && URL.revokeObjectURL(x.url));
   speakLog.length = 0;
+  speakRound.key = BOARD ? `speak:${BOARD.id}` : 'speak:sent'; // 판 끝 '지난번 대비'는 같은 판끼리(문장 읽기 / 낱말 판마다)
   beginSession('speak');
   preload(ITEMS.map(textOf));
   const face = bindFace($('#nspk-face'), { text: () => textOf(ITEMS[idx]), sound: true, autoplay: false });
@@ -295,7 +315,14 @@ export function mount(root, ctx) {
     t.logged = true;
     const band = t.result?.band;
     const wx = BOARD ? { sk: BOARD.stage === 3 ? 'cons' : 'word', x: BOARD.id } : {}; // 낱말 판 답은 문장 읽기(5단계 ④)로 세지 않는다
-    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: band ? { band, ...wx } : wx, heard: typeof t.result?.heard === 'string' ? t.result.heard : '' });
+    // 정량 기록(SPEAKQ, 이 기기의 events 에만): 참고 점수·짚은 소리·크기 dB·높낮이 반음·빠르기 자/초. 기록 탭 7일 추이·약한 소리에 쓴다
+    const q = {};
+    if (typeof t.result?.score === 'number') q.score = t.result.score;
+    if (typeof t.result?.recheck?.[0]?.token === 'string') q.tok = t.result.recheck[0].token;
+    if (t.voice?.loud) q.db = t.voice.loud.db;
+    if (t.voice?.pitch) q.semi = t.voice.pitch.semi;
+    if (t.voice?.pace) q.sps = t.voice.pace.sps;
+    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: { ...(band ? { band } : {}), ...wx, ...q }, heard: typeof t.result?.heard === 'string' ? t.result.heard : '' });
   };
 
   async function start() {
@@ -341,10 +368,10 @@ export function mount(root, ctx) {
       return;
     }
     let entry = speakLog.find((x) => x.text === text);
-    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; delete entry.re; delete entry.note; delete entry.tok; delete entry.alt; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
-    const avgLevel = levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : null;
-    // 목소리 카드(speak-voice.js): 크기는 지금, 높낮이·빠르기는 녹음을 풀어 본 뒤에 채운다
-    const mine = { entry, ms: got.durationMs, result: { kind: 'checking' }, logged: false, samples: null, view: null, voice: { loud: loudBar(avgLevel) } };
+    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; delete entry.re; delete entry.note; delete entry.tok; delete entry.alt; delete entry.voice; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
+    // 목소리 카드(speak-quant.js): 크기 dB·높낮이 반음·빠르기 자/초는 녹음을 풀어 본 뒤에 채운다. 서버가 잰 dB 가 오면 그 값으로 바꾼다
+    const mine = { entry, ms: got.durationMs, result: { kind: 'checking' }, logged: false, samples: null, view: null, voice: {}, localDb: null };
+    entry.voice = mine.voice; // 판 끝 목소리 평균(SPEAKQ)
     take = mine;
     drawVol(levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : got.peak || null);
     setAct('after', mine.result); tell('녹음을 마쳤어요');
@@ -353,7 +380,7 @@ export function mount(root, ctx) {
       if (take === mine || entry.url === got.url) { if (res.band) entry.band = res.band; if (typeof res.score === 'number') entry.score = res.score; }
       if (gone) return;
       commit(mine);
-      if (take === mine) said[idx] = BAND_LABEL[res.band] ? res.band : 'none';
+      if (take === mine) said[idx] = { score: typeof res.score === 'number' ? res.score : null, band: BAND_LABEL[res.band] ? res.band : null };
       if (take !== mine || st !== 'after') return;
       // 어느 글자·어느 소리(참고): 문장에서 그 글자를 찾았을 때만 말한다
       const view = recheckView(text, res.recheck?.[0]);
@@ -361,15 +388,17 @@ export function mount(root, ctx) {
       // 앱이 글자를 짚었으면 머리글을 한 단계 낮춘다('아주 가까워요'와 빨간 글자가 같이 나오지 않게, MERGE-scorer·QAPROD). 기록(logAttempt)은 채점기 띠 그대로
       const shown = shownView && LOWER[res.band] ? { ...res, band: LOWER[res.band] } : res;
       if (shown !== res && (take === mine || entry.url === got.url)) entry.band = shown.band;
-      if (take === mine) said[idx] = shown.band;
+      if (take === mine) said[idx] = { score: typeof res.score === 'number' ? res.score : null, band: BAND_LABEL[shown.band] ? shown.band : null };
       const html = scoreHTML(shown);
       paintScore(shown);
+      // 모션(SPEAKQ): 큰 점수 0→값 세기 300ms(움직임 줄이기면 countUp 이 바로 끝 값)
+      const nEl = $('#nspk-score .nspk-big__n'); if (nEl && typeof shown.score === 'number') countUp(nEl, shown.score, { duration: 300 });
       const note = shownView ? '' : (noMarkLine(res) || res.text || '');
       mine.view = shownView;
       if (take === mine || entry.url === got.url) { entry.re = shownView ? shownView.line : ''; entry.note = note; entry.tok = shownView ? res.recheck[0].token : ''; entry.alt = shownView && typeof res.recheck[0].alt === 'string' ? res.recheck[0].alt : ''; } // tok·alt: 판 끝 계열 카드(RESULT3)
       $('#nspk-glyphs').innerHTML = glyphsHTML(text, shownView ? res.recheck[0].syllable : -1);
       $('#nspk-glyphs').classList.add('is-still'); // 글자 칸은 처음 한 번만 뒤집히듯 등장, 짚은 글자는 빨강 번짐만
-      if (res.level) { mine.voice.loud = loudBar(avgLevel, res.level); }
+      if (res.level) { const db = typeof res.level.db === 'number' ? res.level.db : mine.localDb; mine.voice.loud = loudQ(db, { clipped: !!res.level.loud }); }
       paintVoice(mine); paintSents();
       const hit = res.recheck?.[0];
       const part = !!shownView && typeof hit?.t0 === 'number' && typeof hit?.t1 === 'number' && hit.t1 > hit.t0; // 글자 구간을 알 때만 '내 ‘천’ 듣기'
@@ -398,10 +427,13 @@ export function mount(root, ctx) {
     const pts = pointsOf(pitchPath(spoken).d);
     if (pts.length && !gone && take === mine && st === 'after') drawMine(pts);
     // 높낮이: 내 선의 세로 폭(10~90 백분위, 1반음 = SEMI px) ÷ 본보기 선의 폭. 빠르기: 본보기 길이 대비 말한 길이
-    mine.voice.pitch = pitchBar(ysSpanSemis(pts.map((q) => q[1]), SEMI), pathSpanSemis(ITEMS[idx].targetPath, SEMI));
+    mine.voice.pitch = pitchQ(ysSpanSemis(pts.map((q) => q[1]), SEMI), pathSpanSemis(ITEMS[idx].targetPath, SEMI));
     // 낱말은 1초도 안 돼 빠르기 비율이 흔들린다(같은 본보기 소리를 넣어도 '빠르게'로 나옴): 낱말 판(BOARD)에서는 빠르기 줄을 빼기(SPEAK34)
     // 아무 소리도 안 잡힌 녹음은 말한 길이를 잴 수 없다: 빠르기 줄을 숨긴다(SPEAKSHOT 065: 무음인데 '조금 느려요')
-    mine.voice.pace = BOARD || spoken === wav.samples ? null : paceBar(spoken.length / 16000, getKnownDuration(text), sylCount(text));
+    mine.voice.pace = BOARD || spoken === wav.samples ? null : paceQ(spoken.length / 16000, getKnownDuration(text), sylCount(text));
+    // 크기: 서버와 같은 식(활성 구간 평균 dBFS)을 기기에서. 서버 값이 먼저 와 있으면 그대로 둔다
+    mine.localDb = activeDbfs(wav.samples);
+    if (!mine.voice.loud) mine.voice.loud = loudQ(mine.localDb);
     if (!gone && take === mine && st === 'after') paintVoice(mine);
     const ask = async () => { try { return await checkSentence(wav.bytes, text); } catch { return downResult(); } };
     let res = await ask();

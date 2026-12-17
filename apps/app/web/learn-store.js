@@ -252,7 +252,8 @@ export function finishSession(kind = null) {
   const fam1 = familiarSet();
   const newly = [...fam1].filter((j) => !cur.familiar0.has(j));
   // key: 같은 판끼리 '지난번'을 견주는 열쇠(한 짝이면 짝 id, 섞기면 mix:<단계>). 판 끝 화면(p8)이 currentSession().key 로 미리 적어 둔다
-  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid, ...(cur.key ? { key: cur.key } : {}) };
+  // avg: 말하기 판 평균 참고 점수(SPEAKQ, 다음 판 '지난번보다 +N점'). 판 끝 화면(p8)이 currentSession().avg 로 미리 적어 둔다
+  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid, ...(cur.key ? { key: cur.key } : {}), ...(typeof cur.avg === 'number' ? { avg: cur.avg } : {}) };
   s.sessions.push(rec);
   save();
   const summary = {
