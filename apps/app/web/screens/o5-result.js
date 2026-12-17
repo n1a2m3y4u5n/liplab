@@ -21,7 +21,7 @@ export function render() {
   const text = checked ? '시작점은 나중에 다시 찾을 수 있어요.' : '지금은 기본값인 낱말·문장에서 시작해요. 소리 체크를 하면 내게 맞는 시작점을 찾아요.';
   const more = checked ? nButton({ label: '청력 검사표 넣기', href: '#/onboarding/audiogram' }) : nButton({ label: '소리 체크 하기', href: '#/onboarding/sound-check' });
   return firstFrame({
-    label: '내 시작점', skip: { label: '나중에 하기', href: '#/today' },
+    label: '내 시작점', back: '#/onboarding/sound-check', skip: { label: '나중에 하기', href: '#/today' },
     body: `${question({ title, text })}
       ${startScene(START_POINTS, point)}
       <div class="nf-result"><div class="nf-result__first">${picture(first.pic)}<p><span class="n-t-sub n-c-sub">첫 연습</span><br><strong class="n-t-card">${esc(first.label)}</strong></p></div>

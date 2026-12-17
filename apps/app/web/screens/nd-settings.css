@@ -13,14 +13,13 @@
   .ns-page.n-page { padding-bottom: calc(var(--n-safe-b) + 32px); }
   body:has(.ns-page) .toast-stack { bottom: calc(var(--n-safe-b) + 32px) !important; }
 }
-@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .ns-page.n-page { padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 9px)); } }
+@media (min-width: 600px) { .ns-page.n-page { padding-top: var(--n-corner-top); } }
 .ns-page { min-width: 0; }
 body:has(.ns-page) .toast-stack { margin-inline: auto; }
 body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 
-.ns-head { display: flex; align-items: center; min-height: 56px; margin-bottom: var(--ns-head-gap, 8px); }
-.ns-back { width: 48px; height: 48px; display: flex; align-items: center; flex-shrink: 0; border-radius: var(--n-r-btn); color: var(--n-ink); }
-.ns-head__title { flex: 1; min-width: 0; margin-left: -8px; }
+.ns-head { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: var(--ns-head-gap, 8px); }
+.ns-head__title { flex: 1; min-width: 0; }
 .ns-head__title.is-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .ns-page.is-near { --ns-head-gap: 0px; }
@@ -28,8 +27,8 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
   .ns-contact-page { --ns-head-gap: 20px; }
 }
 @media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .ns-intro { --ns-head-gap: 20px; } }
-@media (min-width: 600px) { .ns-head { min-height: 68px; } }
-@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-head { min-height: 56px; margin-bottom: 32px; } }
+@media (min-width: 600px) { .ns-head { min-height: 48px; margin-bottom: calc(var(--ns-head-gap, 8px) + 20px); } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-head { min-height: 48px; margin-bottom: 40px; } }
 
 .ns-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .ns-col { display: flex; flex-direction: column; gap: 32px; min-width: 0; }

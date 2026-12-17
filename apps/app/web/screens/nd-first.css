@@ -15,8 +15,7 @@
   color: var(--n-ink-sub); border-radius: var(--n-r-btn);
   font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; white-space: nowrap;
 }
-.nf-link.is-strong, .nf-link.is-back { font-weight: 700; }
-.nf-link.is-back .n-ico { width: 20px; height: 20px; margin-left: -4px; }
+.nf-link.is-strong { font-weight: 700; }
 @media (hover: hover) { .nf-link:hover { color: var(--n-blue-text); } }
 .nf-note { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 20px; border-radius: var(--n-r-btn); background: var(--n-card); color: var(--n-ink); text-wrap: balance; }
 .nf-note .n-ico { width: 20px; height: 20px; }
@@ -118,11 +117,11 @@ html.mo-rm .nf-greet { animation: none !important; }
 
 /* ---------- 시작 질문 쪽 ---------- */
 .view.is-entering:has(> .nf-auth, > .nf-first, > .nf-done) { overflow: clip; } /* 들어올 때 잠깐 생기는 스크롤 막대를 막는다 */
-.nf-first { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: max(8px, env(safe-area-inset-top, 0px)) var(--n-pad-x) calc(var(--n-safe-b) + 20px); background: var(--n-screen); color: var(--n-ink); }
+.nf-first { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: var(--n-corner-top) var(--n-pad-x) calc(var(--n-safe-b) + 20px); background: var(--n-screen); color: var(--n-ink); }
+.nf-first__lead { display: flex; align-items: center; gap: 12px; }
 .nf-first__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .nf-first__body { display: flex; flex-direction: column; gap: 20px; padding-top: 12px; min-width: 0; }
 @media (min-width: 600px) {
-  .nf-first { padding-top: 20px; }
   .nf-first__body { flex: 1; justify-content: center; gap: 32px; padding: 20px 0; }
 }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {

@@ -19,7 +19,6 @@
   .np-menu__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(220px, calc((100dvh - 218px) / 2), 341px), auto); }
 }
 
-@media (min-width: 600px) { .np-units .n-head, .np-cmp .n-head { gap: 20px; } }
 
 /* ---------- 듣기 단계 ---------- */
 /* 휴대폰: 동그라미 여섯 개 + 고른 단계 이름 / 태블릿·PC: 이름이 적힌 칸 여섯 개 */
@@ -82,7 +81,6 @@
 @media (min-width: 600px) { .np-lips .n-facebox, .np-cmp .n-facebox { min-height: 240px; } }
 
 /* 비교: 두 얼굴을 나란히 */
-.np-cmp .n-head .n-sq { background: var(--n-screen); border: 1.5px solid var(--n-blue-soft); }
 .np-cmp.np-mouth .n-face { --np-y: -19%; --np-s: 1.53; }
 .np-faces { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
 .np-face2 { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

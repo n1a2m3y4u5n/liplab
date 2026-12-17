@@ -2,6 +2,7 @@
 // 소리를 내거나 단추를 길게 누르면 공이 올라가 구름 사이를 지난다. 소리는 처리만 하고 저장하지 않는다.
 // 거리(m)와 내 최고 기록만 보여 주고, 말소리를 맞다·틀리다로 따지지 않는다.
 import { nButton, nQuit, esc, appear } from '../nd.js';
+import { noteProgress } from '../quit-state.js';
 import { haptic, setRecording } from '../motion.js';
 import { VOICE_BALL_META } from './play-gm1-data.js';
 import { getBest, setBest } from './play-gm1-shared.js';
@@ -159,7 +160,7 @@ export function mount(root, ctx) {
   };
 
   const startPlay = (denied) => {
-    stopLoop(); phase = 'play'; dist = 0; holding = false;
+    noteProgress(); stopLoop(); phase = 'play'; dist = 0; holding = false;
     meter = { frames: 0, inGap: 0, low: 0, high: 0, mic: !!analyser, voiced: 0, loudOk: 0, loud: 0 };
     const best = getBest('ball', 0); const cfg = LEVEL_CFG[level] || LEVEL_CFG[1];
     slot.innerHTML = playHtml({ best, mid: analyser ? voiceHtml() : handHtml(denied) });

@@ -4,7 +4,7 @@
 // PC: 왼쪽 연한 파란 판에 표, 오른쪽 흰 판에 고른 칸 설명(나오는 말·통과까지 숫자·자주 헷갈린 짝) + 시작 단추. 칸을 누르면 오른쪽 판이 바뀐다.
 // 내 길 보기용. 단계 고르기는 하지 않는다(PRACT3: 단계는 각 연습 안의 계단에서 고른다, POLISH1 의 ?pick=1 고르기 모드는 뺌).
 // 진입: 오늘 탭 '내 길' 줄(path-parts.js pathRow).
-import { esc, nIcon, nButton } from '../nd.js';
+import { esc, nIcon, nButton, nBack } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { COLS6, savedPasses, cellOf, cellLabel, cellWords, cellProgress, confusedOf, roParticle } from '../curriculum.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
@@ -93,7 +93,7 @@ function html() {
   const sub = cur ? `${r.n}단계 ${r.name} · ${cur.name} 차례` : '모든 칸을 통과했어요';
   return `<div class="npm-main">
       <header class="npm-head">
-        <a class="n-sq" href="#/practice" data-nav-back aria-label="뒤로">${nIcon('back')}</a>
+        ${nBack({ href: '#/practice' })}
         <h1 class="npm-title">내 길</h1>
         <p class="npm-count">6단계 중 ${r.n}단계</p>
         <p class="npm-sub">${esc(sub)}</p>

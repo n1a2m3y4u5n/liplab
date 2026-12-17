@@ -102,7 +102,7 @@ export function nkSide({ title, body, anchor, cls = '', onClose }) {
 /** 창의 '닫기' 글자를 X 단추로 */
 export function nkCloseX(o) {
   const b = o.win.querySelector('.n-win__close');
-  if (b) { b.className = 'n-sq is-quit'; b.setAttribute('aria-label', '닫기'); b.innerHTML = nIcon('close'); }
+  if (b) { b.className = 'n-sq is-quit'; b.setAttribute('aria-label', '닫기'); b.innerHTML = nIcon('corner-quit'); }
 }
 /* ───────── 말하기: 말한 것을 확인하고 나서 넘어간다 (점수 없음) ───────── */
 /**

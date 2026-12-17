@@ -4,8 +4,7 @@
 .nco-main { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
 
 /* 머리글: 연한 파란 띠 + 닫기 + 코치 */
-.nco-head { display: flex; align-items: center; gap: 16px; padding: var(--n-top) var(--n-pad-x) 14px; background: var(--n-card); }
-.nco-head .n-sq { box-shadow: inset 0 -3px 0 var(--nco-edge), var(--nco-shadow); border: 0; }
+.nco-head { display: flex; align-items: center; gap: 12px; padding: var(--n-corner-top) var(--n-pad-x) 14px; background: var(--n-card); }
 .nco-title { margin: 0; font-size: var(--n-fs-title); font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
 
 /* 통과 판정 한 줄(폰은 머리글 아래, PC는 오른쪽 판) */
@@ -85,9 +84,8 @@
 /* PC: 왼쪽 대화(흰 판) · 오른쪽 오늘 계획(연한 파란 판) */
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app .n-page.nco { flex-direction: row; }
-  .nco-main { flex: 1 1 61%; padding: 28px 40px 28px; }
+  .nco-main { flex: 1 1 61%; padding: var(--n-corner-top) 40px 28px; }
   .nco-head { padding: 0 0 16px; background: transparent; }
-  .nco-head .n-sq { width: 40px; height: 40px; }
   .nco-msg.is-note { display: none; }
   .nco-log { padding: 8px 0 12px; }
   .nco-foot { padding: 12px 0 0; }

@@ -298,7 +298,8 @@ html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers { g
 @media (hover: hover) { .np2-step__b:hover { background: var(--n-line); } }
 /* 놀이: 그림이 화면 가득 */
 .np2-pic { position: relative; flex: 1; min-height: 340px; background: var(--n-card); overflow: hidden; }
-.np2-pic__head { position: relative; z-index: 2; padding: var(--n-top) var(--n-pad-x) 0; pointer-events: none; }
+.np2-pic__head { position: relative; z-index: 2; padding: var(--n-corner-top) var(--n-pad-x) 0; pointer-events: none; }
+.np2-pic__head .n-topbar { margin-top: 0; }
 .np2-pic__head .n-topbar > * { pointer-events: auto; }
 .np2-hit { position: absolute; left: var(--x); top: var(--y); width: max(var(--w), 48px); height: max(var(--h), 48px); transform: translate(-50%, -50%); border-radius: var(--n-r-btn); cursor: pointer; }
 .np2-hit:disabled { cursor: default; }

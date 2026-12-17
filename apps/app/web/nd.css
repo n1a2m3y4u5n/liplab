@@ -72,6 +72,7 @@
   --n-safe-l: env(safe-area-inset-left, 0px);
   --n-safe-r: env(safe-area-inset-right, 0px);
   --n-top: max(20px, calc(env(safe-area-inset-top, 0px) + 9px));
+  --n-corner-top: var(--n-top);   /* 왼쪽 위 단추(뒤로·나가기)의 위 간격: 폰 20, 태블릿·PC 32 (BACKBTN) */
 
   --n-btn-h: 60px;
   --n-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -103,6 +104,7 @@
     --n-b-card: 25px;
     --n-pad-x: 56px;
     --n-top: max(56px, calc(env(safe-area-inset-top, 0px) + 32px));
+    --n-corner-top: 32px;
   }
 }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
@@ -249,12 +251,11 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 /* 메뉴가 없는 화면(focus·full·onboard)에 n-page 를 쓸 때 */
 .app[data-layout="focus"] .n-page, .app[data-layout="full"] .n-page, .app[data-layout="onboard"] .n-page { padding-bottom: calc(var(--n-safe-b) + 32px); }
 
-/* 위쪽 제목 줄: [뒤로] 제목 [오른쪽 것] */
+/* 위쪽 제목 줄: [뒤로] 제목 [오른쪽 것] — 단추와 제목은 같은 줄, 제목은 단추 오른쪽 12px(BACKBTN) */
 .n-head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.n-head:has(> .n-sq) { margin-top: calc(var(--n-corner-top) - var(--n-top)); }
 .n-head__title { flex: 1; min-width: 0; }
 .n-head__side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-@media (min-width: 600px) { .n-head { gap: 20px; } }
-@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .n-head { min-height: 54px; } }
 .n-head__me { width: 48px; height: 48px; display: grid; place-items: center; margin-right: -6px; border-radius: var(--n-r-full); }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .n-head__me { display: none; } }
 
@@ -269,9 +270,13 @@ html.is-kb .toast-stack { bottom: 20px !important; }
   .n-stage { padding: 32px 56px 56px; }
   .n-choose { padding: 56px; }
 }
-/* 위쪽 줄: 그만하기 · 진행 */
-.n-topbar { display: flex; align-items: center; gap: 20px; min-height: 48px; }
-@media (min-width: 600px) { .n-topbar { gap: 32px; } }
+/* 위쪽 줄: 나가기 · 제목/진행 — 단추 오른쪽 12px. 폰은 --n-top 이 곧 20 이라 그대로, 태블릿은 위 32 로 끌어올린다(PC 가로는 .n-stage 가 이미 32) */
+.n-topbar { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.n-topbar:has(> .n-sq) { margin-top: calc(var(--n-corner-top) - var(--n-top)); }
+.n-topbar > h1.n-stage__q { margin: 0; flex: 1; min-width: 0; }
+/* 제목 줄 높이가 48 보다 커도 단추 위 간격이 달라지지 않게, 한 줄 제목의 넘치는 높이를 위아래로 뺀다 */
+:is(.n-topbar > h1.n-stage__q, .n-head__title, .ns-head__title, .npm-title, .nco-title, .nk-top__title) { margin-block: min(0px, calc((48px - 1lh) / 2)); }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .n-stage > .n-topbar:first-child, .n-stage > .n-head:first-child { margin-top: 0; } }
 
 /* ---------- 5. 부품 ---------- */
 .n-ico { width: 24px; height: 24px; flex-shrink: 0; display: block; }
@@ -301,12 +306,11 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-btns { display: flex; gap: 12px; }
 .n-btns > * { flex: 1; }
 
-/* 네모 작은 단추: 뒤로 · 다음 · 그만하기 */
-.n-sq { width: 48px; height: 48px; border-radius: var(--n-r-btn); display: grid; place-items: center; flex-shrink: 0; background: var(--n-card); color: var(--n-ink); transition: background-color 150ms var(--n-ease); }
-.n-sq:active { background: var(--n-blue-soft); }
-.n-sq.is-quit { background: var(--n-screen); border: 1.5px solid var(--n-blue-soft); }
-@media (hover: hover) { .n-sq:hover { background: var(--n-line); } }
-
+/* 왼쪽 위 단추(뒤로 ← · 나가기 X): 앱 전체 하나(BACKBTN). 48·모서리 14·흰 바탕·안쪽 링 1.5px + 아래 3px #D9E7FF(--n-line). nd.js nCorner() */
+.n-sq { width: 48px; height: 48px; border-radius: var(--n-r-btn); display: grid; place-items: center; flex-shrink: 0; background: var(--n-screen); color: var(--n-ink); box-shadow: var(--n-raise-white); border: 0; transition: background-color 150ms var(--n-ease); }
+.n-sq .n-ico { width: 24px; height: 24px; }
+.n-sq:active { background: var(--n-card); }
+@media (hover: hover) { .n-sq:hover { background: var(--n-card); } }
 /* 둥근 듣기·말하기 단추 */
 .n-round { width: 72px; height: 72px; border-radius: var(--n-r-full); display: grid; place-items: center; flex-shrink: 0; background: var(--n-blue); color: var(--n-ink-on); transition: background-color 150ms var(--n-ease), transform 150ms var(--n-ease); }
 .n-round .n-ico { width: 32px; height: 32px; }

@@ -1,7 +1,7 @@
 // C4 · 함께 카드 (피그마 확정 · 카드 한 장 그대로) — '나와 대화하는 법'을 받는 사람이 보는 모습 그대로 보여 주고 고치고 보낸다
 // 상황: 보기 · 고치기(휴대폰·태블릿은 줄마다 빼기, PC는 누른 줄이 그 자리에서 입력 칸) · 한 줄 고치는 중 · 말 더 넣기 · 링크 보내기 · 받는 사람이 연 모습
 // ?view=edit|more|line|open 으로 그 모습을 바로 열 수 있다
-import { nButton, openAsk, esc } from '../nd.js';
+import { nButton, nCorner, openAsk, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
 import { togetherLines, moreLines, saveTogether, newLine, ownerName as cardOwner, ideaRow, bigField, splitForField, oneLine, followKeyboard } from './nd-cards.js';
@@ -45,10 +45,12 @@ export function mount(root, ctx) {
     }).join('');
   };
   const moreHtml = () => moreLines(lines).map((t) => ideaRow(t, '넣기', 'data-add')).join('');
-  const closeBtn = (o = {}) => nButton({ label: '닫기', ...(view === 'card' ? { href: '#/cards', attrs: { 'data-nav-back': true } } : { attrs: { 'data-close-view': true } }), ...o });
+  const corner = () => `<div class="nc-corner">${nCorner({ kind: 'quit', ...(view === 'card' ? { href: '#/cards' } : { attrs: { 'data-close-view': true } }) })}</div>`;
+  const closeBtn = (o = {}) => nButton({ label: '닫기', kind: 'white', ...(view === 'card' ? { href: '#/cards', attrs: { 'data-nav-back': true } } : { attrs: { 'data-close-view': true } }), ...o });
   const cardView = () => {
     const edit = view === 'edit';
     return `<section class="nc-tg__card" aria-label="받는 사람이 볼 카드">
+      ${corner()}
       <div class="nc-tg__body">
         <p class="n-t-sub n-c-sub">${edit ? '줄을 누르면 글을 고칠 수 있어요' : '받는 사람은 이렇게 봐요'}</p>
         <h1 class="n-t-title nc-tg__title">${title()}</h1>
@@ -70,13 +72,14 @@ export function mount(root, ctx) {
 
   /* ── 휴대폰·태블릿: 말 더 넣기 · 한 줄 고치는 중 ── */
   const moreView = () => `<section class="nc-tg__more">
+      ${corner()}
       <h1 class="n-t-title">말 더 넣기</h1><p class="n-t-body n-c-sub">누르면 카드에 바로 들어가요.</p>
       <div class="nc-list">${moreHtml()}</div>
     </section>
     <section class="nc-tg__tools is-one"><div class="nc-tg__pair">${closeBtn()}${nButton({ label: '한 줄 더 쓰기', attrs: { 'data-write': true } })}</div></section>`;
   const lineView = () => `<form class="nc-edit__left" novalidate>
       <h1 class="sr-only">${line?.text ? '한 줄 고치기' : '한 줄 더 쓰기'}</h1>
-      <div class="nc-edit__top"><label class="nc-field is-line" data-box><span class="sr-only">받는 사람이 볼 말</span><textarea id="nc-line" rows="1" maxlength="80">${esc(line?.text ?? '')}</textarea></label>${nButton({ label: '저장', kind: 'main', attrs: { 'data-save-line': true } })}</div>
+      <div class="nc-edit__top">${corner()}<label class="nc-field is-line" data-box><span class="sr-only">받는 사람이 볼 말</span><textarea id="nc-line" rows="1" maxlength="80">${esc(line?.text ?? '')}</textarea></label>${nButton({ label: '저장', kind: 'main', attrs: { 'data-save-line': true } })}</div>
       <div class="nc-edit__where"><div class="nc-edit__acts">${closeBtn()}${nButton({ label: '빼기', disabled: !line || !lines.includes(line), attrs: { 'data-out-line': true } })}</div></div>
     </form>`;
 

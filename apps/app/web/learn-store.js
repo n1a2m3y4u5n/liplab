@@ -6,6 +6,7 @@ import {
   store as shared, saveShared, TYPE_PROGRESS, PAST_SESSIONS, CAL_MONTH, SPEAK_DONE_SET, TOP_CONFUSED,
 } from './screens/dc3-extra.js';
 import authClient from './auth-client.js';
+import { noteProgress } from './quit-state.js';
 import { api, ensureLearner } from './api-client.js';
 import { isExhibit } from './exhibit.js';
 import { reviewStore, dropReviewCache } from './review-store.js';
@@ -172,6 +173,7 @@ export function beginSession(kind) {
 
 /** 한 문제(또는 한 문장)를 풀었을 때 부른다. ok: 맞음/해냄, chosen: 고른 답(틀렸을 때 헷갈림 짝 계산) */
 export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {}, where = '', step = '', shown = '', answer = '', heard = '', turns = null, trace = false }) {
+  noteProgress();
   const s = load();
   migrateReview();
   if (!cur || cur.kind !== kind) beginSession(kind);

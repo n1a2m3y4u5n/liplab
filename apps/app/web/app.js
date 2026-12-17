@@ -20,6 +20,7 @@ import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js
 import { nIcon, nMePhoto, installNd, closeNdOverlays, esc, setShellUser, loginProvider } from './nd.js';
 import { USER } from './data.js';
 import { installBackKey, takeHold } from './back-key.js';
+import { resetProgress } from './quit-state.js';
 import { installDevice } from './device.js';
 import { flushOutbox, syncAttempts } from './learn-store.js';
 import { otaStart } from './native/ota.js';
@@ -418,7 +419,7 @@ async function boot() {
   installBackKey();
   installDevice();
   startUsageLog(); // 사용 기록: 고르기 전에는 아무것도 모으지 않는다(usage-consent.js)
-  window.addEventListener('hashchange', () => { if (!takeHold()) { fontSwapOnRoute(); renderRoute(); } });
+  window.addEventListener('hashchange', () => { if (!takeHold()) { resetProgress(); fontSwapOnRoute(); renderRoute(); } });
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(preloadOfflineScreens);
   window.addEventListener('offline', () => {
     const { path } = parseHash();

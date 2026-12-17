@@ -52,7 +52,7 @@ function chart(size, { vals, ear, at }) {
 
 export function render() {
   return firstFrame({
-    cls: 'is-audio', label: '청력 검사표 숫자 옮겨 적기',
+    cls: 'is-audio', label: '청력 검사표 숫자 옮겨 적기', back: '#/onboarding/result',
     body: `<div class="nf-audio"><div class="nf-audio__write">
         ${question({ title: '청력 검사표가 있나요?', text: '검사표와 똑같은 자리를 눌러 주세요.\n없어도 연습은 똑같이 할 수 있어요.' })}
         ${nPick({ id: 'o3-ear', cls: 'nf-ears', label: '어느 쪽 귀', value: 'right', options: [{ value: 'right', label: '○ 오른쪽 귀' }, { value: 'left', label: '× 왼쪽 귀' }] })}
