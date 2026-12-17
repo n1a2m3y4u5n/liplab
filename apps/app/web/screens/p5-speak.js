@@ -17,10 +17,19 @@ import { questionId } from '../feedback-plan.js';
 import { speakLog, BAND_LABEL } from './p8-complete.js';
 import { recheckView, noMarkLine } from '../speak-feedback.js';
 import { loudBar, pitchBar, paceBar, ysSpanSemis, pathSpanSemis, sylCount } from '../speak-voice.js';
+import { logRound, readRounds, worstListenPair } from '../curriculum.js';
+import { pickBoard, boardItems, wordNote, WORD_STAGE } from '../speak-words.js';
 
 export const nd = true;
 
-const ITEMS = SPEAK_SESSION_ITEMS;
+let ITEMS = SPEAK_SESSION_ITEMS;
+/* 낱말 말해 보기(SPEAK34): ?w=3 자음 짝 낱말 판(&pair=L3-4 로 짝 고르기), ?w=4 생활 낱말 판(&b=w4-2). 없으면 문장 읽기 그대로 */
+let BOARD = null;
+function pickItems(q) {
+  const w = Number(q?.get?.('w'));
+  BOARD = w === 3 || w === 4 ? pickBoard(w, { want: q.get('pair') || q.get('b') || '', worst: w === 3 ? worstListenPair(3) : '', rounds: readRounds() }) : null;
+  ITEMS = BOARD ? boardItems(BOARD) : SPEAK_SESSION_ITEMS;
+}
 const textOf = (it) => it.parts.join(' ');
 const MIC_HELP = {
   denied: '주소창에서 마이크를 허용해 주세요',
@@ -166,7 +175,8 @@ function actHTML(st, last = false) {
   return `<div class="nspk-mic">${nRound({ id: 'nspk-start', label: '말하기 시작', icon: 'mic' })}</div>`;
 }
 
-export function render() {
+export function render(ctx) {
+  pickItems(ctx?.query);
   const it = ITEMS[0];
   return `<div class="n-focus nspk">
     <section class="n-stage" aria-label="본보기">
@@ -282,7 +292,8 @@ export function mount(root, ctx) {
     if (!t || t.logged) return;
     t.logged = true;
     const band = t.result?.band;
-    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: band ? { band } : {}, heard: typeof t.result?.heard === 'string' ? t.result.heard : '' });
+    const wx = BOARD ? { sk: BOARD.stage === 3 ? 'cons' : 'word', x: BOARD.id } : {}; // 낱말 판 답은 문장 읽기(5단계 ④)로 세지 않는다
+    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: band ? { band, ...wx } : wx, heard: typeof t.result?.heard === 'string' ? t.result.heard : '' });
   };
 
   async function start() {
@@ -381,7 +392,8 @@ export function mount(root, ctx) {
     if (pts.length && !gone && take === mine && st === 'after') drawMine(pts);
     // 높낮이: 내 선의 세로 폭(10~90 백분위, 1반음 = SEMI px) ÷ 본보기 선의 폭. 빠르기: 본보기 길이 대비 말한 길이
     mine.voice.pitch = pitchBar(ysSpanSemis(pts.map((q) => q[1]), SEMI), pathSpanSemis(ITEMS[idx].targetPath, SEMI));
-    mine.voice.pace = paceBar(spoken.length / 16000, getKnownDuration(text), sylCount(text));
+    // 낱말은 1초도 안 돼 빠르기 비율이 흔들린다(같은 본보기 소리를 넣어도 '빠르게'로 나옴): 낱말 판(BOARD)에서는 빠르기 줄을 빼기(SPEAK34)
+    mine.voice.pace = BOARD ? null : paceBar(spoken.length / 16000, getKnownDuration(text), sylCount(text));
     if (!gone && take === mine && st === 'after') paintVoice(mine);
     const ask = async () => { try { return await checkSentence(wav.bytes, text); } catch { return { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' }; } };
     let res = await ask();
@@ -391,7 +403,7 @@ export function mount(root, ctx) {
       if (gone || take !== mine || st !== 'after') return;
       res = await ask(); // eslint-disable-line no-await-in-loop
     }
-    put(res);
+    put(BOARD ? wordNote(res) : res);
   }
 
   const hear = () => {
@@ -435,7 +447,10 @@ export function mount(root, ctx) {
     quiet(); commit(take); take = null; seq += 1;
     haptic('select');
     // 문장 사이 전환 화면(nd-step.js): 덮인 동안 다음 문장을 그린다
-    if (idx >= ITEMS.length - 1) { step = stepTo({ last: true, swap: () => ctx.go(speakLog.length ? '#/practice/complete?from=speak' : '#/practice') }); return; }
+    if (idx >= ITEMS.length - 1) {
+      if (BOARD && speakLog.length) logRound({ k: 'speak', s: WORD_STAGE[BOARD.stage], n: speakLog.length, ok: speakLog.filter((x) => x.band !== 'low').length, x: BOARD.id }); // 3·4단계 ④ 한 판
+      step = stepTo({ last: true, swap: () => ctx.go(speakLog.length ? `#/practice/complete?from=speak${BOARD ? `&w=${BOARD.stage}` : ''}` : '#/practice') }); return;
+    }
     step = stepTo({
       n: idx + 2, total: ITEMS.length,
       swap: () => {
