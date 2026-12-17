@@ -85,6 +85,11 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
             result["abstain"] = shown
     if result["status"] == "scored":
         result["quality"]["noisy"] = stats.snr_db is not None and stats.snr_db < scoring.NOISY_DB
+        band, why = scoring.cap_band(result["band"], result["quality"].get("mismatch"), bool(result.get("recheck")))
+        if why:  # 점수 숫자(therapist)는 그대로, 학습자가 보는 칸만 낮춘다(QAPROD 12-17)
+            result["quality"]["bandWas"] = result["band"]
+            result["quality"]["bandCap"] = why
+            result["band"] = band
     return done(result, infer_ms)
 
 

@@ -136,3 +136,12 @@ def test_isotonic_table_rejects_bad_input():
         C.Isotonic("x", ((0, 1), (1, 0)), 0.3, 0.6, True)
     with pytest.raises(ValueError):
         C.Isotonic("x", ((0, 0), (1, 1)), 0.6, 0.3, True)
+
+
+def test_band_cap_when_heard_differs_or_recheck_flags():
+    """QAPROD 12-17: 다른 문장(mismatch 0.708)이면 high 금지, 글자를 짚었으면 mid 까지, 원래 낮으면 그대로."""
+    assert scoring.cap_band("high", 0.708, False) == ("low", "mismatch")
+    assert scoring.cap_band("high", 0.3, True) == ("mid", "recheck")
+    assert scoring.cap_band("mid", 0.3, True) == ("mid", None)
+    assert scoring.cap_band("high", 0.3, False) == ("high", None)
+    assert scoring.cap_band("low", 0.9, True) == ("low", None)

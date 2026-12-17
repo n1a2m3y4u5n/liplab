@@ -47,6 +47,21 @@ MAX_BLANK_RATIO = 0.40
 LONG_SPAN_FRAMES = 25  # 0.5 s
 MAX_LONG_RATIO = 0.25
 MAX_MISMATCH = 0.75
+# QAPROD 12-17: 다른 문장을 읽어도 band high 가 나오던 것. 자유 읽기와 목표가 이만큼 다르면 band 를 low 로 낮춘다(점수 숫자는 그대로).
+# 0.64 = Zeroth 개발 화자(사람 낭독, 맞게 읽은 말) mismatch 99% 분위수. 사람 시험 화자에서 high 가 내려가는 비율 1.5~1.8%,
+# 합성 '다른 문장' 읽기는 83% 보류 + 13% low(docs/03-eval/scorer2-w2vbert-2026-12-17.md).
+BAND_LOW_MISMATCH = 0.64
+_BANDS = ("low", "mid", "high")
+
+
+def cap_band(band: str, mismatch: float | None, rechecked: bool) -> tuple[str, str | None]:
+    """band 상한: 목표와 많이 다르게 들리면 low, '다시 들어 볼 소리'가 글자를 짚었으면 mid 까지. → (band, 상한 이유 또는 None)"""
+    i = _BANDS.index(band)
+    if mismatch is not None and mismatch > BAND_LOW_MISMATCH and i > 0:
+        return "low", "mismatch"
+    if rechecked and i > 1:
+        return "mid", "recheck"
+    return band, None
 
 
 @dataclass(frozen=True)
