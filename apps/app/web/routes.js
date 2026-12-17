@@ -96,6 +96,8 @@ export const ROUTES = [
     summary: '연결 코드 입력·동의, 배정 과제 확인', load: () => import('./screens/s4-homework.js') },
   { id: 'S5', path: '/settings/plans', title: '요금제 설정', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '베타 전부 무료 안내 / 출시 후 기본·플러스·가족·치료사·나눔 요금', load: () => import('./screens/s5-plans.js') },
+  { id: 'S8', path: '/settings/privacy', title: '개인정보 동의', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
+    summary: 'AI 코치 국외 이전 동의 켜고 끄기, 건강정보 동의로 가기', load: () => import('./screens/s8-privacy.js') },
   { id: 'S6', path: '/settings/account', title: '계정', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '가입/로그인, 건강정보 동의 철회, 표/전체 기록 파일 내보내기, 계정 삭제', load: () => import('./screens/s6-account.js') },
 

@@ -64,7 +64,13 @@ def _setup(h: Harness, fake: Any, **over: Any) -> User:
     h.client.app.state.gen_client = fake
     u = User(h)
     assert u.signup().status_code == 201
+    _agree(u)
     return u
+
+
+def _agree(u: User, granted: bool = True) -> None:
+    r = u.post("/consents", {"kind": "coach_transfer", "version": "2026-12-17", "granted": granted})
+    assert r.status_code == 201, r.text
 
 
 GOOD_ITEMS = [
@@ -137,6 +143,7 @@ def test_no_key_is_rule_and_not_counted(h: Harness) -> None:
     h.start(anthropic_api_key=None, rules={"coach.day": (1, 0.00001)})
     u = User(h)
     assert u.signup().status_code == 201
+    _agree(u)
     for _ in range(3):
         r = u.post("/coach/chat", BODY)
         assert r.status_code == 200 and r.json()["source"] == "rule"
@@ -252,3 +259,32 @@ def test_catalog_and_prompt() -> None:
     assert safe_reply("좋아요\x00<script>") == "좋아요 script"
     msgs = build_messages(ChatIn(message="안녕", history=[{"role": "me", "text": "a"}, {"role": "coach", "text": "b"}]))
     assert [m["role"] for m in msgs] == ["user", "assistant", "user"]
+
+
+def test_transfer_consent_is_required_and_can_be_withdrawn(h: Harness) -> None:
+    """국외 이전 동의(coach_transfer) 전·철회 뒤에는 403 CONSENT_REQUIRED, AI 를 부르지 않는다. 동의·철회는 consent.change 로 남는다."""
+    fake = FakeClient(_resp(_text("네")), _resp(_text("네")))
+    h.start(anthropic_api_key="test-key-not-real")
+    h.client.app.state.gen_client = fake
+    u = User(h)
+    assert u.signup().status_code == 201
+    r = u.post("/coach/chat", BODY)
+    assert r.status_code == 403 and r.json()["code"] == "CONSENT_REQUIRED" and r.json()["consent"] == "coach_transfer", r.text
+    assert fake.calls == []
+    _agree(u)
+    assert u.post("/coach/chat", BODY).json()["source"] == "ai"
+    got = {c["kind"]: c["granted"] for c in u.get("/consents").json()}
+    assert got["coach_transfer"] is True
+    _agree(u, granted=False)  # 설정 > 개인정보 동의에서 끔
+    assert u.post("/coach/chat", BODY).status_code == 403
+    assert len(fake.calls) == 1
+    rows = h.sql("SELECT detail FROM audit_log WHERE action = 'consent.change'")
+    assert sum("coach_transfer" in str(d) for (d,) in rows) == 2
+    assert User(h).post("/coach/chat", BODY).status_code == 401  # 로그인 검사가 동의 검사보다 먼저
+
+
+def test_no_key_still_asks_for_consent_first(h: Harness) -> None:
+    h.start(anthropic_api_key=None)
+    u = User(h)
+    assert u.signup().status_code == 201
+    assert u.post("/coach/chat", BODY).status_code == 403  # 키가 없어도 동의 카드가 먼저

@@ -1310,6 +1310,7 @@
       "enum": [
        "terms",
        "privacy",
+       "coach_transfer",
        "health_data",
        "guardian_child",
        "recording_storage",
@@ -8792,7 +8793,7 @@
   },
   "/api/v1/coach/chat": {
    "post": {
-    "description": "AI 코치와 한 번 주고받기. 로그인 필수. 한도를 넘거나 키가 없거나 실패해도 200 으로 정중한 안내(source)를 돌려준다.",
+    "description": "AI 코치와 한 번 주고받기. 로그인 필수. 한도를 넘거나 키가 없거나 실패해도 200 으로 정중한 안내(source)를 돌려준다.\n\n국외 이전 동의(consents 의 coach_transfer, 가장 최근 줄이 granted)가 없으면 403 CONSENT_REQUIRED — 앱은 동의 카드를 다시 보여 준다.",
     "operationId": "coach_chat",
     "requestBody": {
      "content": {

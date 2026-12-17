@@ -96,3 +96,20 @@
   .nco-side__h { margin: 4px 0 4px; font-size: var(--n-fs-card); font-weight: 800; letter-spacing: -0.03em; }
   .nco-side .nco-card { max-width: none; }
 }
+
+/* 처음 쓸 때 동의 카드(국외 이전): 대화 자리에 카드 하나, 입력창 없음 */
+.nco-gate { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 16px var(--n-pad-x) calc(16px + var(--n-safe-b)); }
+.nco-gate__card { max-width: 560px; animation: nco-in 220ms var(--mo-ease-out) both; }
+.nco-gate__h { margin: 0 0 12px; font-size: var(--n-fs-card); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; word-break: keep-all; }
+.nco-gate__list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.nco-gate__li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--n-r-btn); background: var(--n-card); color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 600; line-height: 1.45; word-break: keep-all; }
+.nco-gate__li .n-ico { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; color: var(--n-blue); }
+.nco-gate__more { margin: 12px 0 0; font-size: var(--n-fs-sub); font-weight: 700; }
+.nco-gate__more a { color: var(--n-blue); text-underline-offset: 3px; }
+.nco-gate__err { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 700; } /* 앱의 다른 오류 줄(ns-ask__err)처럼 글자색 그대로 */
+.nco-gate__err .n-ico { flex: 0 0 auto; width: 20px; height: 20px; }
+.nco-gate .nco-acts { margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .nco-gate__card { animation: none; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nco-gate { padding: 8px 0 0; }
+}
