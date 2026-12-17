@@ -27,6 +27,7 @@ const rows = () => [
   { icon: 'view', label: '보기·접근성', note: sizeName(), href: '#/settings/accessibility' },
   { icon: 'homework', label: '숙제', href: '#/settings/homework' },
   { icon: 'plan', label: '요금제', href: '#/settings/plans' },
+  { icon: 'health', label: '개인정보 동의', href: '#/settings/privacy' },
   { icon: 'help', label: '문의하기', href: '#/help/contact?from=/settings', dot: newAnswer },
 ];
 const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span class="fb-dot" aria-hidden="true"></span><span class="sr-only">새 답이 있어요</span>' : ''}`);
