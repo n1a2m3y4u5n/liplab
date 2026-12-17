@@ -16,6 +16,11 @@ export const nd = true;
 export const layout = 'focus';
 
 let st = null;
+/** 옛 유형 단계(n) → 지도 칸 id. 0 = 단계 없이 들어왔을 때 */
+const TO_MAP = {
+  lips: { 0: 's4.lips', 1: 's2.lips', 2: 's4.lips', 3: 's5.lips' },
+  speak: { 0: 's1.speak', 1: 's1.speak', 2: 's1.speak', 3: 's1.speak', 4: 's2.speak', 5: 's5.speak' },
+};
 const isPlay = (ctx) => String(ctx?.route?.path || '').startsWith('/play');
 
 
@@ -79,6 +84,9 @@ export function render(ctx) {
   const key = ctx?.query?.get(play ? 'g' : 't');
   const def = play ? GAMES[key] : THEMES[key];
   if (!def) { st = { bad: play ? '#/play' : '#/practice' }; return '<div class="n-page"></div>'; }
+  // CURR6: 독화·말하기 단계 화면은 내 길 지도(6단계 × 4칸)와 겹쳐 지도의 해당 칸으로 보낸다(예전 주소·링크는 그대로 동작).
+  // 듣기(소주제 칩·자동 섞기)와 상황 대화(장소 고르기)는 지도에 없는 고르기라 이 화면을 그대로 쓴다.
+  if (!play && TO_MAP[key]) { const n = Number(ctx.query.get('n')); st = { bad: `#/practice/map?c=${TO_MAP[key][n] || TO_MAP[key][0]}` }; return '<div class="n-page"></div>'; }
   if (!play) { migrateReview(); applyLearning(); }
   st = {
     key, play, back: play ? '#/play' : '#/practice',

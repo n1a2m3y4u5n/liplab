@@ -1,0 +1,122 @@
+// T2M · 내 길(단계표) — 피그마 '13 단계표·연습'의 map-phone·map-pc·map-tablet.
+// 6단계(소리·모음·자음·낱말·문장·대화) × 4칸(① 구별 ② 입 모양 ③ 소리만 ④ 말하기). 잠금 없음: 어느 칸이든 누르면 바로 그 칸 연습.
+// 폰·태블릿: 칸을 누르면 바로 시작, 아래 큰 단추는 지금 칸(또는 ?c= 로 고른 칸) 시작. 태블릿은 '입 모양 힌트부터'(같은 단계 ② 칸)도 함께.
+// PC: 왼쪽 연한 파란 판에 표, 오른쪽 흰 판에 고른 칸 설명(나오는 말·통과까지 숫자·자주 헷갈린 짝) + 시작 단추. 칸을 누르면 오른쪽 판이 바뀐다.
+// 진입: 연습 탭 '전체 지도 ›', 오늘 탭 '내 길' 줄(path-parts.js pathRow). 옛 단계 화면 주소(#/practice/stages?t=lips 등)도 여기로 온다.
+import { esc, nIcon, nButton } from '../nd.js';
+import { haptic, reducedMotion } from '../motion.js';
+import { COLS6, cellOf, cellLabel, cellWords, cellProgress, confusedOf, roParticle } from '../curriculum.js';
+import { applyLearning, migrateReview } from '../learn-store.js';
+import { loadMap, rowState, hrefOf, STATE_SR, mapMotion } from './path-parts.js';
+
+export const nd = true;
+export const layout = 'focus';
+
+const PC = '(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)';
+const isPc = () => { try { return matchMedia(PC).matches; } catch { return false; } };
+let st = null;
+
+function cellHtml(cell, sel) {
+  const sr = `${cell.n}단계 ${cell.row} ${cell.mark} ${cell.name}${STATE_SR[cell.state] ? `, ${STATE_SR[cell.state]}` : ''}`;
+  const on = cell.id === sel ? ' is-sel' : '';
+  if (cell.state === 'na') return `<span class="npm-cell is-na" role="img" aria-label="${esc(sr)}"><span aria-hidden="true">–</span></span>`;
+  if (cell.state === 'soon') return `<span class="npm-cell is-soon" role="img" aria-label="${esc(sr)}"><span class="npm-cell__t" aria-hidden="true"><span class="npm-long">곧 열려요</span><span class="npm-short">곧</span></span></span>`;
+  const inner = cell.state === 'passed' ? nIcon('check') : cell.state === 'now' ? `${nIcon('start')}<span class="npm-cell__t npm-long" aria-hidden="true">지금</span>` : '';
+  return `<a class="npm-cell is-${cell.state}${on}" href="${esc(hrefOf(cell))}" data-cell="${cell.id}" aria-label="${esc(sr)}"${cell.id === sel ? ' aria-current="true"' : ''}>${inner}</a>`;
+}
+
+function board(map, sel) {
+  const heads = `<span class="npm-corner" aria-hidden="true"></span>${COLS6.map((c) => `<span class="npm-colh" aria-hidden="true">${c.mark} ${esc(c.short)}</span>`).join('')}`;
+  const rows = map.rows.map((r) => `<span class="npm-rowh"><span class="npm-num n-num is-${rowState(map, r)}" aria-hidden="true">${r.n}</span><span>${esc(r.name)}</span></span>${r.cells.map((x) => cellHtml(x, sel)).join('')}`).join('');
+  return `<div class="npm-grid" role="group" aria-label="6단계 4칸 지도">${heads}${rows}</div>`;
+}
+
+const LEGEND = `<ul class="npm-legend" aria-label="칸 표시"><li><i class="is-passed"></i>통과</li><li><i class="is-now"></i>지금</li><li><i class="is-open"></i>열림</li><li><i class="is-soon"></i>곧 열려요</li></ul>`;
+
+function stats(cell) {
+  const p = cellProgress(cell); if (!p) return '';
+  const box = (label, v) => `<div class="npm-stat"><span class="npm-stat__l">${esc(label)}</span><b class="npm-stat__v n-num">${esc(v)}</b></div>`;
+  const inner = p.kind === 'rounds'
+    ? box(p.word === '짝' ? '본 짝' : p.word === '문장' ? '말한 문장' : `한 ${p.word === '판' ? '판' : '번'}`, `${p.tries} / ${p.enough}`)
+    : `${box('푼 문제', `${p.n} / ${p.needN}`)}${box('맞힌 비율', `${p.acc}%`)}${box('연습한 날', `${p.days} / ${p.needDays}`)}`;
+  return `<section class="npm-box"><h3 class="npm-box__h">${cell.state === 'passed' ? '통과했어요' : '통과까지'}</h3><div class="npm-stats${p.kind === 'rounds' ? ' is-one' : ''}">${inner}</div></section>`;
+}
+
+function confused(cell) {
+  if (cell.src[0]?.from !== 'listen') return '';
+  let list = []; try { list = confusedOf(cell.n); } catch { list = []; }
+  if (!list.length) return '';
+  return `<section class="npm-box"><h3 class="npm-box__h">자주 헷갈린 짝</h3><ul class="npm-conf">${list.map((x) => `<li><b>${esc(x.heard)}</b><span>${esc(x.as)}${roParticle(x.as)} 들음</span><em class="n-num">${x.n}번</em></li>`).join('')}</ul></section>`;
+}
+
+/** 시작 단추들: 고른 칸 시작 + (② 칸이 열려 있고 고른 칸이 ②가 아니면) '입 모양 힌트부터' */
+function acts(map, cell) {
+  if (!cell) return '';
+  const main = cell.status === 'open'
+    ? nButton({ label: cellLabel(cell), kind: 'main', href: hrefOf(cell), block: true, attrs: { 'data-go': cell.id } })
+    : nButton({ label: '곧 열려요', kind: 'main', block: true, disabled: true });
+  const lips = map.cells.find((x) => x.n === cell.n && x.c === 2);
+  const second = lips && lips.status === 'open' && lips.id !== cell.id ? nButton({ label: '입 모양 힌트부터', href: hrefOf(lips), block: true, cls: 'npm-hint' }) : '';
+  return `<div class="npm-acts${second ? ' has-two' : ''}">${main}${second}</div>`;
+}
+
+function side(map, cell) {
+  if (!cell) return '';
+  const words = cellWords(cell);
+  return `<div class="npm-info">
+    <p class="npm-info__row">${cell.n}단계 ${esc(cell.row)}</p>
+    <h2 class="npm-info__title" id="npm-sel-h">${cell.mark} ${esc(cell.name)}</h2>
+    ${words.length ? `<section class="npm-box"><h3 class="npm-box__h">이 칸에서 나오는 말</h3><div class="npm-words">${words.map((w) => `<span class="npm-word">${esc(w)}</span>`).join('')}</div></section>` : ''}
+    ${stats(cell)}
+    ${confused(cell)}
+  </div>${acts(map, cell)}`;
+}
+
+function html() {
+  const { map, sel } = st;
+  const cell = map.cells.find((x) => x.id === sel) || null;
+  const cur = map.cells.find((x) => x.id === map.cur);
+  const r = map.rows[(cur?.n || map.curRow) - 1];
+  const sub = cur ? `${r.n}단계 ${r.name} · ${cur.mark} ${cur.name} 차례` : '모든 칸을 통과했어요';
+  return `<div class="npm-main">
+      <header class="npm-head">
+        <a class="n-sq" href="#/practice" data-nav-back aria-label="뒤로">${nIcon('back')}</a>
+        <h1 class="npm-title">내 길</h1>
+        <p class="npm-count">6단계 중 ${r.n}단계</p>
+        <p class="npm-sub">${esc(sub)}</p>
+      </header>
+      <div class="npm-board">${board(map, sel)}${LEGEND}</div>
+    </div>
+    <aside class="npm-side" aria-labelledby="npm-sel-h" id="npm-side">${side(map, cell)}</aside>`;
+}
+
+export function render(ctx) {
+  migrateReview();
+  applyLearning();
+  const map = loadMap();
+  const want = cellOf(ctx?.query?.get('c') || '');
+  const r = Number(ctx?.query?.get('r'));
+  let sel = want && want.status !== 'na' ? want.id : map.cur;
+  if (!want && r >= 1 && r <= 6 && r !== map.curRow) { // 연습 탭에서 다른 단계를 보다 왔으면 그 단계의 첫 열린 칸
+    const row = map.rows[r - 1]; sel = (row.cells.find((x) => x.state !== 'passed' && x.status === 'open') || row.cells.find((x) => x.status === 'open'))?.id || sel;
+  }
+  if (!sel) sel = map.cells.find((x) => x.status === 'open')?.id || null;
+  st = { map, sel };
+  return `<div class="n-page npm" id="npm">${html()}</div>`;
+}
+
+export function mount(root) {
+  const host = root.querySelector('#npm');
+  try { mapMotion(host, st.map.cells.filter((x) => x.newPass).map((x) => x.id), reducedMotion()); } catch { /* 모션 없이 계속 */ }
+  const onClick = (e) => {
+    const a = e.target.closest('.npm-cell[data-cell]');
+    if (!a || !isPc()) return; // 폰·태블릿은 칸 = 바로 시작
+    e.preventDefault();
+    st.sel = a.dataset.cell; haptic('select');
+    host.innerHTML = html();
+    try { history.replaceState(history.state, '', `#/practice/map?c=${st.sel}`); } catch { /* 막힌 환경 */ }
+    host.querySelector(`.npm-cell[data-cell="${st.sel}"]`)?.focus({ preventScroll: true });
+  };
+  host.addEventListener('click', onClick);
+  return () => host.removeEventListener('click', onClick);
+}
