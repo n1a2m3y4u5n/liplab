@@ -238,3 +238,8 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .n-answer > .n-result.
 @media (min-width: 600px) { .n-lwave__now { width: auto; margin-left: 0; } .n-lwave__now::after { width: 6px; right: -3px; } .n-lwave__now::before { right: -13px; margin-left: 0; } }
 .lq-slow { height: 44px; }
 .nst-stairs .npl-stair { min-height: 44px; }
+/* 제목은 누르는 곳이 아니라 초점 테두리를 그리지 않는다(단계 전환 때 초점만 옮김) */
+#lq-title:focus { outline: none; }
+/* 글자 150·200%: 얼굴 아래 '입 모양과 함께 듣기' 줄이 4줄로 쪼개지지 않게 */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-face__row { flex-wrap: wrap; row-gap: 8px; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-face__name { flex: 1 1 0; min-width: 7em; }
