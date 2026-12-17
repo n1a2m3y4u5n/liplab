@@ -12,7 +12,7 @@ const NOW = new Date(2026, 11, 17, 15).getTime();
 let failed = 0;
 const check = (name, fn) => { try { store.clear(); fn(); console.log('ok  ', name); } catch (e) { failed += 1; console.log('FAIL', name, e.message); } };
 // 1·2단계 통과, 3단계 ①② 통과로 저장(curr6-shots 데모와 같은 모양)
-const passes = {}; for (const id of ['s1.distinguish', 's1.listen-only', 's1.speak', 's2.distinguish', 's2.lips', 's2.listen-only', 's2.speak', 's3.distinguish', 's3.lips']) passes[id] = { t: NOW - 3 * DAY, by: 'rule' };
+const passes = {}; const PASSES0 = passes; for (const id of ['s1.distinguish', 's1.listen-only', 's1.speak', 's2.distinguish', 's2.lips', 's2.listen-only', 's2.speak', 's3.distinguish', 's3.lips']) passes[id] = { t: NOW - 3 * DAY, by: 'rule' };
 const wrong = (t, a, b) => ({ t, kind: 'listen', pid: 'L3-4', item: '소리', ok: false, pair: [a, b], chosen: '조리', n: 2 });
 
 check('조사: 을/를, 횟수 말', () => {
@@ -69,10 +69,12 @@ check('새로 끝낸 줄·오늘 칸은 한 번만 팝', () => {
 });
 check('다음 단계로 건너뛴 줄은 「다음 단계 ·」 이름, 지금 단계에 틀린 것이 있으면 그것 먼저', () => {
   const p0 = C.listenLessons(3)[0].p; const it = p0.items[0].answer;
+  // SPEAK34 로 3단계 ④가 열려 있으므로, 다음 단계 줄이 생기게 3단계 ④를 통과로 둔다(PRACT3 합치기)
+  const passes = { ...PASSES0, 's3.speak': { t: NOW - 3 * DAY, by: 'rule' } };
   const plain = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
   const cur = plain.map.curRow;
   for (const x of plain.items) { if (x.stage > cur) assert.match(x.name, /^다음 단계 · \d단계 /); else assert.doesNotMatch(x.name, /^다음 단계/); }
-  assert.ok(plain.items.some((x) => x.stage > cur), '지금 단계 ④가 곧 열려요라 다음 단계 줄이 있어야 함');
+  assert.ok(plain.items.some((x) => x.stage > cur), '지금 단계 ③만 남아 다음 단계 줄이 있어야 함');
   const events = [{ t: NOW - DAY, kind: 'listen', pid: p0.id, item: it, ok: false, n: 2 }];
   const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
   // SPEAK34 합친 뒤(MERGE 12-17): 3단계 ④가 열려 다음 단계 줄이 하나뿐이라, 틀린 기록이 있으면 todayPlan 이 먼저 지금 단계 '틀린 짝' 줄을

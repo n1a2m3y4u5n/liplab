@@ -733,7 +733,7 @@ export function wrongItems(n, { events = readEvents(), now = Date.now(), max = 8
 export function passLine(cell) {
   if (!cell || cell.status !== 'open') return '';
   const head = `${cell.n}단계 ${cell.mark} ${cell.name}`;
-  if (cell.state === 'passed') return `${head}은 통과했어요`;
+  if (cell.state === 'passed') { const ch = cell.name.slice(-1).charCodeAt(0) - 0xac00; return `${head}${ch >= 0 && ch < 11172 && ch % 28 ? '은' : '는'} 통과했어요`; } // 보기는·구별은
   const st = cell.stat; if (!st) return '';
   const unit = { 판: '판', 짝: '짝', 문장: '문장' }[cell.word] || '번';
   if (st.kind === 'rounds') return `${head} 통과까지 ${Math.max(0, cell.enough - st.tries)}${unit} 더 남았어요`;
