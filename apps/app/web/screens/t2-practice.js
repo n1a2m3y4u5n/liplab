@@ -6,7 +6,7 @@ import { nHead, esc } from '../nd.js';
 import { practiceArt } from './nd-practice-art.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
 import { THEMES } from '../curriculum.js';
-import { reviewStore } from '../review-store.js';
+import { reviewStore, syncReview } from '../review-store.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { loadMap, rowChips, hrefOf, stateBadge, STATE_SR, SOUND_ONLY_ART, practiceMotion } from './path-parts.js';
 
@@ -26,11 +26,22 @@ function tile(cell) {
 }
 
 function reviewCount() { try { return reviewStore().counts('open').all; } catch { return 0; } }
+const reviewLabel = (n) => `틀린 것 복습${n ? `, ${n}개` : ''}`;
+const reviewPill = (n) => (n ? `<span class="npa-pill is-red n-num">${n}개</span>` : '');
+/* 복습 목록은 화면을 그린 뒤에 바뀔 수 있다(서버에서 받아 옴·기록 옮기기). 바뀌면 배지만 고친다(폰·PC 같음, 0개면 배지 없음) */
+function paintReview(host) {
+  const a = host.querySelector('[data-review]'); if (!a) return;
+  const n = reviewCount(); const foot = a.querySelector('.npa-foot');
+  foot.querySelector('.npa-pill')?.remove();
+  if (n) foot.insertAdjacentHTML('beforeend', reviewPill(n));
+  a.setAttribute('aria-label', reviewLabel(n));
+}
+let synced = false; // 앱을 켜고 처음 연습 탭에 올 때 한 번만 서버 복습 목록을 받아 온다(다른 기기에서 쌓인 것)
 
 function grid(map, on) {
   const row = map.rows[on - 1];
   const n = reviewCount();
-  const review = `<a class="npl-cell npa-tile is-wide" href="#/practice/review" style="grid-area:rv" aria-label="${esc(`틀린 것 복습${n ? `, ${n}개` : ''}`)}"><span class="npl-cell__pic" aria-hidden="true">${fit(practiceArt('review'))}</span><span class="npa-foot"><span class="npl-cell__name">틀린 것 복습</span>${n ? `<span class="npa-pill is-red n-num">${n}개</span>` : ''}</span></a>`;
+  const review = `<a class="npl-cell npa-tile is-wide" href="#/practice/review" style="grid-area:rv" data-review aria-label="${esc(reviewLabel(n))}"><span class="npl-cell__pic" aria-hidden="true">${fit(practiceArt('review'))}</span><span class="npa-foot"><span class="npl-cell__name">틀린 것 복습</span>${reviewPill(n)}</span></a>`;
   const talk = `<a class="npl-cell npa-tile is-wide" href="#/practice/stages?t=talk" style="grid-area:tk" aria-label="상황 대화, 6단계"><span class="npl-cell__pic" aria-hidden="true">${fit(practiceArt(THEMES.talk.art))}</span><span class="npa-foot"><span class="npl-cell__name">상황 대화</span><span class="npa-pill is-line">6단계</span></span></a>`;
   return `<nav class="npa-grid" aria-label="${esc(`${row.n}단계 ${row.name} 연습`)}">${row.cells.map(tile).join('')}${review}${talk}</nav>`;
 }
@@ -76,5 +87,9 @@ export function mount(root) {
     host.querySelector(`[data-row="${st.on}"]`)?.focus({ preventScroll: true });
   };
   host.addEventListener('click', onClick);
-  return () => host.removeEventListener('click', onClick);
+  let off = () => {};
+  try { off = reviewStore().subscribe(() => paintReview(host)); } catch { /* 계속 */ }
+  if (!synced) { synced = true; syncReview().then(() => paintReview(host)).catch(() => {}); }
+  paintReview(host);
+  return () => { host.removeEventListener('click', onClick); off(); };
 }
