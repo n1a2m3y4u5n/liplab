@@ -108,6 +108,10 @@
   .sm-page { gap: 28px; }
   .sm-top { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
   .sm-top .n-head { flex: 1; min-width: 0; }
+  /* BACKBTN 합치기: ← 를 다른 화면과 같은 자리(위 --n-corner-top)에. 줄 전체를 올리고, 56px 모드 단추는 48px ← 와 세로 가운데를 맞춘다 */
+  .sm-top { align-items: flex-start; margin-top: calc(var(--n-corner-top) - var(--n-top)); }
+  .sm-top .n-head:has(> .n-sq) { margin-top: 0; }
+  .sm-top .sm-modes { margin-top: -4px; }
   .sm-top .n-head__title { font-size: calc(40px * var(--n-ts)); }
   .sm-modes { grid-template-columns: repeat(3, 112px); }
   .sm-chirp { display: block; }
