@@ -77,6 +77,7 @@ export function mount(root, ctx) {
   // 커리큘럼: 장소 대화를 끝까지 했으면 단계(짧은 대화 1 · 긴 대화 2)와 장소를 적는다(다음 장소 자동 고르기에 쓴다). 같은 끝 화면을 다시 열면(요약을 다시 받음) 다시 적지 않는다
   // 시끄러운 곳 대화(?noise=1)는 3단계
   if (scene && fin && !fin.logged) { fin.logged = true; logRound({ k: 'talk', s: ctx.query.get('noise') === '1' ? 3 : lengthKey(ctx.query.get('len') || p9State.length) === 'short' ? 1 : 2, x: scene.id }); }
+  else if (!scene && fin && !fin.logged && p9State.customTurns?.length) { fin.logged = true; logRound({ k: 'talk', s: 1, x: 'mine' }); } // 내 상황 대화: 6단계 ④ 말해 보기 칸 기록(CURR6)
   const mine = [...new Set(getActiveTurns().filter((t) => t.speaker === 'me').map((t) => t.text))];
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-keep]'); if (!b) return;
