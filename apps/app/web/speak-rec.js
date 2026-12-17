@@ -21,8 +21,10 @@ export function micSupported() {
 export async function openMic() {
   if (!micSupported()) return { error: 'unsupported' };
   try {
-    // 자동 음량(AGC)은 끈다(SCORERPATH 12-17): 크롬 기본값은 켜짐이라 보통 크기(-22dBFS) 녹음도 +7dB 올라 꼭대기가 깨져(clipped) "너무 커서 깨졌어요"가 났다. 채점 결과는 켜고 끄고 같다.
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
+    // 브라우저 소리 처리(메아리·잡음 줄이기·자동 음량)는 모두 끈다(SCORERPATH 12-17, 예전 웹 useMic 와 같음).
+    // 자동 음량은 보통 크기(-22dBFS)도 +7dB 올려 꼭대기가 깨져(clipped) '너무 커서 깨졌어요'를 냈고,
+    // 잡음 줄이기를 켠 채 자동 음량만 끄면 운영 검수 녹음(speak2 '전전히')에서 ㅊ 을 못 짚었다. 모두 끄면 API 로 바로 보낸 것과 같다.
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     return { stream };
   } catch (e) {
     const n = e?.name || '';
