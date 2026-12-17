@@ -34,6 +34,7 @@ from .modules.training.models import Attempt, TrainingSession
 from .modules.usage.models import UsageDaily, UsageEvent
 from .security.audit import AuditLog
 from .security.keyring import KeyRingEntry
+from .security.seclog import SecurityCounter
 
 __all__ = [
     "AppAuthCode",
@@ -73,6 +74,7 @@ __all__ = [
     "RankRound",
     "RankTier",
     "ReviewState",
+    "SecurityCounter",
     "SkillEstimate",
     "SoundCheck",
     "SrsCard",
