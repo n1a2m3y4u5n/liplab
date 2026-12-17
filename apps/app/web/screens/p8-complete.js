@@ -97,8 +97,9 @@ function result(want, from = '') {
 /* ───────── 목록 한 줄 ───────── */
 const playBtn = (label, data) => `<button type="button" class="n-playbtn" aria-label="${esc(label)}" ${data}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button>`;
 const missesOf = (r) => r.misses ?? (r.pairs ?? []).map((p) => ({ answer: p[0], picked: p[1] }));
-const scoreText = (s) => (typeof s.score === 'number' ? `참고 점수 ${s.score}점` : (BAND_LABEL[s.band] ? `참고 점수 · ${BAND_LABEL[s.band]}` : ''));
-const sayRow = (s, i) => `<li class="n-playline nfin-say"><span class="nfin-say__text"><span class="n-t-card">${esc(s.text)}</span>${scoreText(s) ? `<span class="n-t-sub n-c-sub n-num">${esc(scoreText(s))}</span>` : ''}${s.re ? `<span class="n-t-sub nfin-say__re">${esc(s.re)}</span>` : ''}</span>${playBtn(`${s.text} 본보기와 내 목소리 듣기`, `data-say="${i}"`)}</li>`;
+/** 띠 이름은 문장 오른쪽 칩 하나(FIXB, QADESIGN 12: 굵은 문장 + 작은 회색 줄 금지). 화면 읽기에는 '참고'를 붙인다 */
+const bandChip = (s) => { const t = typeof s.score === 'number' ? `${s.score}점` : BAND_LABEL[s.band] || ''; return t ? `<span class="nfin-say__chip n-num"><span class="sr-only">참고 </span>${esc(t)}</span>` : ''; };
+const sayRow = (s, i) => `<li class="n-playline nfin-say"><span class="nfin-say__text"><span class="nfin-say__top"><span class="n-t-card">${esc(s.text)}</span>${bandChip(s)}</span>${s.re ? `<span class="n-t-sub nfin-say__re">${esc(s.re)}</span>` : ''}</span>${playBtn(`${s.text} 본보기와 내 목소리 듣기`, `data-say="${i}"`)}</li>`;
 
 /* ───────── 판 끝 분석(RESULT2 12-17, 피그마 '12 AI 코치·분석 안' result-*) ─────────
    큰 숫자 9 / 12 + 지난번 · 문제별 막대 / 헷갈린 짝(ㅅ → ㅈ으로 들음 n번) · 소리 자리별 % · 코치 한 줄 · [나가기][다음 추천 하나]
@@ -145,11 +146,12 @@ function analysisOf(r, from, c) {
   const coach = r.empty ? null : coachOf({ oks: r.oks, conf, slots, prev: r.prev, again, next: nextOf(r) });
   return { conf, slots, coach, again };
 }
+const TTS_TAG = '<p class="nspk-tts"><span class="nk-tag n-t-sub n-c-sub">기계 생성 음성</span></p>'; // 번갈아 듣기 소리 표기(QAA11Y 17)
 const confRow = (x, i) => `<li class="nr-conf__row"><strong class="nr-conf__a n-t-card">${esc(x.a)}</strong><span class="nr-conf__b n-t-body-b">${esc(x.b)}${eulo(x.b)} 들음</span><span class="nr-conf__n n-t-body-b n-num">${x.n}번</span>${
   x.wa && x.wb ? playBtn(`${x.wa}, ${x.wb} 번갈아 듣기`, `data-conf="${i}"`) : ''}</li>`;
 function analysisSide(r, a) {
   const cards = [];
-  const confCard = () => `<section class="nr-card" aria-label="헷갈린 짝"><h2 class="n-t-card">헷갈린 짝</h2><ul class="nr-conf">${a.conf.map(confRow).join('')}</ul></section>`;
+  const confCard = () => `<section class="nr-card" aria-label="헷갈린 짝"><h2 class="n-t-card">헷갈린 짝</h2><ul class="nr-conf">${a.conf.map(confRow).join('')}</ul>${a.conf.some((x) => x.wa && x.wb) ? TTS_TAG : ''}</section>`;
   if (r.kind === 'lips') {
     // 독화: 틀린 문항(정답 · 내 답 · 입 모양 다시 보기)과 복습에 넣었다는 줄(FEEDAUD)을 한 카드에. 같은 짝을 두 번 넘게 틀렸을 때만 헷갈린 짝 카드를 따로
     const misses = missesOf(r);
@@ -159,7 +161,7 @@ function analysisSide(r, a) {
       cards.push(`<section class="nr-card" aria-label="틀린 문항"><h2 class="n-t-card">틀린 문항</h2>${nMissRows(misses)}${review}</section>`);
     }
     if (a.conf.some((x) => x.n > 1) && !r.cls) cards.push(confCard()); // 계열 카드가 있으면 틀린 문항 목록과 겹쳐 뺀다(RESULT3)
-  } else if (a.conf.length) cards.push(`<section class="nr-card" aria-label="헷갈린 짝"><h2 class="n-t-card">헷갈린 짝</h2><ul class="nr-conf">${a.conf.map(confRow).join('')}</ul></section>`);
+  } else if (a.conf.length) cards.push(`<section class="nr-card" aria-label="헷갈린 짝"><h2 class="n-t-card">헷갈린 짝</h2><ul class="nr-conf">${a.conf.map(confRow).join('')}</ul>${a.conf.some((x) => x.wa && x.wb) ? TTS_TAG : ''}</section>`);
   if (a.slots.length && !r.cls) {
     cards.push(`<section class="nr-card" aria-label="소리 자리별 맞힌 비율"><h2 class="n-t-card">소리 자리별</h2><ul class="nr-meter">${a.slots.map((s) => `<li><span class="n-t-body-b">${s.name}</span><span class="nr-meter__bar" role="img" aria-label="${s.name} ${s.n}문제 중 ${s.ok}개, ${s.pct}%"><i style="width:${s.pct}%"></i></span><span class="n-t-body-b n-num">${s.pct}%</span></li>`).join('')}</ul></section>`);
   }
@@ -218,6 +220,8 @@ function clsCard(cls, where) {
 }
 
 let shown = null; let shownA = null;
+/** 이번 연습 어땠어요? 칸은 주 단추 아래(FIXB, QADESIGN 8: 폰 첫 화면에서 주 단추를 밀어내지 않게) */
+const FEEDBACK_SLOT = '<div id="nfin-feedback" class="nfin-fb"></div>';
 
 export function render(ctx) {
   const from = ctx.query.get('from');
@@ -236,7 +240,7 @@ export function render(ctx) {
     const act = clsAct(r.cls) ?? (a.coach?.act?.href ? a.coach.act : { label: '한 번 더 하기', href: a.again });
     return nDone({
       exit: '#/today', cls: `nfin nr${r.cls ? ' has-cls' : ''}`, title: titleOf(r, c), big: `${ok} / ${n}`, unit: prev, art: nBars(r.oks, label) + clsCard(r.cls, 'stage'),
-      side: `${clsCard(r.cls, 'side')}${analysisSide(r, a)}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
+      side: `${clsCard(r.cls, 'side')}${analysisSide(r, a)}<div id="nfin-extra"></div>`, after: FEEDBACK_SLOT,
       actions: [act, { label: '나가기', href: '#/today' }],
     });
   }
@@ -245,7 +249,7 @@ export function render(ctx) {
   const list = rows.length ? `${sc ? `<h2 class="n-t-card nfin-list__h">${esc(c.side)}</h2>` : ''}<ul class="nfin-list">${rows.join('')}</ul>` : '';
   return nDone({
     exit: '#/today', cls: `nfin${sc ? ' has-cls' : ''}`, title: c.title, big, unit, art: nBars(r.oks.map(() => true), label) + clsCard(sc, 'stage'),
-    sideTitle: sc ? '' : (rows.length ? c.side : c.none), side: `${clsCard(sc, 'side')}${list}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
+    sideTitle: sc ? '' : (rows.length ? c.side : c.none), side: `${clsCard(sc, 'side')}${list}<div id="nfin-extra"></div>`, after: FEEDBACK_SLOT,
     actions: [clsAct(sc) ?? { label: '한 번 더 하기', href: AGAIN[from] ?? c.again }, { label: '나가기', href: '#/today' }],
   });
 }

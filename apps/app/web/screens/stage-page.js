@@ -145,7 +145,8 @@ export function mount(root) {
   if (!st.cell) rememberPick(st.play ? 'play' : 'practice', st.key);
   const slot = root.querySelector('#nst-slot');
   const paint = () => (st.cell ? cellStageHtml(st).html : html());
-  const redraw = (focusSel) => { slot.innerHTML = paint(); markUrl(); if (focusSel) slot.querySelector(focusSel)?.focus({ preventScroll: true }); };
+  const redraw = (focusSel) => { slot.innerHTML = paint(); markUrl(); showPicked(slot); if (focusSel) slot.querySelector(focusSel)?.focus({ preventScroll: true }); };
+  showPicked(slot);
   /** 단계 바꾸기: 선택 테두리가 새 막대로 옮겨 가고(FLIP), 오른쪽(폰은 아래) 내용은 교차 전환 200ms */
   const switchStage = (n) => {
     const reduced = reducedMotion();
@@ -184,6 +185,13 @@ export function mount(root) {
   return () => { slot.removeEventListener('click', onClick); slot.removeEventListener('n-pick', onPick); };
 }
 
+/** 폰에서 과 칩이 가로로 넘어갈 때(FIXB) 고른 칩이 보이게 칩 줄만 옆으로 민다(화면은 움직이지 않음) */
+function showPicked(slot) {
+  const on = slot.querySelector('.nst-lessons [aria-pressed="true"]'); const box = on?.parentElement;
+  if (!box || box.scrollWidth <= box.clientWidth + 1) return;
+  const a = on.getBoundingClientRect(); const b = box.getBoundingClientRect();
+  if (a.left < b.left || a.right > b.right) box.scrollLeft += a.left - b.left - 20;
+}
 /** 바뀌기 전 오른쪽 판을 그 자리에 덮어 두는 복사본(교차 전환용, 누를 수 없음) */
 function stageGhost(side) {
   const r = side.getBoundingClientRect(); if (!r.width || !r.height) return null;
