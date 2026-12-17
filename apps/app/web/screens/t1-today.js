@@ -235,7 +235,9 @@ function todayMotion(root, { rows = true } = {}) {
     const ok = list.find((a) => a.dataset.plan === id)?.querySelector('.nt2-ok');
     ok?.animate?.(POP, { duration: 320, delay: after, easing: EASE, fill: 'backwards' });
   }
-  if (pops.week) root.querySelector('.nt2-day.is-today .nt2-dck')?.animate?.(POP, { duration: 320, delay: after + 80, easing: EASE, fill: 'backwards' });
+  // 이번 주 오늘 칸: 추천 줄을 기다리지 않고 바로 팝(POLISH1). 예전엔 줄 등장 뒤(약 470ms)까지 체크가 투명하게 숨어 있어
+  // 그 사이에 보면 '오늘 칸 체크가 빠진' 것처럼 보였다(기록·이번 주 계산은 맞음)
+  if (pops.week) root.querySelector('.nt2-day.is-today .nt2-dck')?.animate?.(POP, { duration: 320, delay: 40, easing: EASE, fill: 'backwards' });
 }
 
 function stateOf(ctx) {
