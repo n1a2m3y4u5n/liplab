@@ -10,6 +10,7 @@
 | 보안 감사 기록 | 1년(`audit_retention_days`) | 오래된 행 삭제, 사슬은 `audit.prune` 행이 이어 줌 |
 | 웹 계정 삭제 요청 기록 | 1년(`deletion_request_retention_days`) | 행 삭제 |
 | 끝난 예약 작업 | 90일(`job_retention_days`) | 행 삭제 |
+| 보안 카운터(SECLOG) | 90일(`seclog_retention_days`) | 행 삭제, [security-counters.md](security-counters.md) |
 | 탈퇴 계정 | 신청 7일 뒤 | 기존 `account.purge` 작업(이제 매시간 실제로 돎) |
 
 - 코드: `apps/api/src/liplab_api/jobs/retention.py`, 실행 `python -m liplab_api.jobs` (`--no-prune`면 예약 작업만)

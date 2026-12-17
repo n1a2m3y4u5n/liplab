@@ -91,7 +91,7 @@ export function coachToday(rule, now = Date.now()) {
   const a = appliedToday(now); if (!a) return rule;
   return a.items.map((it) => {
     const c = cellOf(it.cellId);
-    return { id: c.id, stage: c.n, col: c.c, title: `${c.n}단계 ${c.row} · ${c.mark} ${c.name}`, name: `${c.mark} ${c.name}`, href: cellHref(c, { events: [] }), label: `${countText(c.id, it.count)} 시작`, why: 'coach', count: it.count, unit: unitOf(c.id), reason: it.reason };
+    return { id: c.id, stage: c.n, col: c.c, title: `${c.n}단계 ${c.row} · ${c.name}`, name: `${c.name}`, href: cellHref(c, { events: [] }), label: `${countText(c.id, it.count)} 시작`, why: 'coach', count: it.count, unit: unitOf(c.id), reason: it.reason };
   });
 }
 

@@ -149,6 +149,15 @@ export function installBackKey() {
   if (installed) return;
   installed = true;
   window.liplabHandleBack = handleBack;
+  // 녹음 중에 화면의 X 를 누르면 뒤로 키처럼 '그만할까요?'를 먼저 묻는다(SPEAKSHOT: X 만 확인 없이 나갔다).
+  // window 잡기 단계라 nav-back.js(document)보다 먼저 받는다
+  window.addEventListener('click', (e) => {
+    const q = e.target.closest?.('#view .n-sq.is-quit, #app .n-sq.is-quit');
+    if (!q || q.tagName !== 'A' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!document.querySelector('#view .is-recording, #app .is-recording')) return;
+    e.preventDefault(); e.stopPropagation();
+    askQuit(q);
+  }, true);
   stamp();
   window.addEventListener('popstate', onPop);
   window.addEventListener('hashchange', () => { stamp(); curHash = location.hash; });

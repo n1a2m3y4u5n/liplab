@@ -13,6 +13,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import TimeoutError as SATimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .security import seclog
+
 log = logging.getLogger("liplab.errors")
 
 PROBLEM_MEDIA_TYPE = "application/problem+json"
@@ -114,8 +116,10 @@ class AppError(Exception):
         *,
         headers: dict[str, str] | None = None,
         extra: dict[str, Any] | None = None,
+        sec_kind: str | None = None,
     ) -> None:
         super().__init__(code)
+        self.sec_kind = sec_kind  # 보안 카운터(security/seclog.py)에 셀 때의 종류. 응답에는 나가지 않는다.
         self.status = status
         self.code = code
         self.detail = detail or DETAILS.get(code, DETAILS["BAD_REQUEST"])
@@ -156,10 +160,15 @@ def problem_response(
 def install_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(request: Request, exc: AppError) -> JSONResponse:
+        seclog.record_request(request, seclog.kind_for_error(exc.status, exc.code, exc.extra.get("reason"), exc.sec_kind))
         return problem_response(request, exc.status, exc.code, exc.detail, headers=exc.headers, **exc.extra)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        if exc.status_code == 404:  # 길이 없는 곳: 알려진 탐색 패턴이면 probe, 아니면 notfound
+            seclog.record_request(request, "probe" if seclog.probe_label(request.url.path) else "notfound")
+        elif exc.status_code == 413:
+            seclog.record_request(request, "big")
         code = STATUS_CODES.get(exc.status_code, "BAD_REQUEST")
         return problem_response(request, exc.status_code, code, headers=getattr(exc, "headers", None))
 

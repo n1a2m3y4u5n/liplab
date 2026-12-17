@@ -6,7 +6,7 @@ assert.equal(loudBar(null), null);
 assert.equal(loudBar(0.5).word, '알맞아요');
 assert.equal(loudBar(0.2).key, 'quiet');
 assert.equal(loudBar(0.9).word, '조금 커요');
-assert.equal(loudBar(0.5, { loud: true }).word, '찌그러졌어요'); // 서버가 잰 찌그러짐이 먼저
+assert.equal(loudBar(0.5, { loud: true }).word, '너무 커서 깨졌어요'); // 서버가 잰 찌그러짐이 먼저
 
 assert.equal(ysSpanSemis([1, 2, 3]), null);
 assert.equal(ysSpanSemis([100, 112, 124, 136, 148, 160, 172, 184, 196, 208, 220]), 8); // 10~90 백분위 112~208 → 96px = 8반음

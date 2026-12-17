@@ -8,6 +8,7 @@ import { nPlayer, bindPlayer, listenSpeed } from '../nd-listen.js';
 import { getAutoplayEnabled, setSavedSpeed } from '../components.js';
 import { LISTEN_ITEMS } from '../data.js';
 import { haptic } from '../motion.js';
+import { whenGateClear } from '../loading.js';
 import { preload } from '../tts-play.js';
 import { beginSession, logAttempt, logHintUsed, logRetest } from '../learn-store.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
@@ -43,15 +44,17 @@ const tags = (items, i = 0) => {
    생활 소리(@…)·소음 구별(L0·L6)처럼 입 모양이 답과 상관없는 문항은 예전처럼 정답을 보여 주고 다음 문제. */
 const NO_LIPS_UNITS = new Set(['L0', 'L6']);
 const PAIR_UNIT = new Map(STAGES.pairs.map((p) => [p.id, p.unit]));
+// 1단계 길이(아·아—)·높낮이(네?·네.) 짝은 입 모양으로 가려지지 않는다(QAFLOW): 힌트 없이 정답을 보이고 다음
+const NO_LIPS_PIDS = new Set(STAGES.pairs.filter((p) => p.unit === 'L1' && (p.step === '길이' || p.step === '높낮이')).map((p) => p.id));
 export function hintable(items, i = 0) {
   const it = items[i]; if (!it) return false;
   if (String(it.play ?? it.answer).startsWith('@')) return false;
   const pid = pidOf(items, i);
-  return !(pid && NO_LIPS_UNITS.has(PAIR_UNIT.get(pid)));
+  return !(pid && (NO_LIPS_UNITS.has(PAIR_UNIT.get(pid)) || NO_LIPS_PIDS.has(pid)));
 }
 const STEP_NAMES = [['sound', '소리만'], ['hint', '입 모양 힌트'], ['retest', '소리만 다시']];
 const TITLES = { sound: '어떤 소리가 들렸어요?', hint: '입 모양을 보며 다시 들어요', retest: '이번엔 소리만으로 다시' };
-const stepsHtml = (show) => `<ol class="lq-steps" data-step="sound" aria-label="문제 단계"${show ? '' : ' hidden'}>${STEP_NAMES.map(([k, l], i) => `<li class="lq-step${i === 0 ? ' is-now' : ''}" data-k="${k}"${i === 0 ? ' aria-current="step"' : ''}>${nIcon('check', { cls: 'lq-step__ok' })}<span>${'①②③'[i]} ${l}</span></li>`).join('')}</ol>`;
+const stepsHtml = (show) => `<ol class="lq-steps" data-step="sound" aria-label="문제 단계"${show ? '' : ' hidden'}>${STEP_NAMES.map(([k, l], i) => `<li class="lq-step${i === 0 ? ' is-now' : ''}" data-k="${k}"${i === 0 ? ' aria-current="step"' : ''}>${nIcon('check', { cls: 'lq-step__ok' })}<span>${l}</span></li>`).join('')}</ol>`;
 const faceHtml = () => `<div class="n-faceplayer lq-face" id="lq-face">${nFaceBox({ label: '입 모양을 보여 주는 얼굴' })}<div class="n-playrow lq-face__row">${nRound({ label: '입 모양과 함께 듣기', attrs: { 'data-n-play': true } })}<span class="lq-face__name n-t-body-b" aria-hidden="true">입 모양과 함께 듣기</span><button type="button" class="lq-slow n-t-sub" data-lq-slow>느리게</button></div></div>`;
 
 /** items: [{answer, options:[가, 나]}] */
@@ -64,7 +67,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         <section class="n-stage" aria-label="소리 듣기">
           <div class="n-topbar">${nQuit({ href: exit })}${nProgress({ value: 1, max: items.length, id: 'lq-progress' })}</div>
           ${stepsHtml(hintable(items, 0))}
-          <h1 class="n-stage__q n-t-title" id="lq-title">${TITLES.sound}</h1>
+          <h1 class="n-stage__q n-t-title" id="lq-title" tabindex="-1">${TITLES.sound}</h1>
           <div class="n-stage__mid">${nPlayer({ id: 'lq-player', syl: it.play ?? it.answer })}</div>${tags(items)}
         </section>
         <section class="n-choose">${answers(it)}<div class="lq-act" hidden><p class="lq-note n-t-body-b"></p>${nButton({ label: '다음', kind: 'main', block: true, cls: 'lq-go' })}</div></section>
@@ -108,18 +111,25 @@ export function createListenQuiz({ kind, items, exit, done }) {
         });
         root.querySelector('#lq-title').textContent = TITLES[phase];
       };
+      /** 단계가 바뀌면(누른 단추가 사라지므로) 새 단계 제목으로 키보드 초점을 옮긴다(QAA11Y 1). 덮개가 떠 있으면 걷힌 뒤에 */
+      const focusTitle = () => { try { root.querySelector('#lq-title')?.focus({ preventScroll: true }); } catch { /* 계속 */ } };
       const playerEl = () => root.querySelector('#lq-player');
+      // 얼굴은 한 번 만들면 다음 문제 ②에서 다시 쓴다(새로 불러오고 덮개를 다시 띄우지 않게, QAA11Y 3). 문제 사이엔 숨겨만 둔다
+      const parkFace = () => { clearTimeout(hintTimer); face?.stop(); const el = root.querySelector('#lq-face'); if (el) el.hidden = true; playerEl().hidden = false; };
       const dropFace = () => { clearTimeout(hintTimer); face?.destroy(); face = null; root.querySelector('#lq-face')?.remove(); playerEl().hidden = false; };
       const freshTiles = (dim = '') => {
         box().outerHTML = answers(items[idx]);
-        if (dim) tiles().find((x) => x.dataset.answer === dim)?.classList.add('is-dim');
+        // 앞서 틀린 보기: 흐리게(0.3) + 비활성으로 알림·Tab 에서 뺀다(누르면 '아니에요' 안내는 그대로, QAA11Y 10)
+        const d = dim ? tiles().find((x) => x.dataset.answer === dim) : null;
+        if (d) { d.classList.add('is-dim'); d.setAttribute('aria-disabled', 'true'); d.tabIndex = -1; }
       };
 
       const show = ({ auto = true } = {}) => {
         const it = items[idx];
         judged = false; t0 = Date.now(); phase = 'sound'; ref = null; firstPick = '';
-        dropFace(); hideAct(); setSteps();
+        parkFace(); hideAct(); setSteps();
         setNProgress(root.querySelector('#lq-progress'), idx + 1, items.length);
+        root.querySelector('#lq-progress')?.setAttribute('aria-valuetext', `${items.length}문제 중 ${idx + 1}번째`);
         say(idx > 0 ? `${items.length}문제 중 ${idx + 1}번째예요` : '');
         if (idx > 0) { box().outerHTML = answers(it); player.setSound(it.play ?? it.answer); }
         if (idx > 0 && items.mix) { // 섞기: 짝이 바뀌면 소리 표도 바꾼다
@@ -142,10 +152,21 @@ export function createListenQuiz({ kind, items, exit, done }) {
         const it = items[idx];
         phase = 'hint'; judged = false; hideAct(); setSteps();
         player.stop(); playerEl().hidden = true;
+        freshTiles(firstPick);
+        const old = root.querySelector('#lq-face');
+        if (face && old && faceOk && face.isReady()) { // 앞 문제에서 만든 얼굴을 그대로: 말만 바꾼다
+          old.hidden = false;
+          face.setText(it.play ?? it.answer);
+          logHintUsed(ref, { face: true });
+          say('입 모양을 보며 다시 들어요');
+          focusTitle();
+          if (getAutoplayEnabled()) face.play();
+          return;
+        }
+        dropFace(); playerEl().hidden = true;
         root.querySelector('.n-stage__mid').insertAdjacentHTML('beforeend', faceHtml());
         const el = root.querySelector('#lq-face');
         el.querySelector('.n-facebox__fail').textContent = '입 모양을 불러오지 못했어요';
-        freshTiles(firstPick);
         faceOk = true;
         const failed = () => {
           if (!faceOk) return;
@@ -157,15 +178,18 @@ export function createListenQuiz({ kind, items, exit, done }) {
           say('입 모양을 불러오지 못했어요. 소리로 다시 들어 봐요');
         };
         const no3d = !hasWebGL();
-        face = bindFace(el, { text: () => it.play ?? it.answer, sound: true, settings: false, bar: false, autoplay: getAutoplayEnabled(), no3d, onReady: (ok) => { if (!ok) failed(); } });
+        face = bindFace(el, { text: () => { const x = items[idx]; return x.play ?? x.answer; }, sound: true, settings: false, bar: false, autoplay: getAutoplayEnabled(), no3d, onReady: (ok) => { if (!ok) failed(); } });
         logHintUsed(ref, { face: !no3d });
         if (no3d) failed(); else say('입 모양을 보며 다시 들어요');
+        // 덮개가 떠 있으면 걷힌 뒤 새 단계 제목으로 초점
+        Promise.resolve().then(() => whenGateClear()).then(() => { if (phase === 'hint') focusTitle(); });
       };
       /** ③ 소리만 다시: 얼굴을 걷고 소리 물결로 돌아와 보기를 새로 */
       const toRetest = () => {
         phase = 'retest'; judged = false; t0 = Date.now();
-        dropFace(); hideAct(); setSteps(); freshTiles();
+        parkFace(); hideAct(); setSteps(); freshTiles();
         say('이번엔 소리만으로 다시 골라요');
+        focusTitle();
         if (getAutoplayEnabled()) timer = setTimeout(player.play, 250);
       };
 
@@ -251,6 +275,9 @@ function quizFor(ctx) {
   if (wrongN) {
     const items = wrongItems(wrongN);
     if (items.length) return createListenQuiz({ kind: 'listen', items, exit: `#/practice/stages?c=1&n=${wrongN}&p=wrong`, done: '#/practice/complete' });
+    // 틀린 것이 없으면(주소로 바로 열거나 다 풀고 새로고침) 시안 문항으로 바꾸지 말고 그 단계 화면으로(QAFLOW)
+    const to = `#/practice/stages?c=1&n=${Math.max(1, Math.min(6, wrongN))}`;
+    return { render: () => '<div class="n-page"></div>', mount: () => { location.replace(to); return () => {}; } };
   }
   const pair = STAGES.pairs.find((p) => p.id === ctx?.query?.get('pair'));
   if (pair?.ready) {

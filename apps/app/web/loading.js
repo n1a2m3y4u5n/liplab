@@ -379,6 +379,13 @@ function gateResolveWaiters() {
   try { window.dispatchEvent(new CustomEvent('liplab:gate-clear')); } catch { /* */ }
 }
 
+/** 덮개가 떠 있는 동안 뒤 화면(#app)은 누르기·Tab·화면 읽기에서 빠진다(QAA11Y 2). 덮개는 body 바로 아래라 영향 없음 */
+function setAppInert(on) {
+  const app = document.getElementById('app'); if (!app) return;
+  if (on) { app.inert = true; app.setAttribute('aria-hidden', 'true'); if (app.contains(document.activeElement)) document.activeElement.blur?.(); }
+  else { app.inert = false; app.removeAttribute('aria-hidden'); }
+}
+
 function gateRemove() {
   const g = gateState;
   cancelAnimationFrame(g.raf); g.raf = 0;
@@ -388,6 +395,7 @@ function gateRemove() {
   g.el = null; g.scene = null; g.closing = false; g.cover = 0; g.f = 0; g.T = 0; g.last = 0;
   g.handles.clear();
   document.documentElement.classList.remove('gate-open');
+  setAppInert(false);
   if (el) {
     const fast = g.reduced || performance.now() - g.t0 < 450;
     el.classList.add(fast ? 'is-leaving-fast' : 'is-leaving');
@@ -447,6 +455,7 @@ function gateMount(phrase) {
   el.innerHTML = overlayMarkup({ phrase, pct: 0, skip: false });
   document.body.appendChild(el);
   document.documentElement.classList.add('gate-open');
+  setAppInert(true);
   g.el = el;
   g.scene = createWaterScene(el.querySelector('canvas'), { reduced: g.reduced });
   g.scene.prime(0);

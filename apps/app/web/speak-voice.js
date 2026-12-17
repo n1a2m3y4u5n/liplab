@@ -22,7 +22,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 export function loudBar(avg, level = {}) {
   if (avg == null && !level.loud && !level.quiet) return null;
   const fill = avg == null ? (level.loud ? 1 : 0.2) : clamp01(avg);
-  if (level.loud) return { key: 'loud', fill, word: '찌그러졌어요' };
+  if (level.loud) return { key: 'loud', fill, word: '너무 커서 깨졌어요' };
   if (level.quiet || avg < LOUD_OK[0]) return { key: 'quiet', fill, word: '조금 작아요' };
   if (avg > LOUD_OK[1]) return { key: 'loud', fill, word: '조금 커요' };
   return { key: 'ok', fill, word: '알맞아요' };

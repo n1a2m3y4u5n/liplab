@@ -46,7 +46,7 @@
 .np-pair__mark .n-ico { width: 18px; height: 18px; }
 .np-pair.is-now { background: var(--n-blue); color: var(--n-ink-on); }
 .np-pair.is-now:active { background: var(--n-blue-press); }
-.np-pair.is-now .np-pair__mark { background: var(--n-screen); color: var(--n-blue); }
+.np-pair.is-now .np-pair__mark { background: var(--n-screen); color: var(--n-blue-text); }
 @media (hover: hover) { .np-pair:hover { background: var(--n-line); } .np-pair.is-now:hover { background: var(--n-blue-press); } }
 @media (min-width: 600px) {
   .np-steps { flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 32px; }
@@ -116,7 +116,7 @@ html:is([data-text-scale], [data-big-text]) .np-pair__set { flex-wrap: wrap; whi
 /* ---------- 듣기 힌트 흐름(LISTENHINT): ① 소리만 ② 입 모양 힌트 ③ 소리만 다시 ---------- */
 .lq-steps { display: flex; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
 .lq-steps[hidden] { display: none; }
-.lq-step { flex: 1 1 0; min-width: 0; height: 36px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 2px; border-radius: 16px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF; color: var(--n-ink-sub); font-size: calc(14px * var(--n-ts)); font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+.lq-step { flex: 1 1 0; min-width: 0; height: 36px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 2px; border-radius: 16px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-edge); color: var(--n-ink-sub); font-size: calc(14px * var(--n-ts)); font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
 .lq-step > span { overflow: hidden; text-overflow: ellipsis; }
 .lq-step.is-now { background: var(--n-blue); color: var(--n-ink-on); box-shadow: inset 0 -3px 0 var(--n-raise-blue-edge); }
 .lq-step.is-done { background: var(--n-blue-soft); color: var(--n-blue-press); box-shadow: none; }
@@ -129,11 +129,11 @@ html:is([data-text-scale], [data-big-text]) .lq-step > span { overflow: visible;
 .lq-face .n-facebox { border-radius: 16px; }
 .lq-face__row { display: flex; align-items: center; gap: 14px; }
 .lq-face__name { color: var(--n-ink); min-width: 0; }
-.lq-slow { margin-left: auto; flex: 0 0 auto; height: 40px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF, inset 0 -3px 0 #C9DCFF; color: var(--n-blue); font-weight: 700; cursor: pointer; }
-.lq-slow:active { box-shadow: inset 0 0 0 1.5px #C9DCFF; transform: translateY(1px); }
+.lq-slow { margin-left: auto; flex: 0 0 auto; height: 40px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-edge), inset 0 -3px 0 var(--n-edge); color: var(--n-blue-text); font-weight: 700; cursor: pointer; }
+.lq-slow:active { box-shadow: inset 0 0 0 1.5px var(--n-edge); transform: translateY(1px); }
 /* 얼굴을 못 띄우면 빈 얼굴 그림·빈 판 대신 짧은 안내 칸 하나(빈자리 없이) */
 .lq-face.is-noface { flex: 0 0 auto; }
-.lq-face.is-noface .n-facebox { flex: 0 0 auto; min-height: 88px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF; }
+.lq-face.is-noface .n-facebox { flex: 0 0 auto; min-height: 88px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-edge); }
 .lq-face.is-noface .n-face, .lq-face.is-noface .n-facebox__cv { display: none; }
 .lq-face.is-noface .n-facebox__fail { top: 50%; transform: translateY(-50%); color: var(--n-ink); font-weight: 700; }
 /* ②에서 앞서 틀린 보기: 흐리게(다시 고를 수는 있다) */
@@ -208,3 +208,38 @@ html:not(.mo-rm) .lq-step.is-done .lq-step__ok path { stroke-dasharray: 26; anim
 .np-face2 .n-facebox[role="button"] { cursor: pointer; }
 .np-face2 .n-facebox[role="button"]:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
 @media (min-width: 600px) { .np-cmp__diff { margin-top: 16px; } .np-cmp__how { margin-bottom: 20px; } }
+
+/* ───── FIXB(12-17): 듣기 문제 배치·글자 200% (QADESIGN 5·6·7, QAA11Y 13) ───── */
+/* 폰: 파형 높이를 화면 높이에 맞춰 줄여 보기 두 칸이 첫 화면 안에(360×780·375×667에서 11~12px 잘리던 것) */
+@media (max-width: 599.98px) {
+  .lq .n-lwave { height: clamp(92px, calc(100dvh - 612px), 184px); }
+  .lq .n-lwave__in { inset: clamp(14px, 3dvh, 24px) 8px 4px; }
+  .lq .lq-face:not(.is-noface) .n-facebox { min-height: 0; height: clamp(150px, calc(100dvh - 560px), 240px); flex: 0 0 auto; }
+  /* 답을 고른 뒤(안내·단추가 나오면) 소리 판을 더 줄여 단추까지 첫 화면에. 위의 단계 칩·진행 막대는 그대로 보인다 */
+  .lq:has(.lq-act:not([hidden])) .n-lwave { height: clamp(72px, calc(100dvh - 720px), 140px); }
+  .lq:has(.lq-act:not([hidden])) .lq-face:not(.is-noface) .n-facebox { height: clamp(120px, calc(100dvh - 680px), 200px); }
+  .lq:has(.lq-act:not([hidden])) .n-choose { padding-top: 12px; }
+  .lq:has(.lq-act:not([hidden])) .n-answers.is-two { grid-auto-rows: minmax(132px, 1fr); }
+  .lq .lq-act { gap: 8px; margin-top: 10px; }
+  .lq .lq-note { padding: 10px 14px; }
+}
+/* 글자 150·200%: 단계 칩은 지금 단계 하나만 글자, 나머지는 점(맞힘 체크·차례는 그대로) */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-steps { align-items: center; gap: 8px; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-step:not(.is-now) { flex: 0 0 14px; width: 14px; height: 14px; min-height: 0; padding: 0; border-radius: 50%; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-step:not(.is-now) > span, html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-step:not(.is-now) .lq-step__ok { display: none; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-step.is-now { flex: 0 1 auto; padding: 6px 14px; white-space: nowrap; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-step.is-done:not(.is-now) { background: var(--n-blue); }
+/* '맞았어요' 같은 답 칸 아래 표시: 큰 글자에서도 칸 안에서 줄바꿈 */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .n-answer > .n-result.n-result { white-space: normal; flex-wrap: wrap; text-align: center; padding: 0 8px; font-size: calc(17px * min(var(--n-ts), 1.35)); line-height: 1.25; }
+/* 재생 줄: left 대신 transform 으로 옮긴다(매 프레임 레이아웃 없이, QAA11Y 13). 줄과 동그라미는 오른쪽 끝에 그린다 */
+.n-lwave__now { left: 0; right: 0; width: auto; margin-left: 0; background: none; border-radius: 0; transform: translateX(calc((var(--p, 1) - 1) * 100%)); pointer-events: none; }
+.n-lwave__now::after { content: ""; position: absolute; right: -2.5px; top: 0; bottom: 0; width: 5px; border-radius: 3px; background: var(--n-blue); }
+.n-lwave__now::before { left: auto; right: -10px; margin-left: 0; }
+@media (min-width: 600px) { .n-lwave__now { width: auto; margin-left: 0; } .n-lwave__now::after { width: 6px; right: -3px; } .n-lwave__now::before { right: -13px; margin-left: 0; } }
+.lq-slow { height: 44px; }
+.nst-stairs .npl-stair { min-height: 44px; }
+/* 제목은 누르는 곳이 아니라 초점 테두리를 그리지 않는다(단계 전환 때 초점만 옮김) */
+#lq-title:focus { outline: none; }
+/* 글자 150·200%: 얼굴 아래 '입 모양과 함께 듣기' 줄이 4줄로 쪼개지지 않게 */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-face__row { flex-wrap: wrap; row-gap: 8px; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .lq-face__name { flex: 1 1 0; min-width: 7em; }

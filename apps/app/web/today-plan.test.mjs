@@ -30,7 +30,7 @@ check('어제 ㅅ을 ㅈ으로 세 번 → 맨 위 줄은 ㅅ·ㅈ 소리 구별
   assert.equal(c.items.length, 3);
   assert.equal(c.items[0].name, 'ㅅ·ㅈ 소리 구별');
   assert.equal(c.why, '어제 ㅅ을 ㅈ으로 세 번 들어서 이 짝을 골랐어요');
-  assert.equal(c.items[0].next, true); assert.match(c.items[0].right, /문제 시작$/);
+  assert.equal(c.items[0].next, true); assert.equal(c.items[0].right, '복습 시작'); // 3단계 ① 은 이미 통과한 칸이라 남은 수 대신 복습(FIXA)
   assert.equal(c.items.filter((x) => x.next).length, 1);
 });
 check('오늘 한 줄은 끝냄(체크), 파란 단추는 다음 줄로', () => {
@@ -43,19 +43,20 @@ check('오늘 한 줄은 끝냄(체크), 파란 단추는 다음 줄로', () => 
 check('기록이 없으면 지어낸 수 없이 시작 칸부터', () => {
   const c = planCard({ events: [], rounds: [], passes: {}, profile: {}, now: NOW });
   assert.ok(c.items.length >= 1);
-  assert.match(c.why, /^아직 기록이 없어서 \d단계 .+부터 골랐어요$/);
-  assert.equal(c.items[0].right, '12문제 시작');
+  // FIXA: 새로 시작한 사람은 왜 이 단계부터인지(소리 확인 전 기본 4단계), 시작 단추는 실제 한 판 문제 수, 통과까지 남은 수는 이유 줄에
+  assert.equal(c.why, '소리 확인 전이라 기본으로 4단계 낱말부터 골랐어요 · 통과까지 12문제');
+  assert.equal(c.items[0].right, '8문제 시작');
 });
 check('통과한 칸이 있으면 통과 칸 수로', () => {
   const c = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
   assert.equal(c.items[0].name, '3단계 소리만 듣기');
-  assert.equal(c.why, '9칸을 통과해서 다음 차례를 골랐어요');
+  assert.equal(c.why, '9칸을 통과해서 다음 차례를 골랐어요 · 통과까지 12문제');
 });
-check('판 칸 오른쪽 글은 남은 판 수(문장)', () => {
+check('판 칸 오른쪽 글은 한 판 수를 지어내지 않음(남은 수는 이유 줄)', () => {
   const all = {}; for (const r of C.STAGES6) for (const x of r.cells) if ((x.n <= 4 || x.id === 's5.distinguish') && x.status === 'open') all[x.id] = { t: NOW - DAY, by: 'rule' };
   const c = planCard({ events: [], rounds: [], passes: all, profile: { startPoint: 1 }, now: NOW });
   const sp = c.items.find((x) => x.id === 's5.speak');
-  assert.ok(sp, '5단계 말해 보기가 추천에 있어야 함'); assert.match(sp.right, /^6문장/);
+  assert.ok(sp, '5단계 말해 보기가 추천에 있어야 함'); assert.match(sp.right, /^(시작)?$/); assert.doesNotMatch(sp.right, /문장/);
 });
 check('코치에서 [적용]한 계획이 있으면 그 줄·수(3줄까지), 다음 날은 규칙 추천', () => {
   const rule = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });

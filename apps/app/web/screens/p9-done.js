@@ -68,7 +68,7 @@ export function render(ctx) {
 
 export function mount(root, ctx) {
   if (!root.querySelector('.n-done')) return undefined; // 만든 대화가 없어 만들기 화면으로 보냈을 때
-  if (!getActiveTurns().length) { location.replace('#/practice/situation'); return undefined; } // 나눈 대화가 없으면(주소로 바로 들어옴) 목록으로
+  if (!getActiveTurns().length) { location.replace('#/practice/stages?t=talk'); return undefined; } // 나눈 대화가 없으면(주소로 바로 들어옴) 목록으로
   // 이 화면은 어디서 왔는지 기억하지 않아서, X 는 적어 둔 주소로 바로 간다
   root.querySelector('.n-sq.is-quit')?.removeAttribute('data-nav-back');
   const scene = sceneOf(ctx);
