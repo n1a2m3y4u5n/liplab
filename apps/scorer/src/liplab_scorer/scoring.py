@@ -10,6 +10,8 @@ Abstain (07 §2 "보류가 첫 장치다") instead of scoring when:
 - ``no_speech``  nothing rises above the noise floor;
 - ``low_snr``    estimated SNR < 10 dB;
 - ``too_short``  speech span < max(0.35 s, 0.08 s × syllables) — faster than ~12 syllables/s is not a reading;
+                 for one- or two-syllable targets (낱말 판, SPEAK34) the floor is 0.20 s instead of 0.35 s: synthetic
+                 two-syllable words read 0.28–0.34 s and 10 % were refused (SCORER 12-17). Sentences are unchanged;
 - ``too_long``   speech span > 12 s (latency target is for ≤ 10 s utterances; upload cap 15 s);
 - ``alignment``  forced alignment failed, or > 40 % of jamo sit on blank-dominated frames, or > 25 % of spans are
                  longer than 0.5 s (a token swallowing a pause: the path was forced through speech that isn't there);
@@ -37,6 +39,7 @@ NOISY_DB = 20.0
 # (nominal 20 dB → ~22-23, nominal 10 dB → ~14), so 25 covers a nominal 20 dB room and below; a quiet room reads ≥ 30.
 NOISE_RELABEL_DB = 25.0
 MIN_SPEECH_S = 0.35
+MIN_SPEECH_SHORT_S = 0.20  # 1–2 syllable targets (낱말)
 MIN_S_PER_SYLLABLE = 0.08
 MAX_SPEECH_S = 12.0
 BLANK_DOMINATED = 0.5  # mean blank posterior over a token's span above this = token placed on blank frames
@@ -50,6 +53,7 @@ MAX_MISMATCH = 0.75
 class Thresholds:
     snr_min_db: float = SNR_MIN_DB
     min_speech_s: float = MIN_SPEECH_S
+    min_speech_short_s: float = MIN_SPEECH_SHORT_S
     min_s_per_syllable: float = MIN_S_PER_SYLLABLE
     max_speech_s: float = MAX_SPEECH_S
     max_blank_ratio: float = MAX_BLANK_RATIO
@@ -67,7 +71,8 @@ def pre_inference_abstain(speech_s: float, active_s: float, snr_db: float | None
         return "no_speech"
     if speech_s > th.max_speech_s:
         return "too_long"
-    if speech_s < max(th.min_speech_s, th.min_s_per_syllable * syllables):
+    floor = th.min_speech_short_s if 1 <= syllables <= 2 else th.min_speech_s
+    if speech_s < max(floor, th.min_s_per_syllable * syllables):
         return "too_short"
     if snr_db < th.snr_min_db:
         return "low_snr"

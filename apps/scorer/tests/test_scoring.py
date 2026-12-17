@@ -84,7 +84,10 @@ def test_greedy_and_edit_distance():
         (1.5, 1.2, None, 5, "no_speech"),
         (1.5, 0.05, 30.0, 5, "no_speech"),
         (12.5, 10.0, 30.0, 5, "too_long"),
-        (0.3, 0.3, 30.0, 2, "too_short"),
+        (0.3, 0.3, 30.0, 5, "too_short"),
+        (0.15, 0.15, 30.0, 2, "too_short"),  # 낱말도 0.2 s 아래는 보류
+        (0.3, 0.3, 30.0, 2, None),  # 두 글자 낱말 0.3 s 는 읽은 것(SCORER 12-17)
+        (0.3, 0.3, 30.0, 0, "too_short"),  # 글 없는 인식은 예전 문턱
         (0.9, 0.8, 30.0, 14, "too_short"),  # 14 syllables in 0.9 s is not a reading
         (1.5, 1.2, 8.0, 5, "low_snr"),
         (1.5, 1.2, 25.0, 5, None),
