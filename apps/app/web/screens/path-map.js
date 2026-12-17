@@ -2,7 +2,8 @@
 // 6단계(소리·모음·자음·낱말·문장·대화) × 4칸(① 구별 ② 입 모양 ③ 소리만 ④ 말하기). 잠금 없음: 어느 칸이든 누르면 바로 그 칸 연습.
 // 폰·태블릿: 칸을 누르면 바로 시작, 아래 큰 단추는 지금 칸(또는 ?c= 로 고른 칸) 시작. 태블릿은 '입 모양 힌트부터'(같은 단계 ② 칸)도 함께.
 // PC: 왼쪽 연한 파란 판에 표, 오른쪽 흰 판에 고른 칸 설명(나오는 말·통과까지 숫자·자주 헷갈린 짝) + 시작 단추. 칸을 누르면 오른쪽 판이 바뀐다.
-// 진입: 연습 탭 '전체 지도 ›', 오늘 탭 '내 길' 줄(path-parts.js pathRow). 옛 단계 화면 주소(#/practice/stages?t=lips 등)도 여기로 온다.
+// 단계 고르기(?pick=1, 연습 탭 '단계 바꾸기 ›'·단계 제목): 칸이나 단계 이름을 누르면 시작하지 않고 연습 탭(#/practice?s=N)으로 돌아가 그 단계를 보인다(POLISH1).
+// 진입: 연습 탭 '단계 바꾸기 ›', 오늘 탭 '내 길' 줄(path-parts.js pathRow). 옛 단계 화면 주소(#/practice/stages?t=lips 등)도 여기로 온다.
 import { esc, nIcon, nButton } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { COLS6, savedPasses, cellOf, cellLabel, cellWords, cellProgress, confusedOf, roParticle } from '../curriculum.js';
@@ -25,9 +26,10 @@ function cellHtml(cell, sel) {
   return `<a class="npm-cell is-${cell.state}${on}" href="${esc(hrefOf(cell))}" data-cell="${cell.id}" aria-label="${esc(sr)}"${cell.id === sel ? ' aria-current="true"' : ''}>${inner}</a>`;
 }
 
-function board(map, sel) {
+function board(map, sel, pick = false) {
   const heads = `<span class="npm-corner" aria-hidden="true"></span>${COLS6.map((c) => `<span class="npm-colh" aria-hidden="true">${c.mark} ${esc(c.short)}</span>`).join('')}`;
-  const rows = map.rows.map((r) => `<span class="npm-rowh"><span class="npm-num n-num is-${rowState(map, r)}" aria-hidden="true">${r.n}</span><span>${esc(r.name)}</span></span>${r.cells.map((x) => cellHtml(x, sel)).join('')}`).join('');
+  const rowh = (r) => (pick ? `<a class="npm-rowh is-pick" href="#/practice?s=${r.n}" aria-label="${esc(`${r.n}단계 ${r.name}${roParticle(r.name)} 정하기`)}">` : '<span class="npm-rowh">');
+  const rows = map.rows.map((r) => `${rowh(r)}<span class="npm-num n-num is-${rowState(map, r)}" aria-hidden="true">${r.n}</span><span>${esc(r.name)}</span>${pick ? '</a>' : '</span>'}${r.cells.map((x) => cellHtml(x, sel)).join('')}`).join('');
   return `<div class="npm-grid" role="group" aria-label="6단계 4칸 지도">${heads}${rows}</div>`;
 }
 
@@ -80,7 +82,7 @@ function html() {
   const cell = map.cells.find((x) => x.id === sel) || null;
   const cur = map.cells.find((x) => x.id === map.cur);
   const r = map.rows[(cur?.n || map.curRow) - 1];
-  const sub = cur ? `${r.n}단계 ${r.name} · ${cur.mark} ${cur.name} 차례` : '모든 칸을 통과했어요';
+  const sub = st.pick ? '칸이나 단계를 누르면 연습에 그 단계가 보여요' : cur ? `${r.n}단계 ${r.name} · ${cur.mark} ${cur.name} 차례` : '모든 칸을 통과했어요';
   return `<div class="npm-main">
       <header class="npm-head">
         <a class="n-sq" href="#/practice" data-nav-back aria-label="뒤로">${nIcon('back')}</a>
@@ -88,7 +90,7 @@ function html() {
         <p class="npm-count">6단계 중 ${r.n}단계</p>
         <p class="npm-sub">${esc(sub)}</p>
       </header>
-      <div class="npm-board">${board(map, sel)}${LEGEND}</div>
+      <div class="npm-board">${board(map, sel, st.pick)}${LEGEND}</div>
     </div>
     <aside class="npm-side" aria-labelledby="npm-sel-h" id="npm-side">${side(map, cell)}</aside>`;
 }
@@ -104,7 +106,7 @@ export function render(ctx) {
     const row = map.rows[r - 1]; sel = (row.cells.find((x) => x.state !== 'passed' && x.status === 'open') || row.cells.find((x) => x.status === 'open'))?.id || sel;
   }
   if (!sel) sel = map.cells.find((x) => x.status === 'open')?.id || null;
-  st = { map, sel };
+  st = { map, sel, pick: ctx?.query?.get('pick') === '1' };
   return `<div class="n-page npm" id="npm">${html()}</div>`;
 }
 
@@ -113,6 +115,12 @@ export function mount(root) {
   try { mapMotion(host, st.map.cells.filter((x) => x.newPass).map((x) => x.id), reducedMotion()); } catch { /* 모션 없이 계속 */ }
   const onClick = (e) => {
     const a = e.target.closest('.npm-cell[data-cell]');
+    if (a && st.pick) { // 단계 고르기: 그 칸의 단계로 연습 탭에 돌아간다(지도는 방문 기록에 남기지 않음)
+      e.preventDefault(); haptic('select');
+      const c = st.map.cells.find((x) => x.id === a.dataset.cell); location.replace(`#/practice?s=${c?.n || st.map.curRow}`); return;
+    }
+    const h = e.target.closest('.npm-rowh.is-pick');
+    if (h) { e.preventDefault(); haptic('select'); location.replace(h.getAttribute('href')); return; }
     if (!a || !isPc()) return; // 폰·태블릿은 칸 = 바로 시작
     e.preventDefault();
     st.sel = a.dataset.cell; haptic('select');

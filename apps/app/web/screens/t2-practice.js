@@ -1,14 +1,21 @@
-// T2 · 연습 첫 화면 — 피그마 '13 단계표·연습'의 연습 탭.
-// 맨 위 '내 길 · N단계' 줄(6칸, 누르면 그 단계의 칸들로 바뀜) + 전체 지도 ›, 그 아래 ①②③④ 큰 그림 칸 4개(지금 칸 표시·통과 체크),
-// 틀린 것 복습(개수 배지)·상황 대화. 칸을 누르면 그 칸 연습이 바로 시작된다(잠금 없음).
-// 예전 주소(#/practice?t=listen&n=4)는 단계 화면(stage-page.js)으로 돌려보낸다. 보고 있는 단계는 주소(#/practice?s=4)에 남는다.
+// T2 · 연습 첫 화면 — 피그마 23:6·23:103·23:204(practice2-phone·pc).
+// '연습' 아래 굵은 'N단계 이름'(누르면 내 길 지도) + 오른쪽 '단계 바꾸기 ›' → ①②③④ 큰 그림 칸 4개(지금 칸 표시·통과 체크)
+// → 소제목 '언제든' → 틀린 것 복습(개수 배지)·상황 대화(단계와 상관없음). 칸을 누르면 그 칸 연습이 바로 시작된다(잠금 없음).
+// 단계는 지도(#/practice/map?pick=1)에서 칸·단계를 골라 정한다(POLISH1: 예전 6칸 단계 줄은 뺌). 고른 단계는 이 기기에 남고,
+// 지금 단계(curRow)가 바뀌면(새로 통과) 다시 지금 단계로 돌아온다. 주소 #/practice?s=4 도 그대로 받는다.
+// 예전 주소(#/practice?t=listen&n=4)는 단계 화면(stage-page.js)으로 돌려보낸다.
 import { nHead, esc } from '../nd.js';
 import { practiceArt } from './nd-practice-art.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
 import { THEMES } from '../curriculum.js';
 import { reviewStore, syncReview } from '../review-store.js';
-import { haptic, reducedMotion } from '../motion.js';
-import { loadMap, rowChips, hrefOf, stateBadge, STATE_SR, SOUND_ONLY_ART, practiceMotion } from './path-parts.js';
+import { reducedMotion } from '../motion.js';
+import { loadMap, hrefOf, stateBadge, STATE_SR, SOUND_ONLY_ART, practiceMotion } from './path-parts.js';
+
+const PIN_KEY = 'liplab.practice.stage';
+/** 지도에서 고른 단계(지금 단계가 그대로일 때만 유효) */
+export function pinnedStage(curRow) { try { const v = JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); return v && v.cur === curRow && v.s >= 1 && v.s <= 6 ? v.s : 0; } catch { return 0; } }
+export function pinStage(s, curRow) { try { localStorage.setItem(PIN_KEY, JSON.stringify({ s, cur: curRow })); } catch { /* 이번 화면만 */ } }
 
 export const nd = true;
 
@@ -43,20 +50,17 @@ function grid(map, on) {
   const n = reviewCount();
   const review = `<a class="npl-cell npa-tile is-wide" href="#/practice/review" style="grid-area:rv" data-review aria-label="${esc(reviewLabel(n))}"><span class="npl-cell__pic" aria-hidden="true">${fit(practiceArt('review'))}</span><span class="npa-foot"><span class="npl-cell__name">틀린 것 복습</span>${reviewPill(n)}</span></a>`;
   const talk = `<a class="npl-cell npa-tile is-wide" href="#/practice/stages?t=talk" style="grid-area:tk" aria-label="상황 대화, 6단계"><span class="npl-cell__pic" aria-hidden="true">${fit(practiceArt(THEMES.talk.art))}</span><span class="npa-foot"><span class="npl-cell__name">상황 대화</span><span class="npa-pill is-line">6단계</span></span></a>`;
-  return `<nav class="npa-grid" aria-label="${esc(`${row.n}단계 ${row.name} 연습`)}">${row.cells.map(tile).join('')}${review}${talk}</nav>`;
+  return `<nav class="npa-grid" aria-label="${esc(`${row.n}단계 ${row.name} 연습`)}">${row.cells.map(tile).join('')}<h2 class="npa-sub" style="grid-area:hd">언제든</h2>${review}${talk}</nav>`;
 }
 
-function pathCard(map, on) {
-  const r = map.rows[on - 1];
-  return `<section class="npa-path" aria-labelledby="npa-path-h">
-    <div class="npa-path__top"><h2 class="npa-path__h" id="npa-path-h">내 길 · ${r.n}단계 ${esc(r.name)}</h2><a class="npa-more" href="#/practice/map${on !== map.curRow ? `?r=${on}` : ''}">전체 지도<span aria-hidden="true"> ›</span></a></div>
-    ${rowChips(map, { on })}
-  </section>`;
+function stageHead(map, on) {
+  const r = map.rows[on - 1]; const to = `#/practice/map?pick=1&r=${on}`;
+  return `<div class="npa-stage"><a class="npa-stage__h" href="${to}"><h2>${r.n}단계 ${esc(r.name)}</h2></a><a class="npa-more" href="${to}" aria-label="단계 바꾸기, 지금 ${r.n}단계 ${esc(r.name)}">단계 바꾸기<span aria-hidden="true"> ›</span></a></div>`;
 }
 
 let st = null;
 let moveTo = null;
-const body = () => `${pathCard(st.map, st.on)}${grid(st.map, st.on)}`;
+const body = () => `${stageHead(st.map, st.on)}${grid(st.map, st.on)}`;
 
 export function render(ctx) {
   const t = ctx?.query?.get('t');
@@ -66,7 +70,8 @@ export function render(ctx) {
   applyLearning();
   const map = loadMap();
   const s = Number(ctx?.query?.get('s'));
-  st = { map, on: s >= 1 && s <= 6 ? s : map.curRow };
+  if (s >= 1 && s <= 6) pinStage(s, map.curRow);
+  st = { map, on: s >= 1 && s <= 6 ? s : pinnedStage(map.curRow) || map.curRow };
   return `<div class="n-page npl-hubpage npa-page">
     ${nHead({ title: '연습' })}
     <div class="npa-body" id="npa-body">${body()}</div>
@@ -77,19 +82,9 @@ export function mount(root) {
   if (moveTo) { location.replace(moveTo); return () => {}; }
   const host = root.querySelector('#npa-body');
   try { practiceMotion(host, reducedMotion()); } catch { /* 모션 없이 계속 */ }
-  const onClick = (e) => {
-    const chip = e.target.closest('[data-row]');
-    if (!chip) return;
-    st.on = Number(chip.dataset.row); haptic('select');
-    host.innerHTML = body();
-    try { practiceMotion(host, reducedMotion()); } catch { /* 계속 */ }
-    try { history.replaceState(history.state, '', st.on === st.map.curRow ? '#/practice' : `#/practice?s=${st.on}`); } catch { /* 막힌 환경 */ }
-    host.querySelector(`[data-row="${st.on}"]`)?.focus({ preventScroll: true });
-  };
-  host.addEventListener('click', onClick);
   let off = () => {};
   try { off = reviewStore().subscribe(() => paintReview(host)); } catch { /* 계속 */ }
   if (!synced) { synced = true; syncReview().then(() => paintReview(host)).catch(() => {}); }
   paintReview(host);
-  return () => { host.removeEventListener('click', onClick); off(); };
+  return () => { off(); };
 }
