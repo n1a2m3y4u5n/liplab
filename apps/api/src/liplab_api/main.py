@@ -1,6 +1,7 @@
 """App factory. Run with ``uvicorn liplab_api.main:create_app --factory`` (see dev.py)."""
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -51,6 +52,7 @@ from .security.concurrency import ScoringGate
 from .security.crypto import StaticKeyProvider
 from .security.edge import CorsCredentialsTidy, EdgeMiddleware
 from .security.passwords import Passwords
+from .security.seclog import SecurityCounters
 from .security.ratelimit import Institutions, IpActivity, TokenBucketLimiter
 
 API_PREFIX = "/api/v1"
@@ -67,7 +69,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     async with app.state.sessionmaker() as db:
         await sync_to_db(db, app.state.content)
         await seed_flags(db, app.state.settings.beta_all_free)
+    flusher = asyncio.create_task(app.state.seclog.run(app.state.sessionmaker, app.state.settings.seclog_flush_s))
     yield
+    flusher.cancel()
+    try:  # 보안 카운터: 끝난 시간뿐 아니라 지금 시간 몫까지 마지막으로 DB 에 쓴다(실패해도 종료를 막지 않는다)
+        await app.state.seclog.flush(app.state.sessionmaker, final=True)
+    except Exception:  # noqa: BLE001
+        pass
     await app.state.engine.dispose()
 
 
@@ -102,6 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.scoring_gate = ScoringGate(settings.scorer_workers, settings.scorer_queue)
     app.state.audit = AuditWriter(sessionmaker, settings.ip_hmac_key_bytes)
+    app.state.seclog = SecurityCounters(settings.ip_hmac_key_bytes)  # 막힌·이상 요청 카운터, 한 시간에 한 번 DB 로
     app.state.session_locks = KeyedLocks()
     app.state.practice_locks = KeyedLocks()  # one practice-log batch at a time per learner
     app.state.user_locks = KeyedLocks()  # count-then-insert per account: learner profiles, therapist seats
