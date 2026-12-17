@@ -4,7 +4,7 @@
 // PC: 왼쪽 연한 파란 판에 표, 오른쪽 흰 판에 고른 칸 설명(나오는 말·통과까지 숫자·자주 헷갈린 짝) + 시작 단추. 칸을 누르면 오른쪽 판이 바뀐다.
 // 내 길 보기용. 단계 고르기는 하지 않는다(PRACT3: 단계는 각 연습 안의 계단에서 고른다, POLISH1 의 ?pick=1 고르기 모드는 뺌).
 // 진입: 오늘 탭 '내 길' 줄(path-parts.js pathRow).
-import { esc, nIcon, nButton, circleMarks } from '../nd.js';
+import { esc, nIcon, nButton } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { COLS6, savedPasses, cellOf, cellLabel, cellWords, cellProgress, confusedOf, roParticle } from '../curriculum.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
@@ -121,7 +121,6 @@ export function render(ctx) {
 
 export function mount(root) {
   const host = root.querySelector('#npm');
-  circleMarks(host);
   try { mapMotion(host, st.map.cells.filter((x) => x.newPass).map((x) => x.id), reducedMotion()); } catch { /* 모션 없이 계속 */ }
   const onClick = (e) => {
     if (e.target.closest('[data-skip]')) { host.querySelector('.npm-acts .n-btn:not([disabled])')?.focus(); return; }
@@ -129,7 +128,7 @@ export function mount(root) {
     if (!a || !isPc()) return; // 폰·태블릿은 칸 = 바로 시작
     e.preventDefault();
     st.sel = a.dataset.cell; haptic('select');
-    host.innerHTML = html(); circleMarks(host);
+    host.innerHTML = html();
     try { history.replaceState(history.state, '', `#/practice/map?c=${st.sel}`); } catch { /* 막힌 환경 */ }
     host.querySelector(`.npm-cell[data-cell="${st.sel}"]`)?.focus({ preventScroll: true });
     // 오른쪽 판이 바뀐 것을 화면 읽기에 알린다(QAA11Y 9). 시작 단추는 지도 위 '고른 칸 시작 단추로 가기'(Tab 첫 자리)로 바로 간다

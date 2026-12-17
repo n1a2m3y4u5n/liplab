@@ -1,7 +1,7 @@
 // P1 · 듣기 문제 (피그마 '연습' 페이지, 나. 소리가 크게)
 // 소리를 크게 보며 듣고 두 글자 중 하나를 고른다. 맞으면 바로 다음, 틀리면 입 모양 힌트 → 소리만 다시(아래 '듣기 힌트 흐름').
 // 복습(P7)도 같은 화면을 쓴다: createListenQuiz({ kind: 'review', items, exit, done })
-import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer, nButton, nRound, nIcon, circleMarks } from '../nd.js';
+import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer, nButton, nRound, nIcon } from '../nd.js';
 import { nFaceBox, bindFace } from '../nd-face.js';
 import { hasWebGL } from './practice-3d.js';
 import { nPlayer, bindPlayer, listenSpeed } from '../nd-listen.js';
@@ -74,7 +74,6 @@ export function createListenQuiz({ kind, items, exit, done }) {
     },
     mount(root, ctx) {
       beginSession(kind);
-      circleMarks(root.querySelector('.lq-steps'));
       preload(items.map((x) => x.play ?? x.answer));
       const speed = ctx.query.get('speed');
       if (speed) setSavedSpeed(speed);

@@ -479,24 +479,3 @@ export function nEmpty({ title, subHtml = '', action = '', pose = 'rest', small 
 export const nBars = (oks, label = '') => `<div class="n-bars" role="img" aria-label="${esc(label || `${oks.length}개 중 ${oks.filter(Boolean).length}개 맞음`)}">${oks.map((ok) => `<i${ok ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
 /** 목록 한 줄: 큰 글자 + 오른쪽 둥근 듣기 단추 */
 export const nPlayLine = ({ text, label, attrs = {}, cls = '' }) => `<div class="n-playline${cls ? ` ${cls}` : ''}"><span class="n-playline__text n-t-title">${Array.isArray(text) ? text.map((t) => `<span>${esc(t)}</span>`).join('') : esc(text)}</span><button type="button" class="n-playbtn"${at({ 'aria-label': label ?? '듣기', ...attrs })}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button></div>`;
-
-/* ───────── ①②③④ 원 숫자 → CSS 원 칩(FIXB, QADESIGN 사소: 글꼴 대체로 작은 글자에서 ⊙처럼 보이던 것) ─────────
-   root 안의 글자에서만 바꾼다(aria-label 등 속성은 그대로라 화면 읽기는 원래 이름). 여러 번 불러도 된다 */
-const CIRCLED = { '①': '1', '②': '2', '③': '3', '④': '4' };
-export function circleMarks(root) {
-  if (!root || typeof document === 'undefined') return;
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (/[①-④]/.test(n.nodeValue) && !n.parentElement?.closest('svg, script, style, .n-cnum, .n-cmark, textarea') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
-  });
-  const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
-  for (const t of nodes) {
-    // 한 덩어리 span 으로 감싼다(flex 부모에서 글자·칩이 따로 떨어져 띄어쓰기가 사라지지 않게)
-    const frag = document.createElement('span'); frag.className = 'n-cmark';
-    t.nodeValue.split(/([①-④])/).forEach((part) => {
-      if (!part) return;
-      if (CIRCLED[part]) { const s = document.createElement('span'); s.className = 'n-cnum'; s.textContent = CIRCLED[part]; frag.appendChild(s); }
-      else frag.appendChild(document.createTextNode(part));
-    });
-    t.replaceWith(frag);
-  }
-}

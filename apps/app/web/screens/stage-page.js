@@ -4,7 +4,7 @@
 // (낮은 단계 → 높은 단계로 높아짐, 지금 단계는 진한 막대 위 얼굴), 오른쪽 흰 판에 고른 단계 이름·소주제 칩·안내 두 줄·시작 단추.
 // 듣기는 '자동 섞기'가 기본(그 단계 소리 짝을 섞어 8문제). 칩으로 짝 하나만 고를 수도 있다. 보던 단계·짝은 주소(&n=4&p=L4-1)에 남는다.
 // 상황 대화도 같은 '소주제 고르기' 칩: '자동 추천'(기본, 안 해 본 곳·덜 한 곳 위주) + 장소 칩 전부. 고른 장소는 주소(&pl=hospital)에 남는다.
-import { nButton, nPick, nIcon, esc, circleMarks } from '../nd.js';
+import { nButton, nPick, nIcon, esc } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { cellStageHtml } from './cell-stage.js';
 import { THEMES, GAMES, rememberPick, ladderOf, ROWS6, listenLessons, wrongItems, passLine, mapOf } from '../curriculum.js';
@@ -145,8 +145,8 @@ export function mount(root) {
   if (!st.cell) rememberPick(st.play ? 'play' : 'practice', st.key);
   const slot = root.querySelector('#nst-slot');
   const paint = () => (st.cell ? cellStageHtml(st).html : html());
-  const redraw = (focusSel) => { slot.innerHTML = paint(); circleMarks(slot); markUrl(); showPicked(slot); if (focusSel) slot.querySelector(focusSel)?.focus({ preventScroll: true }); };
-  circleMarks(slot); showPicked(slot);
+  const redraw = (focusSel) => { slot.innerHTML = paint(); markUrl(); showPicked(slot); if (focusSel) slot.querySelector(focusSel)?.focus({ preventScroll: true }); };
+  showPicked(slot);
   /** 단계 바꾸기: 선택 테두리가 새 막대로 옮겨 가고(FLIP), 오른쪽(폰은 아래) 내용은 교차 전환 200ms */
   const switchStage = (n) => {
     const reduced = reducedMotion();

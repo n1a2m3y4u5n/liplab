@@ -1,7 +1,7 @@
 // T1 · 오늘 (피그마 '오늘' 페이지 확정 화면)
 // 오늘 연습 하나를 크게, 옆에 더 하고 싶을 때 네 줄, 아래에 이번 주와 소리 지도 선명도.
 // 상황: 보통 · 기록이 없을 때(?state=empty) · 인터넷이 끊겼을 때(?state=offline) · 오늘 연습을 마쳤을 때(?state=done)
-import { nHead, nIcon, esc, openRead, circleMarks } from '../nd.js';
+import { nHead, nIcon, esc, openRead } from '../nd.js';
 import { dayText } from '../review-store.js';
 import { cachedNotices, fetchNotices, readIds, markRead, noticeDate, noticeBodyHtml, noticeImageUrl } from '../notices-store.js';
 import { USER, TODAY } from '../data.js';
@@ -254,7 +254,6 @@ export function render(ctx) {
 }
 
 export function mount(root, ctx) {
-  circleMarks(root);
   shownNotices = cachedNotices();
   preload(isExhibit() && !severeStep() ? [...TODAY.pair] : (todayPair()?.pair.items.map((x) => x.play) ?? []));
   const onClick = (e) => {
@@ -268,7 +267,7 @@ export function mount(root, ctx) {
     if (e.target.closest('[data-swap]')) { // 바꾸기: 코치 대화가 붙기 전까지는 추천 순서를 돌린다(카드 안만 다시 그림)
       bumpRot();
       const host = root.querySelector('.nt2-plan__body');
-      if (host) { try { plan = planCard(); } catch { return; } host.innerHTML = planInner(plan); circleMarks(host); todayMotion(root); }
+      if (host) { try { plan = planCard(); } catch { return; } host.innerHTML = planInner(plan); todayMotion(root); }
       return;
     }
     const q = e.target.closest('[data-notice]');
@@ -305,7 +304,7 @@ export function mount(root, ctx) {
     });
     if (focusId) [...o.win.querySelectorAll('[data-notice]')].find((b) => b.dataset.notice === focusId)?.focus({ preventScroll: false });
   };
-  const redraw = () => { root.innerHTML = body(stateOf(ctx)); circleMarks(root); todayMotion(root); };
+  const redraw = () => { root.innerHTML = body(stateOf(ctx)); todayMotion(root); };
   const paintNotices = (items = cachedNotices()) => {
     const box = root.querySelector('.nt-notices'); if (!box) return;
     box.hidden = !items.length;

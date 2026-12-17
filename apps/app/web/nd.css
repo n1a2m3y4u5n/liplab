@@ -712,6 +712,3 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .nmiss-rest { margin-top: 8px; }
 .nmiss-review { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; }
 .nmiss-review > .n-btn { min-height: 48px; }
-/* ①②③④ 원 칩(nd.js circleMarks) */
-.n-cnum { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.2em; height: 1.2em; margin-right: 0.08em; border: max(1.5px, 0.09em) solid currentColor; border-radius: 50%; font-size: 0.82em; font-weight: 800; line-height: 1; letter-spacing: 0; vertical-align: 0.06em; font-variant-numeric: tabular-nums; flex: none; }
-.n-cmark { white-space: normal; }

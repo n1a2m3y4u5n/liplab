@@ -203,3 +203,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-row__r { grid-col
 .nt2-day { min-width: 32px; }
 html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-days { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
 html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-day__b { max-width: 52px; }
+/* 오른쪽이 체크 그림뿐인 줄(끝낸 줄)은 그대로 오른쪽에 */
+@media (max-width: 380px) { .nt2-row:has(> .nt2-row__r svg) { grid-template-columns: 1.4em minmax(0, 1fr) auto; } .nt2-row:has(> .nt2-row__r svg) > .nt2-row__r { grid-column: 3; grid-row: 1; justify-self: end; } }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-row:has(> .nt2-row__r svg) { grid-template-columns: 1.4em minmax(0, 1fr) auto; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-row:has(> .nt2-row__r svg) > .nt2-row__r { grid-column: 3; grid-row: 1; justify-self: end; }
