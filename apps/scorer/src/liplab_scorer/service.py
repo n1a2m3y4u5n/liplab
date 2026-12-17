@@ -36,14 +36,18 @@ def scorer_version(engine: object) -> str:
 
 def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = True,
               th: scoring.Thresholds = scoring.DEFAULT, table: calibration.Isotonic = calibration.PLACEHOLDER,
-              recheck_params: recheck_mod.Params | None = None) -> dict:
-    """Never raises for bad audio or text: returns an abstain result. Raises only on engine failure."""
+              recheck_params: recheck_mod.Params | None = None, extra: object | None = None) -> dict:
+    """Never raises for bad audio or text: returns an abstain result. Raises only on engine failure.
+    extra: 세 번째 모델(w2vbert.W2vBert, SCORER3). 기준표 v2 문장이면 '다시 들어 볼 소리'를 v2 로, 실패하면 v1 로."""
     t0 = time.perf_counter()
     out: dict = {"scorerVersion": scorer_version(engine), "calibration": table.version}
+    extra_ms: list[int] = []  # 세 번째 모델 시간(timing.recheckModelMs)
 
     def done(result: dict, infer_ms: int | None = None) -> dict:
         result.update(out)
         result["timing"] = {"inferMs": infer_ms, "totalMs": int((time.perf_counter() - t0) * 1000)}
+        if extra_ms:
+            result["timing"]["recheckModelMs"] = extra_ms[0]
         return result
 
     text = (text or "").strip()
@@ -64,9 +68,10 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
     trimmed, offset = signal.trim(y, lead_s=signal.LEAD_MARGIN_S if lead_trim else None)
     del y
     t1 = time.perf_counter()
-    a_lp, s_lp = engine.log_probs(signal.normalize(trimmed))
-    infer_ms = int((time.perf_counter() - t1) * 1000)
+    norm = signal.normalize(trimmed)
     del trimmed
+    a_lp, s_lp = engine.log_probs(norm)
+    infer_ms = int((time.perf_counter() - t1) * 1000)
     result = scoring.score_log_probs(tokens, a_lp, s_lp, offset / signal.SR, set(jamo.silent_linking_h(text)), th, table)
     # '이렇게 들렸어요': the same aligner pass read freely (no target). Costs one argmax; goes out with every result
     # that got as far as the model, abstentions included (mismatch is exactly when the learner wants to know what was heard).
@@ -74,10 +79,20 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
     near = False
     if result["status"] == "scored" and recheck_params is not None and stats.snr_db is not None and stats.snr_db >= recheck_mod.MIN_SNR_DB:
         # 별도 신호('다시 들어 볼 소리', 결정 0030): 점수·칸은 그대로, 문턱을 넘은 글자 하나만. 실패해도 채점 결과는 그대로 나간다
+        new_lp = None
+        v2 = recheck_params.refs.v2 if recheck_params.refs is not None else None
+        if extra is not None and v2 is not None and recheck_mod.sentence_key(tokens) in v2.sentences:
+            t2 = time.perf_counter()
+            try:
+                new_lp = extra.log_probs(norm)
+            except Exception:  # noqa: BLE001 - 새 모델이 실패해도 v1 로 낸다
+                new_lp = None
+            extra_ms.append(int((time.perf_counter() - t2) * 1000))
         try:
-            result["recheck"], near = recheck_mod.scan(a_lp, s_lp, tokens, text, result["therapist"]["phones"], recheck_params)
+            result["recheck"], near = recheck_mod.scan(a_lp, s_lp, tokens, text, result["therapist"]["phones"], recheck_params, new_lp)
         except Exception:  # noqa: BLE001
             result["recheck"] = []
+    del norm
     result["quality"] = {**quality, **result.get("quality", {})}
     if result["status"] == "abstain":
         shown = scoring.noise_reason(result["abstain"], stats.snr_db)
@@ -135,8 +150,10 @@ class Pool:
     Keeps counts and recent latencies for /health — never audio, text or scores."""
 
     def __init__(self, engine: LogProbEngine, workers: int = 1, queue: int = 4, lead_trim: bool = True,
-                 table: calibration.Isotonic = calibration.PLACEHOLDER, recheck_params: recheck_mod.Params | None = None):
+                 table: calibration.Isotonic = calibration.PLACEHOLDER, recheck_params: recheck_mod.Params | None = None,
+                 extra: object | None = None):
         self.engine = engine
+        self.extra = extra
         self.recheck_params = recheck_params
         self.workers = max(1, min(2, workers))
         self.capacity = self.workers + max(0, queue)
@@ -159,7 +176,8 @@ class Pool:
             if recognize:
                 fut = self._exec.submit(recognize_wav, self.engine, data, self.lead_trim)
             else:
-                fut = self._exec.submit(score_wav, self.engine, data, text, self.lead_trim, scoring.DEFAULT, self.table, self.recheck_params)
+                fut = self._exec.submit(score_wav, self.engine, data, text, self.lead_trim, scoring.DEFAULT, self.table, self.recheck_params,
+                                         self.extra)
         except Exception:
             self._release(None)
             raise

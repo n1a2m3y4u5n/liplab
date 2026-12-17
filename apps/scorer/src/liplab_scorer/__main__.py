@@ -62,6 +62,14 @@ def warm_up(engine, table, workers: int) -> None:  # noqa: ANN001
             pass
 
 
+def warm_extra(extra) -> None:
+    """세 번째 모델 첫 호출 비용(할당·양자화 커널)을 시작 때 치른다."""
+    import numpy as np
+
+    for sec in (1.0, 3.0):
+        extra.log_probs(np.random.default_rng(0).standard_normal(int(16000 * sec)).astype(np.float32) * 0.1)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     log = logging.getLogger("liplab.scorer")
@@ -92,8 +100,18 @@ def main() -> None:
     from . import recheck
 
     rp = recheck.load_params() if recheck.enabled() else None
-    health["recheck"] = rp.version if rp else "off"
-    server.pool = Pool(engine, workers=cfg.workers, queue=cfg.queue, lead_trim=cfg.lead_trim, table=table, recheck_params=rp)
+    extra = None
+    if rp is not None and rp.refs is not None and rp.refs.v2 is not None:
+        from . import w2vbert  # SCORER3: 세 번째 모델(없거나 검증 실패면 recheck v1)
+
+        extra = w2vbert.load(cfg.model_dir / "w2vbert", engine.device)
+        if extra is not None:
+            warm_extra(extra)
+    health["recheck"] = (rp.version if extra is not None else rp.version.replace("+v2", "")) if rp else "off"
+    if extra is not None:
+        health["models"]["w2vbert"] = extra.sha256[:8]
+        health["rssMb"] = rss_mb()
+    server.pool = Pool(engine, workers=cfg.workers, queue=cfg.queue, lead_trim=cfg.lead_trim, table=table, recheck_params=rp, extra=extra)
     log.info("ready: load %.2fs, warm-up %.2fs, device %s, threads %d, workers %d, rss %s MB", info.load_seconds, warm,
              info.device, info.threads, server.pool.workers, health["rssMb"])
     try:
