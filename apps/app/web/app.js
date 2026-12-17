@@ -21,7 +21,7 @@ import { nIcon, nMePhoto, installNd, closeNdOverlays, esc, setShellUser, loginPr
 import { USER } from './data.js';
 import { installBackKey, takeHold } from './back-key.js';
 import { installDevice } from './device.js';
-import { flushOutbox } from './learn-store.js';
+import { flushOutbox, syncAttempts } from './learn-store.js';
 import { otaStart } from './native/ota.js';
 import { startUsageLog } from './usage-log.js';
 import { maybeAskUsageConsent } from './usage-consent.js';
@@ -64,11 +64,20 @@ function preloadOfflineScreens() {
 }
 
 
+let syncedFor = ''; // 서버 문항 기록을 이번 실행에서 받은 계정
 /** 옆 메뉴(PC)·나 화면의 계정 자리: 로그인한 사람의 이름(소셜 닉네임, 없으면 '내 계정')과 로그인한 회사 로고 */
 authClient.subscribe((snap) => {
   if (!snap.loaded) return;
   setShellUser({ name: snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : (USER.name || '내 정보'), provider: loginProvider(snap) });
+  // 로그인한 것이 확인되면(앱을 켰을 때·다른 기기에서 처음 로그인했을 때) 서버 문항 기록을 한 번 받아 진행을 맞춘다(FIXA).
+  // 예전에는 판을 끝내거나 기록 탭을 열 때만 받아서, 새 기기의 오늘 탭·내 길이 비어 있었다(QAPROD)
+  const who = snap.authenticated ? snap.user?.id || 'me' : '';
+  if (who && who !== syncedFor && !isExhibit()) { syncedFor = who; syncAttempts().catch(() => {}); }
+  if (!snap.authenticated) syncedFor = '';
 });
+// 받은 기록을 합쳤으면 진행을 보여 주는 화면은 다시 그린다(연습 판 중에는 건드리지 않는다)
+const SYNC_REDRAW = new Set(['/today', '/practice', '/practice/map', '/practice/stages', '/records']);
+window.addEventListener('liplab:synced', () => { try { if (SYNC_REDRAW.has(parseHash().path)) renderRoute(); } catch { /* 다음 화면에서 */ } });
 
 function buildShell() {
   const app = document.getElementById('app');

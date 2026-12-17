@@ -13,7 +13,7 @@ import { stepsForStart } from './real-data.js';
 import { usage } from './usage-log.js';
 import { eventsFromAttempts, mergeEvents } from './attempt-events.js';
 import { firstTries } from './result-stats.js';
-import { replayPasses, clearCurr } from './curriculum.js';
+import { replayPasses, clearCurr, migrateLegacy } from './curriculum.js';
 
 const KEY = 'liplab.r5.learn.v1';
 const MAX_EVENTS = 2000; // 다른 기기 기록을 받아 합쳐도 통과 칸을 다시 셀 만큼(FIXA: 400 → 2000)
@@ -403,7 +403,9 @@ export function mergeServerAttempts(s = load()) {
   s.ev2 = 1;
   if (added) {
     s.events = s.events.slice(-MAX_EVENTS);
-    try { replayPasses({ events: s.events }); } catch { /* 통과 칸은 다음 지도 계산에서 */ }
+    try { save(); replayPasses({ events: s.events }); } catch { /* 통과 칸은 다음 지도 계산에서 */ }
+    // 옛 단계 → 새 칸 옮기기도 받은 기록으로 다시(빈 기기에서 지도를 먼저 열면 기록이 오기 전에 한 번 돌고 끝났다, QADATA). 더하기만 한다
+    try { migrateLegacy({ force: true }); } catch { /* 계속 */ }
     try { window.dispatchEvent(new Event('liplab:synced')); } catch { /* 화면 없음(시험) */ }
   }
   return added;

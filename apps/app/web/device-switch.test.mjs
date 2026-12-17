@@ -28,6 +28,7 @@ async function boot(now) {
 
 /** 지금 저장소로 본 화면 값(두 기기에서 같아야 하는 것) */
 function view({ cur, tp, data, ls }) {
+  cur.migrateLegacy({ now: NOW, profile: {} }); // 지도 화면이 처음 열릴 때처럼(옛 단계 옮기기)
   const map = cur.mapOf({ now: NOW, profile: {} });
   cur.notePasses(map, NOW);
   const map2 = cur.mapOf({ now: NOW, profile: {} });
@@ -68,7 +69,7 @@ if (role === 'A') {
   env.setClock(NOW - 1800e3); L('사', '사', 'L3-4', true); env.setClock(NOW - 1800e3 + 20_000); L('마', '마', 'L3-0', true); env.setClock(NOW - 1800e3 + 40_000); L('사', '마', 'L3-0', true);
   ls.finishSession('listen');
   const raw = JSON.parse(env.store.get('liplab.r5.learn.v1'));
-  process.stdout.write(JSON.stringify({ attempts: raw.attempts, view: view(env) }));
+  process.stdout.write(JSON.stringify({ attempts: raw.attempts, view: view(env), store: Object.fromEntries(env.store) }));
 } else if (role === 'B') {
   const { attempts, old } = JSON.parse(process.env.FIXA_IN);
   const env = await boot(NOW);
