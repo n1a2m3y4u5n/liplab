@@ -13,7 +13,7 @@ import { stepsForStart } from './real-data.js';
 import { usage } from './usage-log.js';
 import { eventsFromAttempts, mergeEvents } from './attempt-events.js';
 import { firstTries } from './result-stats.js';
-import { replayPasses, clearCurr, migrateLegacy } from './curriculum.js';
+import { replayPasses, clearCurr, migrateLegacy, readRounds } from './curriculum.js';
 
 const KEY = 'liplab.r5.learn.v1';
 const MAX_EVENTS = 2000; // 다른 기기 기록을 받아 합쳐도 통과 칸을 다시 셀 만큼(FIXA: 400 → 2000)
@@ -511,7 +511,9 @@ export function applyLearning() {
     for (const e of s.events) if (e.kind === 'speak') (e.jamo || []).forEach((j) => SPEAK_DONE_SET.add(j));
 
     // 3) 연습한 날 · 이번 주 · 이번 달
-    const days = new Set(s.events.map((e) => dayKey(e.t)).concat(s.sessions.map((r) => dayKey(r.t))));
+    // 놀이·입 모양 비교·목소리 공·말하기 판(curr.v1 rounds)만 한 날도 연습한 날이다(QADATA: 코치 추천은 '끝냄'인데 이번 주 칸은 비었다)
+    let roundTs = []; try { roundTs = readRounds().map((r) => r.t).filter(Number.isFinite); } catch { roundTs = []; }
+    const days = new Set(s.events.map((e) => dayKey(e.t)).concat(s.sessions.map((r) => dayKey(r.t)), roundTs.map(dayKey)));
     CAL_MONTH.practiced.clear();
     base.practiced.forEach((d) => CAL_MONTH.practiced.add(d));
     let newMonthDays = 0;
