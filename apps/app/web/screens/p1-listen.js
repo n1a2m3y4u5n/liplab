@@ -51,7 +51,7 @@ export function hintable(items, i = 0) {
 }
 const STEP_NAMES = [['sound', '소리만'], ['hint', '입 모양 힌트'], ['retest', '소리만 다시']];
 const TITLES = { sound: '어떤 소리가 들렸어요?', hint: '입 모양을 보며 다시 들어요', retest: '이번엔 소리만으로 다시' };
-const stepsHtml = (show) => `<ol class="lq-steps" data-step="sound" aria-label="문제 단계"${show ? '' : ' hidden'}>${STEP_NAMES.map(([k, l], i) => `<li class="lq-step${i === 0 ? ' is-now' : ''}" data-k="${k}"${i === 0 ? ' aria-current="step"' : ''}>${nIcon('check', { cls: 'lq-step__ok' })}<span>${'①②③'[i]} ${l}</span></li>`).join('')}</ol>`;
+const stepsHtml = (show) => `<ol class="lq-steps" data-step="sound" aria-label="문제 단계"${show ? '' : ' hidden'}>${STEP_NAMES.map(([k, l], i) => `<li class="lq-step${i === 0 ? ' is-now' : ''}" data-k="${k}"${i === 0 ? ' aria-current="step"' : ''}>${nIcon('check', { cls: 'lq-step__ok' })}<span>${l}</span></li>`).join('')}</ol>`;
 const faceHtml = () => `<div class="n-faceplayer lq-face" id="lq-face">${nFaceBox({ label: '입 모양을 보여 주는 얼굴' })}<div class="n-playrow lq-face__row">${nRound({ label: '입 모양과 함께 듣기', attrs: { 'data-n-play': true } })}<span class="lq-face__name n-t-body-b" aria-hidden="true">입 모양과 함께 듣기</span><button type="button" class="lq-slow n-t-sub" data-lq-slow>느리게</button></div></div>`;
 
 /** items: [{answer, options:[가, 나]}] */

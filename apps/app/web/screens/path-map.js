@@ -18,7 +18,7 @@ const isPc = () => { try { return matchMedia(PC).matches; } catch { return false
 let st = null;
 
 function cellHtml(cell, sel) {
-  const sr = `${cell.n}단계 ${cell.row} ${cell.mark} ${cell.name}${STATE_SR[cell.state] ? `, ${STATE_SR[cell.state]}` : ''}`;
+  const sr = `${cell.n}단계 ${cell.row} ${cell.name}${STATE_SR[cell.state] ? `, ${STATE_SR[cell.state]}` : ''}`;
   const on = cell.id === sel ? ' is-sel' : '';
   if (cell.state === 'na') return `<span class="npm-cell is-na" role="img" aria-label="${esc(sr)}"><span aria-hidden="true">–</span></span>`;
   if (cell.state === 'soon') return `<span class="npm-cell is-soon" role="img" aria-label="${esc(sr)}"><span class="npm-cell__t" aria-hidden="true"><span class="npm-long">곧 열려요</span><span class="npm-short">곧</span></span></span>`;
@@ -27,7 +27,7 @@ function cellHtml(cell, sel) {
 }
 
 function board(map, sel) {
-  const heads = `<span class="npm-corner" aria-hidden="true"></span>${COLS6.map((c) => `<span class="npm-colh" aria-hidden="true">${c.mark} ${esc(c.short)}</span>`).join('')}`;
+  const heads = `<span class="npm-corner" aria-hidden="true"></span>${COLS6.map((c) => `<span class="npm-colh" aria-hidden="true">${esc(c.short)}</span>`).join('')}`;
   const rows = map.rows.map((r) => `<span class="npm-rowh"><span class="npm-num n-num is-${rowState(map, r)}" aria-hidden="true">${r.n}</span><span>${esc(r.name)}</span></span>${r.cells.map((x) => cellHtml(x, sel)).join('')}`).join('');
   return `<div class="npm-grid" role="group" aria-label="6단계 4칸 지도">${heads}${rows}</div>`;
 }
@@ -70,7 +70,7 @@ function side(map, cell) {
   const words = cellWords(cell);
   return `<div class="npm-info">
     <p class="npm-info__row">${cell.n}단계 ${esc(cell.row)}</p>
-    <h2 class="npm-info__title" id="npm-sel-h">${cell.mark} ${esc(cell.name)}</h2>
+    <h2 class="npm-info__title" id="npm-sel-h">${esc(cell.name)}</h2>
     ${words.length ? `<section class="npm-box"><h3 class="npm-box__h">이 칸에서 나오는 말</h3><div class="npm-words">${words.map((w) => `<span class="npm-word">${esc(w)}</span>`).join('')}</div></section>` : ''}
     ${stats(cell)}
     ${confused(cell)}
@@ -82,7 +82,7 @@ function html() {
   const cell = map.cells.find((x) => x.id === sel) || null;
   const cur = map.cells.find((x) => x.id === map.cur);
   const r = map.rows[(cur?.n || map.curRow) - 1];
-  const sub = cur ? `${r.n}단계 ${r.name} · ${cur.mark} ${cur.name} 차례` : '모든 칸을 통과했어요';
+  const sub = cur ? `${r.n}단계 ${r.name} · ${cur.name} 차례` : '모든 칸을 통과했어요';
   return `<div class="npm-main">
       <header class="npm-head">
         <a class="n-sq" href="#/practice" data-nav-back aria-label="뒤로">${nIcon('back')}</a>

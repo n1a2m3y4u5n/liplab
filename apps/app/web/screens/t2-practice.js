@@ -1,6 +1,6 @@
-// T2 · 연습 첫 화면 — 피그마 23:6·23:103·23:204(practice3-phone).
-// '연습' 아래 굵은 소제목 '단계별 연습' → ①②③④ 큰 그림 칸 4개(지금 단계 기준 통과 체크·지금 표시)
-// → 소제목 '언제든' → 틀린 것 복습(개수 배지)·상황 대화(단계와 상관없음).
+// T2 · 연습 첫 화면 — 피그마 23:6·23:103·23:204(practice4-phone·pc).
+// 제목 '연습' 하나 아래 타일 6개(소리 구별·입 모양·소리만·말해 보기 — 지금 단계 기준 통과 체크·지금 표시 — 그리고
+// 틀린 것 복습(개수 배지)·상황 대화)가 화면을 꽉 채운다. 소제목·타일 이름 앞 번호 없음(PRACT4, 사장님 지시).
 // 이 화면에는 단계를 고르는 것이 없다(PRACT3, 사장님 지시 "안에서 바꾸게"). 칸을 누르면 그 연습의 단계 화면
 // (#/practice/stages?c=1..4, stage-page.js)이 지금 단계가 고른 상태로 열리고, 그 안의 계단(1~6)에서 단계를 바꾼다.
 // 예전 주소(#/practice?t=listen&n=4)는 단계 화면으로 돌려보낸다. 예전 #/practice?s=N 은 받기만 하고 무시한다.
@@ -21,8 +21,8 @@ const ART = { distinguish: () => practiceArt('listen'), lips: () => practiceArt(
 const fit = (svg, par = 'xMidYMid') => svg.replace('<svg class="np-art"', `<svg class="np-art" preserveAspectRatio="${par} meet"`);
 
 function tile(cell) {
-  const name = `${cell.mark} ${cell.short === '구별' ? '소리 구별' : cell.short === '말하기' ? '말해 보기' : cell.short}`;
-  const sr = `${cell.n}단계 ${cell.row} ${cell.mark} ${cell.name}${STATE_SR[cell.state] ? `, ${STATE_SR[cell.state]}` : ''}`;
+  const name = `${cell.short === '구별' ? '소리 구별' : cell.short === '말하기' ? '말해 보기' : cell.short}`;
+  const sr = `${cell.n}단계 ${cell.row} ${cell.name}${STATE_SR[cell.state] ? `, ${STATE_SR[cell.state]}` : ''}`;
   const body = `<span class="npl-cell__pic" aria-hidden="true">${fit(ART[cell.col]())}</span><span class="npa-foot"><span class="npl-cell__name">${esc(name)}</span>${stateBadge(cell)}</span>`;
   const cls = `npl-cell npa-tile is-${cell.state}`;
   // 해당 없음·곧 열려요 칸도 누르면 그 연습의 단계 화면(안에서 다른 단계를 고를 수 있다)
@@ -47,12 +47,12 @@ function grid(map, on) {
   const n = reviewCount();
   const review = `<a class="npl-cell npa-tile is-wide" href="#/practice/review" style="grid-area:rv" data-review aria-label="${esc(reviewLabel(n))}"><span class="npl-cell__pic" aria-hidden="true">${fit(practiceArt('review'))}</span><span class="npa-foot"><span class="npl-cell__name">틀린 것 복습</span>${reviewPill(n)}</span></a>`;
   const talk = `<a class="npl-cell npa-tile is-wide" href="#/practice/stages?t=talk" style="grid-area:tk" aria-label="상황 대화, 6단계"><span class="npl-cell__pic" aria-hidden="true">${fit(practiceArt(THEMES.talk.art))}</span><span class="npa-foot"><span class="npl-cell__name">상황 대화</span><span class="npa-pill is-line">6단계</span></span></a>`;
-  return `<nav class="npa-grid" aria-label="${esc(`단계별 연습, 지금 ${row.n}단계 ${row.name}`)}">${row.cells.map(tile).join('')}<h2 class="npa-sub" style="grid-area:hd">언제든</h2>${review}${talk}</nav>`;
+  return `<nav class="npa-grid" aria-label="${esc(`연습, 지금 ${row.n}단계 ${row.name}`)}">${row.cells.map(tile).join('')}${review}${talk}</nav>`;
 }
 
 let st = null;
 let moveTo = null;
-const body = () => `<h2 class="npa-sub npa-sub--top">단계별 연습</h2>${grid(st.map, st.on)}`;
+const body = () => grid(st.map, st.on);
 
 export function render(ctx) {
   const t = ctx?.query?.get('t');

@@ -6,7 +6,7 @@
 // 상황 대화도 같은 '소주제 고르기' 칩: '자동 추천'(기본, 안 해 본 곳·덜 한 곳 위주) + 장소 칩 전부. 고른 장소는 주소(&pl=hospital)에 남는다.
 import { nButton, nPick, nIcon, esc } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
-import { cellStageHtml } from './cell-stage.js';
+import { cellStageHtml, wrongRow } from './cell-stage.js';
 import { THEMES, GAMES, rememberPick, ladderOf, ROWS6, listenLessons, wrongItems, passLine, mapOf } from '../curriculum.js';
 import { pairDone } from '../learner.js';
 import { stageInfo, stageArt, autoPlace, talkPlaces } from './curr-parts.js';
@@ -70,14 +70,14 @@ function html() {
   } else if (listen && lessons.length) {
     const opt = (v, label, on2, extra = '', dis = false) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${v}" aria-pressed="${on2}"${dis ? ' disabled' : ''}>${extra}<span>${esc(label)}</span></button>`;
     const cur = wrong ? 'wrong' : info.mix ? 'mix' : info.lp?.id;
-    mid = `<div><h2 class="npl-label">과 고르기</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="과 고르기">${lessons.map((l) => { const done = pairDone(l.p.id); return opt(l.p.id, l.label, cur === l.p.id, done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''); }).join('')}${lessons.length > 1 ? opt('mix', '자동 섞기', cur === 'mix') : ''}${opt('wrong', wrongN ? `틀린 것만 ${wrongN}` : '틀린 것만', cur === 'wrong', '', !wrongN)}</div></div>`;
+    mid = `<div><h2 class="npl-label">과 고르기</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="과 고르기">${lessons.map((l) => { const done = pairDone(l.p.id); return opt(l.p.id, l.label, cur === l.p.id, done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''); }).join('')}${lessons.length > 1 ? opt('mix', '자동 섞기', cur === 'mix') : ''}</div>${wrongRow(wrongN, cur === 'wrong')}</div>`;
   } else if (info.pairs.length) {
     mid = `<div><h2 class="npl-label">소주제 고르기</h2>${nPick({ id: 'nst-pair', cls: 'npl-games nst-pairs', label: '소주제 고르기', value: info.mix ? 'mix' : info.lp?.id, options: [{ value: 'mix', label: '자동 섞기' }, ...info.pairs.map((p) => ({ value: p.id, label: p.set.join('·') }))] })}</div>`;
   } else {
     mid = `<div class="nst-art">${stageArt(st.key, on, { lad, place: st.place, gamePic: st.gamePic, mix: info.mix, lp: info.lp })}</div>`;
   }
   let rules;
-  if (listen) { const cell = map?.rows[on - 1].cells.find((x) => x.c === (info.lp || wrong ? 1 : 3) && x.src[0]?.from === 'listen') || map?.rows[on - 1].cells[0]; rules = [passLine(cell), '어느 단계든 눌러서 바로 할 수 있어요']; }
+  if (listen) { const cell = map?.rows[on - 1].cells.find((x) => x.c === (info.lp || wrong ? 1 : 3) && x.src[0]?.from === 'listen') || map?.rows[on - 1].cells[0]; rules = [passLine(cell)]; }
   else if (st.key === 'talk') rules = [s.line, chosen ? `${chosen.name}에서 나누는 대화예요` : '안 해 본 곳·덜 한 곳 위주로 골라요'];
   else rules = [s.line, why];
   rules = rules.filter(Boolean).slice(0, 2);
