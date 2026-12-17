@@ -127,7 +127,7 @@ export function mount(root, ctx) {
     if (served > 0) setBest('situation', served);
     if (served + missed.length > 0) logRound({ k: 'order', s: stage, n: served + missed.length, ok: served, x: sit.id });
     const rows = missed.slice(0, 3).map((m) => ({ text: m.t, note: `${withEul(m.picked)} 골랐어요`, say: [m.t] }));
-    const rep = choiceReport(trials, { mode: 'listen', groupTitle: '어디서부터 어려웠나', groupTip: orderTip });
+    const rep = choiceReport(trials, { mode: 'listen', groupTitle: '어디서부터 어려웠나', groupTip: orderTip, single: true });
     slot.innerHTML = withRoundCard(playDone({
       title: isNew ? '새 최고 기록이에요!' : served ? '차분히 맞이했어요!' : '천천히 감을 잡았어요',
       under: `<p class="npl-done__under n-t-body-b">소음 ${cfg().stage}단계까지 갔어요</p>`,

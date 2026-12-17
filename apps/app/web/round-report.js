@@ -182,7 +182,7 @@ export function riddleReport(trials, { textOn = true } = {}) {
    1) 소리 대비가 있는 문항(같은 글자 수 낱말 보기)이면 RESULT3 계열 줄(mode: lips|listen) — '어떤 소리가 어려웠나'
    2) 없으면 group 으로 묶은 줄(그 판에 맞는 분석). group 이 하나뿐이면 null(큰 숫자와 같은 정보라 카드 안 그림)
    act: 계열 카드의 가장 약한 계열이 독화면 그 틀린 낱말 입 모양 견주기 */
-export function choiceReport(trials, { mode = 'lips', classes = true, groupTitle = '어디서 어려웠나', groupTip = null } = {}) {
+export function choiceReport(trials, { mode = 'lips', classes = true, groupTitle = '어디서 어려웠나', groupTip = null, single = false } = {}) {
   const list = (trials || []).filter((t) => t && t.answer && !t.retest);
   if (!list.length) return null;
   const plain = list.map((t) => ({ answer: t.answer, picked: t.picked || t.answer, options: t.options || [t.answer, t.picked].filter(Boolean), correct: !!t.correct }));
@@ -198,7 +198,7 @@ export function choiceReport(trials, { mode = 'lips', classes = true, groupTitle
     return { title: '어떤 소리가 어려웠나', rows, tip: tipOf(cls, mode), act, cls: true };
   }
   const groups = [...new Set(list.map((t) => t.group).filter(Boolean))];
-  if (groups.length < 2) return null;
+  if (groups.length < (single ? 1 : 2)) return null; // single: 묶음이 하나여도 그 줄과 놓친 말 한 줄은 보인다(손님 응대: 첫 소음 단계에서 끝난 판)
   const rows = markWeak(groups.map((g) => { const ts = list.filter((t) => t.group === g); return { id: g, name: g, ok: ts.filter((t) => t.correct).length, n: ts.length }; }));
   const miss = list.find((t) => !t.correct && t.picked);
   const tip = groupTip ? groupTip(rows, miss) : allGood(rows) ? '어느 쪽이든 고르게 잘 맞혔어요.' : miss ? `${quote(miss.answer)}${eul(miss.answer)} ${quote(miss.picked)}${ro(miss.picked)} 골랐어요.` : '';
@@ -209,6 +209,7 @@ export function choiceReport(trials, { mode = 'lips', classes = true, groupTitle
 export function orderTip(rows, miss) {
   if (allGood(rows)) return '소음이 커져도 고르게 잘 알아들었어요.';
   const firstBad = rows.find((r) => r.p < GOOD);
+  if (rows.length === 1 && firstBad) return `${firstBad.name}에서 ${firstBad.n - firstBad.ok}번 놓쳤어요.${miss ? ` ${quote(miss.answer)}${eul(miss.answer)} ${quote(miss.picked)}${ro(miss.picked)} 들었어요.` : ''}`;
   const ex = miss ? ` ${quote(miss.answer)}${eul(miss.answer)} ${quote(miss.picked)}${ro(miss.picked)} 들었어요.` : '';
   return firstBad ? `${firstBad.name}부터 놓치기 시작했어요.${ex}` : ex.trim();
 }

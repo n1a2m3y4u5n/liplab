@@ -23,3 +23,13 @@
   .has-rr .rr-card.nr-cls--stage { flex: none; width: 100%; max-width: 760px; }
   .has-rr .rr-card.nr-cls--side + * { margin-top: 0; }
 }
+
+/* 두 열(PC·태블릿 가로) 판 끝 오른쪽 열 차례(피그마 35:2, MERGE-fixb 12-17): 틀린 것·헷갈린 짝 → 이번 연습 어땠어요 → (남는 높이) → 단추 아래 고정.
+   FIXB 가 '어땠어요'를 단추 아래로 옮기면서 생긴 목록과 단추 사이 빈자리(1440·1024 에서 약 260px)를 없앤다.
+   한 열(휴대폰·태블릿 세로)은 FIXB 그대로 단추 아래에 '어땠어요'(첫 화면에서 주 단추를 밀어내지 않게) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .n-done .n-done__side { flex: 0 0 auto; order: 0; }
+  .n-done .n-choose > .nfin-fb { order: 1; }
+  .n-done .n-choose > .nfin-fb .nfin-card { margin-top: 20px; }
+  .n-done .n-done__acts { order: 2; margin-top: auto; padding-top: 24px; }
+}

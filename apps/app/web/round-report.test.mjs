@@ -103,6 +103,8 @@ const ok = (name) => console.log(`round-report ${name} 통과`);
   const order = choiceReport([G('아메리카노 한 잔이요', '아메리카노 한 잔이요', '소음 1단계'), G('따뜻한 라떼 한 잔 주세요', '따뜻한 라떼 한 잔 주세요', '소음 1단계'), G('치즈 케이크 하나 포장이요', '초코 쿠키 하나 포장이요', '소음 2단계'), G('시원한 물 한 잔 주실래요', '시원한 물 한 잔 주실래요', '소음 2단계')], { groupTitle: '어디서부터 어려웠나', groupTip: orderTip });
   assert.equal(order.rows[1].ok, 1); assert.match(order.tip, /소음 2단계부터 놓치기 시작했어요/);
   assert.equal(choiceReport([G('가방', '가방', '하나')]), null);
+  const one = choiceReport([G('따뜻한 라떼 한 잔 주세요', '아이스 라떼 한 잔 주세요', '소음 1단계'), G('시원한 물 한 잔 주실래요', '시원한 물 한 잔 주실래요', '소음 1단계')], { groupTip: orderTip, single: true });
+  assert.equal(one.rows.length, 1); assert.match(one.tip, /소음 1단계에서 1번 놓쳤어요\. ‘따뜻한 라떼 한 잔 주세요’를 ‘아이스 라떼 한 잔 주세요’로 들었어요/);
   const route = choiceReport([G('우체국', '은행', '오른쪽 안내'), G('약국', '약국', '왼쪽 안내'), G('은행', '은행', '왼쪽 안내')], { classes: false, groupTip: routeTip });
   assert.match(route.tip, /오른쪽 안내가 더 어려웠어요\. ‘우체국’ 대신 ‘은행’으로 갔어요/);
   ok('고르기');
