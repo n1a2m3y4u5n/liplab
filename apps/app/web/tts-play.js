@@ -280,7 +280,7 @@ function showTextBubble(text) {
   if (typeof document === 'undefined' || !document.body) return;
   if (!document.getElementById('liplab-tts-bubble-style')) {
     const st = document.createElement('style'); st.id = 'liplab-tts-bubble-style';
-    st.textContent = '.liplab-tts-bubble{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9998;max-width:min(560px,calc(100vw - 40px));padding:14px 20px;border-radius:16px;background:var(--n-notice,#101828);color:var(--n-ink-on,#fff);font:700 var(--n-fs-body,19px)/1.5 Pretendard,"Malgun Gothic",sans-serif;text-align:center}';
+    st.textContent = '.liplab-tts-bubble{position:fixed;left:50%;top:max(16px,calc(env(safe-area-inset-top,0px) + 12px));pointer-events:none;transform:translateX(-50%);z-index:9998;max-width:min(560px,calc(100vw - 40px));padding:14px 20px;border-radius:16px;background:var(--n-notice,#101828);color:var(--n-ink-on,#fff);font:700 var(--n-fs-body,19px)/1.5 Pretendard,"Malgun Gothic",sans-serif;text-align:center}';
     document.head.appendChild(st);
   }
   bubbleEl?.remove(); clearTimeout(bubbleTimer);

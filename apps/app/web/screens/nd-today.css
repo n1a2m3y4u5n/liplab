@@ -31,7 +31,7 @@ html:not(.mo-rm)[data-mo-dir] .view.is-entering > .nt-page.n-page > * { --mo-y: 
 @media (hover: hover) { .nt-board:hover { box-shadow: var(--n-raise-white-up); } }
 .nt-board:active { box-shadow: var(--n-raise-white-down); }
 .nt-board__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; min-height: 40px; padding: 0 4px 0 12px; }
-.nt-board__all { display: inline-flex; align-items: center; gap: 2px; color: var(--n-blue); white-space: nowrap; }
+.nt-board__all { display: inline-flex; align-items: center; gap: 2px; color: var(--n-blue-text); white-space: nowrap; }
 .nt-board__more { width: 20px; height: 20px; }
 .nt-board__rows { display: flex; flex-direction: column; gap: 2px; }
 .nt-board__row { display: grid; grid-template-columns: 2.8em minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 40px; padding: 0 12px; border-radius: var(--n-r-btn); font-size: var(--n-fs-body); font-weight: 500; line-height: 1.4; letter-spacing: -0.025em; }
@@ -76,7 +76,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 .nt-today.is-rank .nt-board__row.is-blank { background: transparent; box-shadow: inset 0 0 0 1.5px var(--n-line); }
 @media (prefers-reduced-motion: reduce) { .nt-today.is-rank { transition: none; transform: none !important; } }
 /* 예시 표(같이 겨룬 사람이 없을 때) */
-.nt-board__eg { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--n-blue-soft); color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 2px; }
+.nt-board__eg { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--n-blue-soft); color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 2px; }
 /* 공지사항: 오늘 탭에서는 위에서 3개까지, 줄과 글자를 크게 */
 .nt-page .nt-notices .nt-notice-q { min-height: 76px; padding-block: 14px; font-size: calc(20px * var(--n-ts)); }
 @media (min-width: 1024px) { .nt-page .nt-notices .nt-notice-q { min-height: 84px; font-size: calc(22px * var(--n-ts)); } }
@@ -93,14 +93,14 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 .nt2-card { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; min-width: 0; }
 .nt2-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .nt2-h { margin: 0; font-size: var(--n-fs-card); font-weight: 800; line-height: 1.3; letter-spacing: -0.04em; word-break: keep-all; }
-.nt2-swap { display: inline-flex; align-items: center; min-height: 44px; margin: -6px -4px -6px 0; padding: 0 4px; border: 0; background: none; color: var(--n-blue); font: inherit; font-size: var(--n-fs-sub); font-weight: 700; white-space: nowrap; cursor: pointer; }
-.nt2-goal { color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; white-space: nowrap; }
+.nt2-swap { display: inline-flex; align-items: center; min-height: 44px; margin: -6px -4px -6px 0; padding: 0 4px; border: 0; background: none; color: var(--n-blue-text); font: inherit; font-size: var(--n-fs-sub); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.nt2-goal { color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; white-space: nowrap; }
 .nt2-why { margin: -4px 0 2px; color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all; }
 
 /* 코치 추천 줄: 번호 · 이름 · 오른쪽(남은 수 또는 초록 체크). 다음 할 줄은 파란 단추 */
 .nt2-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .nt2-row { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 52px; padding: 6px 16px; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--nt2-edge), inset 0 -3px 0 var(--nt2-edge); color: var(--n-ink); text-decoration: none; font-size: var(--n-fs-body); font-weight: 700; line-height: 1.3; letter-spacing: -0.025em; transition: box-shadow 160ms var(--n-ease), background-color 160ms var(--n-ease); }
-.nt2-row__n { color: var(--n-blue); font-weight: 800; }
+.nt2-row__n { color: var(--n-blue-text); font-weight: 800; }
 .nt2-row__t { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
 .nt2-row__r { justify-self: end; white-space: nowrap; font-weight: 700; display: inline-flex; align-items: center; }
 .nt2-ok { width: 28px; height: 28px; color: var(--n-right); }
@@ -117,7 +117,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 .nt2-tile__ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--nt2-edge); flex-shrink: 0; }
 .nt2-tile__ic svg { width: 36px; height: 36px; }
 .nt2-tile__t { display: inline-flex; align-items: center; font-size: var(--n-fs-card); font-weight: 800; line-height: 1.3; letter-spacing: -0.04em; word-break: keep-all; }
-.nt2-tile__go { display: none; width: 24px; height: 24px; color: var(--n-blue); flex-shrink: 0; }
+.nt2-tile__go { display: none; width: 24px; height: 24px; color: var(--n-blue-text); flex-shrink: 0; }
 .nt2-tiles.is-one .nt2-tile { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 80px; padding: 12px 16px; }
 .nt2-tiles.is-one .nt2-tile__go { display: block; margin-left: auto; }
 .nt2-tile:active { box-shadow: inset 0 2px 0 var(--nt2-edge), var(--nt2-shadow); }
@@ -131,8 +131,8 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 .nt2-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .nt2-day { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .nt2-day__l { color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 600; line-height: 1.3; white-space: nowrap; }
-.nt2-day.is-today .nt2-day__l { color: var(--n-blue); font-weight: 800; }
-.nt2-day__b { display: grid; place-items: center; width: 100%; max-width: 44px; aspect-ratio: 1; border-radius: 12px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--nt2-edge); color: var(--n-blue); }
+.nt2-day.is-today .nt2-day__l { color: var(--n-blue-text); font-weight: 800; }
+.nt2-day__b { display: grid; place-items: center; width: 100%; max-width: 44px; aspect-ratio: 1; border-radius: 12px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--nt2-edge); color: var(--n-blue-text); }
 .nt2-day__b.is-done { background: var(--n-blue-soft); box-shadow: none; }
 .nt2-day__b.is-before { background: var(--nt2-soon); box-shadow: none; }
 .nt2-day.is-today .nt2-day__b { box-shadow: inset 0 0 0 3px var(--n-blue); }
@@ -144,7 +144,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 
 /* 폰·태블릿 차례: 리그는 맨 아래(PC 두 열은 아래에서 따로) */
 .nt2 .nt2-plan { order: 1; } .nt2 .nt2-tiles { order: 2; } .nt2 .npa-path { order: 3; } .nt2 .nt2-week { order: 4; }
-.nt2 .nt-notices { order: 5; } .nt2 .nt-fb { order: 6; } .nt2 .nt2-league { order: 7; }
+.nt2 .nt3-league { order: 5; } .nt2 .nt3-pair { order: 6; }
 @media (min-width: 600px) {
   .nt2 { gap: 20px; }
   .nt2-card, .nt2 .npa-path, .nt2 .nt-today.is-rank, .nt2 .nt-box { padding: 20px 24px 24px; }
@@ -190,3 +190,153 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt2 
 html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt2 .nt-board__name { grid-column: 1 / -1; grid-row: 2; white-space: normal; overflow-wrap: anywhere; }
 html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt2 .npa-path__top { flex-wrap: wrap; row-gap: 0; }
 html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt2 .npa-path__h { white-space: nowrap; }
+
+/* ───── FIXB(12-17): 좁은 폭·글자 크게(QADESIGN 10) ───── */
+/* 코치 추천 줄: 좁은 폰·글자 150·200%에서는 오른쪽 'N문제 시작'을 이름 아래 줄로(이름이 2~3줄로 부풀던 것) */
+@media (max-width: 380px) {
+  .nt2-row { grid-template-columns: 1.4em minmax(0, 1fr); row-gap: 2px; padding-top: 8px; padding-bottom: 8px; }
+  .nt2-row__r { grid-column: 2; justify-self: start; }
+}
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-row { grid-template-columns: 1.4em minmax(0, 1fr); row-gap: 2px; padding-top: 8px; padding-bottom: 8px; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-row__r { grid-column: 2; justify-self: start; white-space: normal; }
+/* 이번 주 요일 칸: 글자 크게면 4칸씩 두 줄(요일 글자가 서로 붙던 것), 칸 최소 폭 */
+.nt2-day { min-width: 32px; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-days { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-day__b { max-width: 52px; }
+/* 오른쪽이 체크 그림뿐인 줄(끝낸 줄)은 그대로 오른쪽에 */
+@media (max-width: 380px) { .nt2-row:has(> .nt2-row__r svg) { grid-template-columns: 1.4em minmax(0, 1fr) auto; } .nt2-row:has(> .nt2-row__r svg) > .nt2-row__r { grid-column: 3; grid-row: 1; justify-self: end; } }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-row:has(> .nt2-row__r svg) { grid-template-columns: 1.4em minmax(0, 1fr) auto; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-row:has(> .nt2-row__r svg) > .nt2-row__r { grid-column: 3; grid-row: 1; justify-self: end; }
+
+/* ───────── TODAY3 한 화면(피그마 42:2 '오늘 · 폰 · 한 화면') ─────────
+   문의하기 타일은 뺐다(문의는 내 계정). 세로 스크롤 없이 한 화면:
+   폰·태블릿·좁은 PC(한 열): 코치 추천(남는 높이를 받아 줄이 늘어남) → 내 길 → 이번 주 → 새싹 리그 한 줄(아래 시트) → 공지 | 의견 보내기 반반 한 줄.
+   PC 두 열: 왼쪽 코치 추천·내 길·의견 보내기(남은 높이를 채움) / 오른쪽 이번 주·리그(남은 높이를 채움)·공지. 두 열 아래 끝이 같은 선.
+   작은 폰(375×667·360×640)·글자 크게는 넘치면 스크롤(순서는 같다). */
+.nt2.n-page { --nt3-bottom: calc(var(--n-tabs-h) + var(--n-safe-b) + 12px); gap: 12px; min-height: 100vh; min-height: 100dvh; padding-bottom: var(--nt3-bottom); }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nt2.n-page { --nt3-bottom: 24px; } }
+.nt2 .nt-top { gap: 8px; }
+/* 한 열: 큰 순위판·공지 상자·의견 칸은 숨기고(PC 두 열에서만), 한 줄 단추로 연다 */
+.nt2 .nt2-league, .nt2 .nt-notices, .nt2 .nt-fb { display: none; }
+.nt2 .nt2-plan { flex: 1 0 auto; }
+.nt2-plan .nt2-plan__body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.nt2-plan .nt2-why { margin: -6px 0 0; }
+.nt2-rows { flex: 1 0 auto; gap: 8px; }
+.nt2-rows > li { flex: 1 0 auto; display: flex; }
+.nt2-row { flex: 1; min-height: 54px; }
+.nt2-card, .nt2 .npa-path { gap: 10px; padding: 14px 18px 16px; }
+.nt2 .npa-chips { margin-top: 0; }
+.nt2 .npa-chip { min-height: 58px; }
+.nt2-days { gap: 6px; }
+.nt2-day { gap: 4px; }
+.nt2-day__b { height: 36px; max-width: 48px; aspect-ratio: auto; border-radius: 10px; }
+.nt2-dck { width: 26px; height: 26px; }
+/* 한 줄 단추(리그 · 공지 · 의견): 카드와 같은 판, 높이 56 */
+.nt3-line { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 6px 12px 6px 18px; border: 0; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: inset 0 -3px 0 var(--nt2-edge), var(--nt2-shadow); color: var(--n-ink); font: inherit; font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.3; letter-spacing: -0.025em; text-align: left; cursor: pointer; transition: box-shadow 160ms var(--n-ease); }
+.nt3-line:active { box-shadow: inset 0 2px 0 var(--nt2-edge), var(--nt2-shadow); }
+@media (hover: hover) { .nt3-line:hover { box-shadow: inset 0 -3px 0 var(--n-blue-soft), var(--nt2-shadow); } }
+.nt3-line__h { flex: none; font-size: var(--n-fs-body); font-weight: 800; letter-spacing: -0.04em; white-space: nowrap; }
+.nt3-line__t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt3-league .nt3-line__t { color: var(--n-blue); }
+.nt3-line__t b { font-weight: 800; }
+.nt3-line__t .nt-new { display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 3px; background: var(--n-blue); }
+.nt3-line__t .nt-board__eg { margin: 0 6px 0 0; padding: 0 8px; vertical-align: 1px; }
+.nt3-line__go { flex: none; width: 22px; height: 22px; color: var(--n-blue); }
+.nt3-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.nt3-pair.is-one { grid-template-columns: minmax(0, 1fr); }
+.nt3-pair[hidden] { display: none; }
+.nt3-half { padding-left: 16px; }
+@media (min-width: 600px) {
+  .nt2.n-page { gap: 16px; }
+  .nt2-card, .nt2 .npa-path { padding: 18px 24px 20px; }
+  .nt2-row { min-height: 56px; }
+  .nt3-line { min-height: 64px; padding-inline: 24px 18px; }
+}
+/* 폰(600 미만): 그림(42:2)처럼 카드 머리·여백을 줄여 390×844 탭 막대 위에 다 들어오게. 줄 54·내 길 58·요일 36은 그대로 */
+@media (max-width: 599.98px) {
+  .nt2.n-page { gap: 10px; }
+  .nt2 .nt-top .n-head { min-height: 44px; }
+  .nt2-card, .nt2 .npa-path { gap: 8px; padding: 12px 16px 14px; }
+  .nt2-top, .nt2 .npa-path__top { min-height: 28px; }
+  .nt2 .npa-more, .nt2-swap { min-height: 28px; margin-block: 0; }
+  .nt3-line { min-height: 52px; }
+  .nt3-line__t .nt-board__eg { display: none; } /* 폭이 모자라 예시 표는 시트 안 순위판에서만(읽기 도구에는 '예시 순위') */
+  .nt3-half { padding: 6px 8px 6px 14px; gap: 4px; }
+}
+/* 한 열 + 낮은 화면(1024×768 등 옆 메뉴가 있는 좁은 PC, 가로 태블릿): 여백·줄 높이를 줄여 한 화면에 */
+@media (min-width: 600px) and (max-height: 820px) {
+  .nt2.n-page { padding-top: 24px; gap: 10px; }
+  .nt2-card, .nt2 .npa-path { gap: 8px; padding: 12px 22px 14px; }
+  .nt2-row { min-height: 48px; padding-block: 4px; }
+  .nt2 .npa-chip { min-height: 52px; }
+  .nt2-day__b { height: 34px; }
+  .nt3-line { min-height: 52px; }
+}
+/* 내 계정 진입점의 '문의에 답이 왔어요' 파란 점(폰: 제목 줄 오른쪽 단추, PC: 옆 메뉴 내 계정) */
+.n-head__me.has-answer, .n-side__me.has-answer { position: relative; }
+.nt3-acct-dot { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--n-blue); box-shadow: 0 0 0 2px var(--n-screen); pointer-events: none; }
+.n-side__me .nt3-acct-dot { top: 50%; right: 12px; margin-top: -6px; }
+
+/* PC 두 열 */
+@media (min-width: 1260px) and (orientation: landscape), (min-width: 1367px) {
+  .nt2 .nt3-league, .nt2 .nt3-pair { display: none; }
+  .nt2 .nt2-league, .nt2 .nt-notices, .nt2 .nt-fb { display: flex; }
+  .nt2 .nt-notices[hidden] { display: none; }
+  .nt2.n-page { gap: 16px; }
+  .nt2-cols { flex: 1 0 auto; align-items: stretch; }
+  .nt2-col { gap: 16px; }
+  .nt2 .nt2-plan { flex: none; }
+  .nt2-plan .nt2-plan__body, .nt2-rows, .nt2-rows > li { flex: none; }
+  /* 왼쪽: 의견 칸이 남은 높이를 채운다(글 칸이 늘어남) */
+  .nt2 .nt-fb { flex: 1 0 auto; flex-direction: column; gap: 10px; }
+  .nt2 .nt-fb .n-field { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .nt2 .nt-fb .fb-area { flex: 1 0 auto; min-height: 56px; height: 56px; resize: none; }
+  .nt2 .nt-fb .n-btn { align-self: flex-start; }
+  .nt2 .nt-fb .fb-state:empty { display: none; }
+  /* 오른쪽: 리그가 남은 높이를 채운다(여섯 줄이 같이 늘어남) */
+  .nt2 .nt2-league { flex: 1 0 auto; flex-direction: column; }
+  .nt2 .nt2-league .nt-today__act, .nt2 .nt2-league .nt-board, .nt2 .nt2-league .nt-board__rows { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .nt2 .nt2-league .nt-board__rows { gap: 6px; }
+  .nt2 .nt2-league .nt-board__row { flex: 1 0 auto; min-height: 40px; }
+  .nt2 .nt-notices { flex: none; flex-direction: column; gap: 4px; }
+  .nt2 .nt-notices .nt-notice-item:first-child { border-top: 0; }
+  .nt2 .nt-notices .nt-notice-q { min-height: 60px; padding-block: 8px; }
+}
+/* 낮은 PC(1288×720 등): 여백과 줄 높이를 줄여 한 화면에 */
+@media (min-width: 1260px) and (orientation: landscape) and (max-height: 820px), (min-width: 1367px) and (max-height: 820px) {
+  .nt2.n-page { gap: 12px; }
+  .nt2-col { gap: 12px; }
+  .nt2-card, .nt2 .npa-path, .nt2 .nt-today.is-rank, .nt2 .nt-box { padding: 14px 22px 16px; }
+  .nt2-row { min-height: 48px; padding-block: 4px; }
+  .nt2 .npa-chip { min-height: 52px; }
+  .nt2-day__b { height: 34px; }
+  .nt2 .nt2-league .nt-board__rows { gap: 4px; }
+  .nt2 .nt2-league .nt-board__row { min-height: 32px; }
+  .nt2 .nt-today.is-rank .nt-board__head { min-height: 32px; }
+  .nt2 .nt-notices .nt-notice-q { min-height: 48px; padding-block: 4px; }
+  .nt2 .nt-fb .n-btn { min-height: 48px; }
+}
+
+/* 아래 시트(리그·의견, nd.js openRead + nt3-over): 모든 폭에서 아래에서 올라온다(transform 250ms ease-out). 넓으면 가운데 560px */
+.n-over.is-read.nt3-over { align-items: flex-end; padding: calc(env(safe-area-inset-top, 0px) + 24px) 0 0; }
+.n-over.is-read.nt3-over .n-win { width: min(100%, 560px); max-height: 100%; border-radius: var(--n-r-card) var(--n-r-card) 0 0; animation: nt3-sheet-up 250ms var(--mo-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both; }
+.n-over.is-read.nt3-over.is-leaving .n-win { animation: nt3-sheet-down 170ms var(--mo-ease-in, ease-in) both; }
+@keyframes nt3-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes nt3-sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .n-over.is-read.nt3-over .n-win, .n-over.is-read.nt3-over.is-leaving .n-win { animation: none; } }
+html.mo-rm .n-over.is-read.nt3-over .n-win, html.mo-rm .n-over.is-read.nt3-over.is-leaving .n-win { animation: none !important; }
+.nt3-sheet__body { gap: 12px; padding-top: 16px; }
+.nt3-sheet .nt-fb { display: flex; flex-direction: column; gap: 12px; padding: 0; background: none; box-shadow: none; }
+.nt3-sheet .nt-fb > h2 { display: none; }
+.nt3-sheet .nt-fb .fb-area { min-height: 132px; }
+.nt3-sheet .nt3-league-in { padding: 0; background: none; box-shadow: none; transform: none; }
+.nt3-sheet .nt3-league-in .nt-board__row { min-height: 48px; }
+.nt3-sheet .nt3-league-in .nt-board__league { display: none; }
+.nt3-sheet .nt3-league-in .nt-board__head { justify-content: flex-end; min-height: 32px; }
+/* 글자 크게(150%·200%): 반반 줄은 위아래로, 한 줄 글은 말줄임 없이 줄바꿈(넘치면 스크롤) */
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt3-pair { grid-template-columns: minmax(0, 1fr); }
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt3-line { flex-wrap: wrap; padding-block: 10px; }
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt3-line__t { white-space: normal; overflow-wrap: anywhere; }
+/* 인터넷 끊김 줄: 한 화면 안에 들게 조금 낮게 */
+.nt2 .nt-notice { min-height: 52px; padding-block: 4px; }
+.nt2 .nt-notice > button { min-height: 44px; }
