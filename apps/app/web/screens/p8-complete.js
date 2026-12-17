@@ -67,7 +67,7 @@ const RANK = { low: 0, mid: 1, high: 2 };
 function saysOf(log) {
   const v = (x) => (x.re ? -1 : typeof x.score === 'number' ? x.score / 50 : RANK[x.band] ?? 9);
   return log.map((x, i) => ({ x, i })).sort((a, b) => v(a.x) - v(b.x) || a.i - b.i).slice(0, 6)
-    .map(({ x }) => ({ text: x.text, score: x.score, band: x.band, re: x.re || '' }));
+    .map(({ x }) => ({ text: x.text, score: x.score, band: x.band, re: x.re || '', tok: x.tok || '', alt: x.alt || '' }));
 }
 function result(want, from = '') {
   const cur = currentSession();
@@ -110,7 +110,10 @@ const bandChip = (s) => {
   if (typeof s.score === 'number') return `<span class="nfin-say__chip n-num"><span class="sr-only">참고 </span>${s.score}점</span>`; // SPEAKQ: 점수가 있으면 숫자
   const t = BAND_LABEL[s.band] || ''; return t ? `<span class="nfin-say__chip n-num"><span class="sr-only">참고 </span>${esc(t)}</span>` : '';
 };
-const sayRow = (s, i) => `<li class="n-playline nfin-say"><span class="nfin-say__text"><span class="nfin-say__top"><span class="n-t-card">${esc(s.text)}</span>${bandChip(s)}</span>${s.re ? `<span class="n-t-sub nfin-say__re">${esc(s.re)}</span>` : ''}</span>${playBtn(`${s.text} 본보기와 내 목소리 듣기`, `data-say="${i}"`)}</li>`;
+/* 짚은 소리 칩(메인 다듬기 12-17): 굵은 문장 아래 작은 설명 줄 대신 문장 오른쪽 칩 하나 'ㅊ→ㅈ'(대신 들린 소리를 모르면 'ㅊ').
+   긴 설명('앱에는 ‘천’의 첫소리 ㅊ이 ㅈ처럼 들렸어요')은 한 문장 뒤 화면에만, 여기서는 화면 읽기용으로만 둔다 */
+const hitChip = (s) => { const j = s.re && typeof s.tok === 'string' && s.tok.includes(':') ? s.tok.split(':')[1] : ''; const alt = String(s.alt || '').split(':').pop(); return j ? `<span class="nfin-say__hit n-num" aria-hidden="true">${esc(alt && alt !== j ? `${j}→${alt}` : j)}</span>` : ''; }; // alt 는 'o:ㅌ' 꼴로도 온다
+const sayRow = (s, i) => `<li class="n-playline nfin-say"><span class="nfin-say__text"><span class="nfin-say__top"><span class="n-t-card">${esc(s.text)}</span>${bandChip(s)}${hitChip(s)}</span>${s.re ? `<span class="sr-only">${esc(s.re)}</span>` : ''}</span>${playBtn(`${s.text} 본보기와 내 목소리 듣기`, `data-say="${i}"`)}</li>`;
 
 /* ───────── 판 끝 분석(RESULT2 12-17, 피그마 '12 AI 코치·분석 안' result-*) ─────────
    큰 숫자 9 / 12 + 지난번 · 문제별 막대 / 헷갈린 짝(ㅅ → ㅈ으로 들음 n번) · 소리 자리별 % · 코치 한 줄 · [나가기][다음 추천 하나]

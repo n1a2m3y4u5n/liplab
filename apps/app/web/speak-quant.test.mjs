@@ -26,7 +26,15 @@ assert.equal(loudQ(-30).db, -30);
 assert.equal(loudQ(-41).key, 'quiet');
 assert.equal(loudQ(-41).word, '기준보다 3dB 작아요'); // 음수 dBFS 는 보이지 않고 기준 범위(−38~−22)와의 차이만
 assert.equal(loudQ(-18).word, '기준보다 4dB 커요');
-assert.equal(loudWord(-38.4), '기준보다 1dB 작아요'); // 0.4dB 차이도 1dB 로(범위 밖인데 '0dB' 라고 하지 않게)
+assert.equal(loudWord(-38.4), '알맞아요'); // 여유 2dB 안쪽
+assert.equal(loudQ(-21.5).key, 'ok'); assert.equal(loudQ(-21.5).word, '알맞아요'); // MERGE-scorerpath: 1dB 커요 빨강이던 값
+assert.equal(loudQ(-20).key, 'ok'); assert.equal(loudQ(-19.9).key, 'loud'); // 범위 끝 −22 에서 2dB 까지는 알맞음, 넘으면 빨강
+assert.equal(loudQ(-19.5).key, 'loud'); assert.equal(loudQ(-19.5).word, '기준보다 3dB 커요'); // 2.5dB 밖 → 빨강, N 은 실제 차이 2.5 → 3
+assert.equal(loudQ(-40).key, 'ok'); assert.equal(loudQ(-40.5).key, 'quiet');
+assert.equal(pitchQ(3.4, 6).key, 'ok'); // 배율 0.57: 0.6 아래지만 ±10% 여유(0.54) 안쪽
+assert.equal(pitchQ(3, 6).key, 'flat'); // 0.5 → 여유 밖
+assert.equal(paceQ(3.0, 2, 10).key, 'ok'); // 1.5배: 1.45 넘지만 여유(1.595) 안쪽
+assert.equal(paceQ(1.3, 2, 10).key, 'ok'); assert.equal(paceQ(1.2, 2, 10).key, 'fast'); // 0.65배는 여유(0.63) 안, 0.6배는 밖
 assert.equal(loudWord(-22), '알맞아요');
 assert.equal(loudWord(null), '');
 
@@ -52,7 +60,7 @@ assert.equal(loudQ(-30, { clipped: true }).word, '너무 커서 깨졌어요');
 const p = pitchQ(3, 6);
 assert.equal(p.semi, 3); assert.equal(p.lo, 3.6); assert.equal(p.hi, 10.2); assert.equal(p.word, '조금 평평');
 assert.equal(pitchQ(6, 6).key, 'ok');
-assert.equal(pitchQ(11, 6).key, 'wide');
+assert.equal(pitchQ(11, 6).key, 'ok'); assert.equal(pitchQ(12, 6).key, 'wide'); // 1.83배는 여유(1.87) 안, 2배는 밖
 assert.equal(pitchQ(null, 6), null);
 assert.equal(pitchQ(3, 0), null);
 
