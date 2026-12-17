@@ -21,3 +21,11 @@ const rec = dayCounts().get(k);
 assert.equal(rec.q, 8, `문항 수는 첫 시도 8개(재시험 6줄 빼고): ${rec.q}`);
 assert.equal(rec.ok, 2, `맞힌 수는 첫 시도 2개: ${rec.ok}`);
 console.log('ok   기록 탭 집계: 오늘 문항 8개 중 2개(판 끝 화면과 같음)\n\n모두 통과');
+
+// 이번 주: 목소리 공 한 판만 한 날도 연습한 날(QADATA)
+{
+  const { logRound } = await import('./curriculum.js'); const { applyLearning, resetLearning } = await import('./learn-store.js'); const { USER } = await import('./data.js');
+  resetLearning(); logRound({ k: 'ball', s: 1 }); applyLearning();
+  assert.equal(USER.week.find((x) => x.today).state, 'done'); assert.equal(USER.weekDays, 1);
+  console.log('ok   이번 주: 놀이·목소리 공 판만 한 날도 체크');
+}
