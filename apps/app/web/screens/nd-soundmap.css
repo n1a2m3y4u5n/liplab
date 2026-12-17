@@ -120,7 +120,7 @@
   .sm-groups.is-lips { gap: 32px 24px; }
   .sm-groups.is-lips .sm-group__mini { display: none; }
   .sm-groups.is-lips .sm-group__name { font-size: calc(17px * var(--n-ts)); white-space: nowrap; }
-  .sm-group__mouth { display: block; width: 80px; height: 64px; margin-bottom: 20px; }
+  .sm-group__mouth { display: block; width: 80px; max-width: 100%; height: 64px; margin-bottom: 20px; }
   .sm-panel { display: block; }
   .sm-detail { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "top sound" "stats stats"; align-items: center; padding: 36px 32px; }
   .sm-detail__top { grid-area: top; justify-content: flex-start; }
@@ -134,7 +134,7 @@
   .sm-detail { grid-template-columns: auto minmax(0, 1fr) minmax(0, 340px); grid-template-areas: "top sound stats"; padding: 36px 44px; gap: 24px 48px; }
 }
 /* 글자를 크게 하면(150·200%) 묶음을 위아래로 쌓고, 칸은 다섯 줄로 */
-html[data-text-scale="150"] .sm-groups, html[data-text-scale="200"] .sm-groups { display: flex; flex-direction: column; gap: 24px; }
+html[data-text-scale="150"] .sm-groups, html[data-text-scale="200"] .sm-groups { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
 html[data-text-scale="150"] .sm-groups.is-lips, html[data-text-scale="200"] .sm-groups.is-lips { flex-direction: column; }
 html[data-text-scale="150"] .sm-group__cells, html[data-text-scale="200"] .sm-group__cells { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 html[data-text-scale="150"] .sm-groups.is-lips .sm-group, html[data-text-scale="200"] .sm-groups.is-lips .sm-group { flex: none; }

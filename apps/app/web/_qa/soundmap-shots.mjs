@@ -55,6 +55,7 @@ async function open(w) {
 }
 const go = async (page, route) => {
   await page.goto(`${BASE}/?nol=1&qa=1#${route}`, { waitUntil: 'load' });
+  await page.reload({ waitUntil: 'load' }); // 해시만 바뀌면 새로 읽히지 않아 심은 기록이 앱 기억(learn-store)에 안 들어간다
   await page.waitForTimeout(1400);
   await page.waitForSelector('.loading-overlay--gate', { state: 'detached', timeout: 90000 }).catch(() => {});
   await page.waitForTimeout(300);
