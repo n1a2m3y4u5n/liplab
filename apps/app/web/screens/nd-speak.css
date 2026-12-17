@@ -40,7 +40,25 @@
 .nspk-hear.is-playing { box-shadow: inset 0 0 0 3px var(--n-blue); }
 @media (hover: hover) { .nspk-hear:hover { background: var(--n-card); } }
 .nspk-re { text-decoration: underline 3px var(--n-blue); text-underline-offset: 8px; }
-.nspk-re-msg { flex-basis: 100%; text-align: right; }
+/* 말한 뒤 아래 칸(FEEDAUD): '참고' 표 + 어느 글자·어느 소리 한 줄, 그 부분 내 소리·본보기·입 모양 단추, 크기·빠르기 */
+.nspk-fb { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--n-r-answer); background: var(--n-card); color: var(--n-ink); }
+.nspk-fb[hidden] { display: none; }
+.nspk-fb__line { margin: 0; overflow-wrap: anywhere; }
+.nspk-fb__tag { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: var(--n-r-btn); background: var(--n-screen); color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.6; vertical-align: 1px; }
+.nspk-fb__meta { margin: 0; color: var(--n-ink-sub); }
+.nspk-fb__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.nspk-fb__btn { min-height: 48px; padding: 6px 14px; font-size: var(--n-fs-sub); }
+.nspk-fb__btn .n-round__stop, .nspk-fb__btn.is-playing .n-round__go { display: none; }
+.nspk-fb__btn.is-playing .n-round__stop { display: block; }
+.nspk-fb__btn.is-playing { box-shadow: inset 0 0 0 3px var(--n-blue); }
+/* 휴대폰: 단추 셋을 한 줄에(낱말 이름은 접근성 이름에만), 크기 줄은 아래 칸 한 줄이 대신한다 */
+@media (max-width: 599.98px) {
+  .nspk-fb { padding: 10px 12px; }
+  .nspk-fb__btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+  .nspk-fb__btn { padding: 6px 8px; gap: 6px; white-space: nowrap; }
+  .nspk-fb__q { display: none; }
+  .nspk:has(.nspk-fb:not([hidden])) .nspk-vol { display: none; }
+}
 .nspk-score { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 12px; min-width: 0; }
 .nspk-score.is-note { flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left; }
 .nspk-note { color: var(--n-ink); overflow-wrap: anywhere; }
@@ -91,6 +109,7 @@
 .nfin-words > span { color: var(--n-ink); }
 .nfin-words > span.is-now::after { left: 0; width: 100%; margin-left: 0; bottom: -4px; }
 .nfin-say__text { display: flex; flex-direction: column; min-width: 0; padding: 12px 0; }
+.nfin-say__re { color: var(--n-ink); overflow-wrap: anywhere; }
 .nfin .n-choose { flex: 1; } /* 휴대폰·태블릿에서 단추가 화면 맨 아래에 오게 */
 @media (min-width: 600px) { .nfin .n-done__big { gap: 16px; } }
 

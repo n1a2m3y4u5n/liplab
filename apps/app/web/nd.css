@@ -691,3 +691,19 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-brand-chip.is-kakao { --nb-bg: #FEE500; }
 .n-brand-chip.is-naver { --nb-bg: #03C75A; }
 .n-brand-chip.is-google { --nb-bg: #FFFFFF; --nb-line: #DADCE0; }
+
+/* 독화 피드백: 틀린 직후 한 줄(n-miss) · 끝 결과의 틀린 목록(nmiss-) */
+.n-miss { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.n-miss[hidden] { display: none; }
+.n-miss__t { min-width: 0; overflow-wrap: anywhere; }
+.n-miss__again { min-height: 48px; padding-inline: 20px; }
+.nmiss-row { min-height: 64px; }
+.nmiss-row__t { min-width: 0; overflow-wrap: anywhere; }
+.nmiss-row__t.is-long { padding: 10px 0; }
+.nmiss-row__t.is-long > span { display: block; }
+.nmiss-row__t.is-long .nmiss-row__dot { display: none; }
+.nmiss-h { margin-top: 24px; }
+.nmiss-tally { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.nmiss-rest { margin-top: 8px; }
+.nmiss-review { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; }
+.nmiss-review > .n-btn { min-height: 48px; }

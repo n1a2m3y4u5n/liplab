@@ -1,6 +1,6 @@
 // P3 · 입 모양 문제 (피그마 '연습' 페이지)
 // 소리 없이 입 모양만 보고 낱말 넷 중 하나를 고른다 → 맞았어요/틀렸어요만 보이고 바로 다음 문제.
-import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer, esc } from '../nd.js';
+import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer, nMiss, showMiss, hideMiss, esc } from '../nd.js';
 import { nFacePlayer, bindFace, faceCam, getHint, faceSpeed } from '../nd-face.js';
 import { getAutoplayEnabled, getSavedSoundOn } from '../components.js';
 import { haptic } from '../motion.js';
@@ -32,6 +32,7 @@ export function render() {
       <div class="n-topbar">${nQuit({ href: '#/practice' })}${nProgress({ value: 1, max: TOTAL, id: 'np-progress' })}</div>
       <h1 class="n-stage__q n-t-title">어떤 낱말일까요?</h1>
       <p class="np-hint n-t-body n-c-sub" id="np-hint"${getHint() ? '' : ' hidden'}>${esc(it.hint)}</p>
+      ${nMiss({ id: 'np-miss' })}
       <div class="n-stage__mid">${nFacePlayer({ id: 'np-face' })}</div>
     </section>
     <section class="n-choose">${answers(it)}</section>
@@ -45,6 +46,7 @@ export function mount(root, ctx) {
   const screen = root.querySelector('.np-lips');
   const gear = root.querySelector('.n-gear');
   const hint = root.querySelector('#np-hint');
+  const miss = root.querySelector('#np-miss');
   let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let hold = () => {}; let step = () => {};
   const face = bindFace(root.querySelector('#np-face'), { text: () => ITEMS[idx].answer, sound: () => getSavedSoundOn(false), settings: false });
   const offReport = mountReportCorner(root, () => ({ kind: 'lips', id: questionId('lips', ITEMS[idx].answer) })); // 구석 '이 문제 알리기'
@@ -56,7 +58,7 @@ export function mount(root, ctx) {
     judged = false; t0 = Date.now();
     setNProgress(root.querySelector('#np-progress'), idx + 1, TOTAL);
     root.querySelector('#np-say').textContent = idx > 0 ? `${TOTAL}문제 중 ${idx + 1}번째예요` : '';
-    hint.textContent = it.hint;
+    hint.textContent = it.hint; hideMiss(miss);
     box().outerHTML = answers(it);
     face.stop(); face.setText(it.answer);
     if (auto && getAutoplayEnabled() && face.isReady()) timer = setTimeout(face.play, 250);
@@ -75,12 +77,15 @@ export function mount(root, ctx) {
     logAttempt({ kind: 'lips', item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(faceSpeed()) || 1, ...(getHint() ? { hint: true } : {}) } });
     tiles().forEach((x) => { x.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');
-    if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal');
+    if (!ok) { markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal'); showMiss(miss, it.answer, picked); }
     haptic(ok ? 'ok' : 'err');
     root.querySelector('#np-say').textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.answer}. 다음 문제 단추를 누르면 넘어가요`;
     hold = afterAnswer({ ok, host: root.querySelector('.n-choose'), next });
   };
-  const onClick = (e) => judge(e.target.closest('.n-answer'));
+  const onClick = (e) => {
+    if (e.target.closest('[data-miss-again]')) { face.play(); return; } // 틀린 뒤 '다시 보기': 이 문제 얼굴을 처음부터 한 번 더
+    judge(e.target.closest('.n-answer'));
+  };
   const onGear = () => openLipSettings({
     anchor: gear, hint: true,
     onCam: (v) => { showCam(screen, v); face.setCamera(v); },

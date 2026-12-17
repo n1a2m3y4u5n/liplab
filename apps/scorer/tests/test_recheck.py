@@ -42,8 +42,10 @@ def test_signal_is_empty_above_threshold_and_has_no_score_when_low():
     assert recheck.recheck(a, s, toks, text, phones, high) == []
     low = dataclasses.replace(p, tau=-1e9)
     out = recheck.recheck(a, s, toks, text, phones, low)
-    assert len(out) == 1 and set(out[0]) == {"syllable", "token", "t0", "t1"}
+    assert len(out) == 1 and set(out[0]) == {"syllable", "token", "alt", "t0", "t1"}
     assert 0 <= out[0]["syllable"] < 7 and out[0]["token"] in toks
+    # 대신 들린 소리: 같은 종류(첫소리·모음·받침)의 다른 소리
+    assert out[0]["alt"] != out[0]["token"] and out[0]["alt"].split(":")[0] == out[0]["token"].split(":")[0]
     assert "score" not in str(out).lower()
 
 

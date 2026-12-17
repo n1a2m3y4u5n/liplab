@@ -1,15 +1,15 @@
 // G1 · 입모양 퀴즈 (피그마 '놀이' 83:1546 시작 · 54:8229 문제 · 85:17612 끝)
 // 60초 동안 소리 없이 입 모양만 보고 맞힌다. 세 번 이어서 맞히면 3초가 늘어난다.
-import { nButton, appear, esc } from '../nd.js';
+import { nButton, appear, nMissRows, nMissTally, missTally, esc } from '../nd.js';
 import { faceSpeed, getHint } from '../nd-face.js';
 import { haptic } from '../motion.js';
 import { SPEED_QUIZ_ITEMS } from './play-gm1-data.js';
-import { getBest, setBest } from './play-gm1-shared.js';
+import { getBest, setBest, saveWordToCards } from './play-gm1-shared.js';
 import { lipHint } from '../lip-hint.js';
 import { stageFor, stageTag, quizStageOfBand, logRound } from '../curriculum.js';
 import {
   QUIZ_ART, nTicks, nRules, nBest, playStart, playDone, nWords, bindWords, nScoreBars,
-  openPlaySettings, runLipQuiz, withRo,
+  openPlaySettings, runLipQuiz,
 } from './nd-play-parts.js';
 
 export const nd = true;
@@ -46,18 +46,24 @@ export function mount(root, ctx) {
   const stage = stageFor(ctx, 'quiz');
   const pool = SPEED_QUIZ_ITEMS.filter((x) => quizStageOfBand(x.b) === stage);
 
-  const showResult = ({ score, missed, hits }) => {
+  const showResult = ({ score, missed, hits, wrongs = [] }) => {
     const prev = getBest('quiz', 0); const isNew = score > 0 && setBest('quiz', score);
     const clean = score > 0 && !missed.length;
     if (score + missed.length > 0) logRound({ k: 'quiz', s: stage, n: score + missed.length, ok: score });
     const title = isNew ? '새 최고 기록이에요!' : clean ? '하나도 안 틀렸어요!' : score >= 10 ? '입모양을 정말 잘 읽었어요!' : score > 0 ? '끝까지 집중했어요!' : '천천히 감을 잡았어요';
-    const rows = missed.length ? missed.slice(0, 3).map((m) => ({ text: m.w, note: `${withRo(m.picked)} 골랐어요` })) : hits.slice(0, 3).map((w) => ({ text: w }));
+    const rows = missed.length ? [] : hits.slice(0, 3).map((w) => ({ text: w }));
+    const misses = wrongs.length ? wrongs : missed.map((m) => ({ answer: m.w, picked: m.picked }));
+    const tally = missTally(misses);
+    // 틀린 것마다 정답 · 내 답과 입 모양 비교, 두 번 넘게 헷갈린 짝 요약, 예전처럼 틀린 낱말을 카드에 담는 단추(한 번에)
+    const words = [...new Set(misses.map((m) => m.answer))];
+    const saveAll = words.length ? `<div class="nmiss-review">${nButton({ label: `틀린 낱말 ${words.length}개 카드에 담기`, kind: 'white', id: 'gq-save-all', attrs: { 'data-words': JSON.stringify(words) } })}</div>` : '';
+    const wrongHtml = misses.length ? `${nMissRows(misses)}${tally.some((t) => t.n > 1) ? nMissTally(tally) : ''}${saveAll}` : '';
     slot.innerHTML = playDone({
       title, big: score ? `${score}개` : '', unit: score ? '맞혔어요' : '',
       best: prev ? `${isNew ? '지난' : '내'} 최고 기록 ${prev}개` : '', bestShort: prev && isNew ? `지난 최고 ${prev}개` : '',
       art: nScoreBars({ score, best: prev, prev: isNew ? prev : 0 }),
-      sideTitle: rows.length ? (missed.length ? '어려웠던 낱말' : '이번에 맞힌 낱말') : '',
-      side: rows.length ? nWords(rows, { kind: '독화 퀴즈' }) : '',
+      sideTitle: wrongHtml ? '틀린 낱말' : rows.length ? '이번에 맞힌 낱말' : '',
+      side: wrongHtml || (rows.length ? nWords(rows, { kind: '독화 퀴즈' }) : ''),
       actions: [{ label: '한 판 더 하기', id: 'gq-retry' }, { label: '나가기', href: EXIT }],
     });
     window.scrollTo(0, 0);
@@ -71,7 +77,15 @@ export function mount(root, ctx) {
       settings: (gear, hooks) => openPlaySettings(gear, { hint: true, ...hooks }), onDone: showResult,
     });
   };
-  const onClick = (e) => { if (e.target.closest('#gq-start, #gq-retry')) { haptic('select'); startPlay(); } };
+  const onClick = (e) => {
+    if (e.target.closest('#gq-start, #gq-retry')) { haptic('select'); startPlay(); return; }
+    const all = e.target.closest('#gq-save-all');
+    if (all && !all.disabled) {
+      let words = []; try { words = JSON.parse(all.dataset.words || '[]'); } catch { /* 없음 */ }
+      words.forEach((w) => saveWordToCards(w, '독화 퀴즈'));
+      haptic('ok'); all.querySelector('span').textContent = '카드에 담았어요'; all.disabled = true;
+    }
+  };
   slot.addEventListener('click', onClick);
   const unbind = bindWords(slot);
   return () => { stop?.(); unbind(); slot.removeEventListener('click', onClick); };
