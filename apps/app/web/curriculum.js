@@ -711,13 +711,15 @@ export function listenLessons(n) {
   return STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === n).map((p, i) => ({ p, no: `${n}-${i + 1}`, label: `${n}-${i + 1} ${p.set.slice(0, 3).join('·')}` }));
 }
 /**
- * 듣기 n단계 '틀린 것만' 문항: 최근 30일 그 단계에서 틀렸고 그 뒤로 다시 맞히지 않은 문항(짝 자료의 실제 문항만, 지어내지 않음).
+ * 듣기 n단계 '틀린 것만' 문항: 최근 30일 그 단계에서 틀렸고 그 뒤로 다시 맞히지 않은 문항(③ 소리만 다시에서 맞힌 것도 맞힘으로 침)(짝 자료의 실제 문항만, 지어내지 않음).
  * 돌려주는 값: [{...문항, pid, chip}] (없으면 빈 목록)
  */
 export function wrongItems(n, { events = readEvents(), now = Date.now(), max = 8 } = {}) {
   const since = now - RULE.recentDays * DAY; const last = new Map();
   for (const e of events) {
-    if (!isListenEv(e) || e.t < since || listenStageOfEvent(e) !== n) continue;
+    // ③ 소리만 다시에서 맞힌 기록(retest·of)도 '다시 맞힘'으로 본다(통과 집계 isListenEv 는 그대로 첫 시도만)
+    const retestOk = (e.kind === 'listen' || e.kind === 'review') && e.pid && (e.retest || e.of) && e.ok;
+    if ((!isListenEv(e) && !retestOk) || e.t < since || listenStageOfEvent(e) !== n) continue;
     last.set(`${e.pid}|${e.item}`, { ok: !!e.ok, t: e.t, pid: e.pid, item: e.item });
   }
   const out = [];

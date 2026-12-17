@@ -1,6 +1,6 @@
 // 오늘 탭 '코치 추천' 카드에 보일 값(TODAY2). 고르는 규칙은 curriculum.js todayPlan 그대로, 여기서는
 // 줄 이름·오른쪽 글(4문제·3문장)·오늘 끝냈는지·한 줄 이유(실제 기록에서 나온 말만)·바꾸기(순서 돌리기)를 만든다.
-import { todayPlan, mapOf, confusedOf, roParticle, RULE } from './curriculum.js';
+import { todayPlan, mapOf, confusedOf, roParticle, RULE, wrongItems } from './curriculum.js';
 
 const DAY = 86_400_000;
 const EVENTS_KEY = 'liplab.r5.learn.v1';
@@ -68,6 +68,8 @@ export function whyOf(item, { map, events, now }) {
     const ts = confusedTimes(item.stage, heard, as, events, now);
     return `${whenWord(ts.length ? ts : [now], now)} ${heard}${eul(heard)} ${as}${roParticle(as)} ${times(n)} 들어서 이 짝을 골랐어요`;
   }
+  if (item.why === 'wrong') return `${item.stage}단계에서 최근 틀린 소리가 있어서 이 칸을 골랐어요`; // 짝 기록이 없는 틀림
+  if (item.why === 'wrongOnly') return `${item.stage}단계에서 아직 못 맞힌 문제 ${item.wrongN}개를 먼저 골랐어요`;
   if (item.why === 'now' || item.why === 'next') {
     const all = map.rows.find((r) => r.n === item.stage)?.cells.every((x) => x.status !== 'open' || x.state === 'passed');
     if (item.why === 'next' && all) return '지금 단계를 다 통과해서 복습으로 골랐어요';
@@ -113,6 +115,15 @@ export function planCard(state = {}) {
     }
     return { id: p.id, href: p.href, name, why: p.why, stage: p.stage, confused, left: leftOf(cell), done: doneToday(cell, now) };
   });
+  // POLISH1: 지금 단계 칸이 '곧 열려요'라 다음 단계 칸으로 건너뛸 때 — 지금 단계에 아직 못 맞힌 문제(틀린 것만)가 있으면 그걸 먼저,
+  // 그래도 남는 다음 단계 줄은 이름 앞에 '다음 단계 ·' 를 붙여 왜 건너뛰었는지 보이게 한다
+  const cur = map.curRow;
+  const jump = items.findIndex((x) => x.stage > cur);
+  if (jump >= 0) {
+    let wrongN = 0; try { wrongN = wrongItems(cur, { events, now }).length; } catch { wrongN = 0; }
+    if (wrongN > 0) items.splice(jump, 1, { id: `wrong.s${cur}`, href: `#/practice/listen?wrong=${cur}`, name: `${cur}단계 틀린 것만`, why: 'wrongOnly', stage: cur, wrongN, confused: null, left: `${wrongN}문제`, done: false });
+  }
+  for (const x of items) if (x.stage > cur) x.name = `다음 단계 · ${x.name}`;
   const rot = items.length ? (state.rot ?? readRot(now)) % items.length : 0;
   const order = [...items.slice(rot), ...items.slice(0, rot)];
   const nextIdx = order.findIndex((x) => !x.done);

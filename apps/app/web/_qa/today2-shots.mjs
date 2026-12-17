@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg('base', 'http://127.0.0.1:5196');
 const OUT = arg('out', 'D:/work/liplab-app-builds/polish-shots/today2');
-const WS = arg('w', '390,834,1440').split(',').map(Number);
+const WS = arg('w', '390,834,1440').split(','); // '1288x720' 처럼 높이도 줄 수 있음(POLISH1)
 const ONLY = arg('only', '');
 const SEED = arg('seed', 'demo');
 const TAG = arg('tag', '');
@@ -18,7 +18,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const ROUTES = [
   ['today', '/today'], ['today-offline', '/today?state=offline'],
 ].filter(([k]) => !ONLY || ONLY.split(',').includes(k));
-const H = { 390: 844, 375: 667, 360: 780, 834: 1194, 1024: 768, 1280: 800, 1440: 900 };
+const H = { 1920: 1080, 1366: 768, 390: 844, 375: 667, 360: 780, 834: 1194, 1024: 768, 1280: 800, 1440: 900 };
 const SESSION = { user: { id: 'qa', displayName: '윤수', email: 'qa@example.test', emailVerified: true, providers: ['naver'] }, session: { id: 's' }, csrfToken: 'x' };
 const STUB_SR = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable'; };
 
@@ -48,13 +48,15 @@ function seed({ kind, scale, today: TODAY, coach }) {
 }
 
 const browser = await chromium.launch({ args: ['--mute-audio'] });
-for (const w of WS) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: H[w] || 900 }, locale: 'ko-KR', deviceScaleFactor: 1, hasTouch: w < 1024 });
+for (const ws of WS) {
+  const [w, hh] = ws.split('x').map(Number); const tagH = hh ? `x${hh}` : '';
+  const ctx = await browser.newContext({ viewport: { width: w, height: hh || H[w] || 900 }, locale: 'ko-KR', deviceScaleFactor: 1, hasTouch: w < 1024 });
   await ctx.addInitScript(STUB_SR);
   await ctx.addInitScript(seed, { kind: SEED, scale: SCALE, today: arg('today', '1') === '1', coach: arg('coach', '') === '1' });
   await ctx.route('**/api/**', (route) => {
     const u = route.request().url(); const j = (o, s = 200) => route.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });
     if (/\/auth\/(session|demo)/.test(u)) return j(SESSION);
+    if (/\/notices/.test(u) && arg('notices', '1') === '1') return j({ items: [{ id: 'n1', number: 2, title: '새 단계 지도가 생겼어요', body: '내 길 지도에서 단계를 볼 수 있어요.', publishedAt: new Date(Date.now() - 3600e3).toISOString() }, { id: 'n2', number: 1, title: '립랩 베타를 시작해요', body: '고마워요.', publishedAt: new Date(Date.now() - 3 * 864e5).toISOString() }] });
     return route.request().method() === 'GET' ? j({ detail: 'none' }, 404) : j({ ok: true });
   });
   const page = await ctx.newPage();
@@ -67,7 +69,7 @@ for (const w of WS) {
     await page.waitForTimeout(1300);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (over > 0) logs.push(`${k} 가로 넘침 ${over}px`);
-    await page.screenshot({ path: `${OUT}/${k}${TAG}-${w}${SCALE !== '100' ? `-x${SCALE}` : ''}.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/${k}${TAG}-${w}${tagH}${SCALE !== '100' ? `-x${SCALE}` : ''}.png`, fullPage: true });
   }
   if (logs.length) console.log(w, logs.join('\n'));
   await ctx.close();

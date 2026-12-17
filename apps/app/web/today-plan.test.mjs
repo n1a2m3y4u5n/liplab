@@ -67,6 +67,20 @@ check('새로 끝낸 줄·오늘 칸은 한 번만 팝', () => {
   const x = newlyDone(['a'], true, NOW); assert.deepEqual(x.ids, ['a']); assert.equal(x.week, true);
   const y = newlyDone(['a', 'b'], true, NOW); assert.deepEqual(y.ids, ['b']); assert.equal(y.week, false);
 });
+check('다음 단계로 건너뛴 줄은 「다음 단계 ·」 이름, 지금 단계에 틀린 것이 있으면 그것 먼저', () => {
+  const p0 = C.listenLessons(3)[0].p; const it = p0.items[0].answer;
+  const plain = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const cur = plain.map.curRow;
+  for (const x of plain.items) { if (x.stage > cur) assert.match(x.name, /^다음 단계 · \d단계 /); else assert.doesNotMatch(x.name, /^다음 단계/); }
+  assert.ok(plain.items.some((x) => x.stage > cur), '지금 단계 ④가 곧 열려요라 다음 단계 줄이 있어야 함');
+  const events = [{ t: NOW - DAY, kind: 'listen', pid: p0.id, item: it, ok: false, n: 2 }];
+  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const w = c.items.find((x) => x.why === 'wrongOnly');
+  assert.ok(w); assert.equal(w.name, `${cur}단계 틀린 것만`); assert.equal(w.href, `#/practice/listen?wrong=${cur}`); assert.equal(w.left, '1문제');
+  assert.equal(c.items.length, 3);
+  assert.ok(c.items.filter((x) => x.stage > cur).length < plain.items.filter((x) => x.stage > cur).length);
+  assert.ok(c.why.length > 0);
+});
 check('통과 규칙(RULE)은 그대로', () => assert.deepEqual([C.RULE.passN, C.RULE.passAcc, C.RULE.passDays], [12, 0.85, 2]));
 
 if (failed) { console.log(`\n${failed}개 실패`); process.exit(1); }

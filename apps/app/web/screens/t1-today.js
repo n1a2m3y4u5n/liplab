@@ -205,11 +205,11 @@ function body(state) {
     <div class="nt2-cols">
       <div class="nt2-col nt2-col--a">
         ${planCardHtml()}
+        ${tilesHtml()}
         ${pathHtml()}
-        ${weekHtml(state)}
       </div>
       <div class="nt2-col nt2-col--b">
-        ${tilesHtml()}
+        ${weekHtml(state)}
         <section class="n-card nt-today is-rank nt2-league" aria-label="이번 주 랭킹전">
           <div class="nt-today__act">${rankRow(state)}</div>
         </section>
@@ -235,7 +235,9 @@ function todayMotion(root, { rows = true } = {}) {
     const ok = list.find((a) => a.dataset.plan === id)?.querySelector('.nt2-ok');
     ok?.animate?.(POP, { duration: 320, delay: after, easing: EASE, fill: 'backwards' });
   }
-  if (pops.week) root.querySelector('.nt2-day.is-today .nt2-dck')?.animate?.(POP, { duration: 320, delay: after + 80, easing: EASE, fill: 'backwards' });
+  // 이번 주 오늘 칸: 추천 줄을 기다리지 않고 바로 팝(POLISH1). 예전엔 줄 등장 뒤(약 470ms)까지 체크가 투명하게 숨어 있어
+  // 그 사이에 보면 '오늘 칸 체크가 빠진' 것처럼 보였다(기록·이번 주 계산은 맞음)
+  if (pops.week) root.querySelector('.nt2-day.is-today .nt2-dck')?.animate?.(POP, { duration: 320, delay: 40, easing: EASE, fill: 'backwards' });
 }
 
 function stateOf(ctx) {
@@ -352,9 +354,24 @@ export function mount(root, ctx) {
   }
   root.addEventListener('click', onClick);
   try { todayMotion(root); } catch { /* 모션 없이 계속 */ }
+  // PC 두 열(POLISH1, 피그마 13:60): 의견 보내기는 기본 오른쪽 열 맨 아래. 두 열 높이 차가 커서 왼쪽으로 옮기면 더 고르면 왼쪽 열 맨 아래로.
+  // 폰·태블릿은 한 줄(order)이라 늘 오른쪽 열 자리 그대로. 공지·순위판이 늦게 와 높이가 바뀌어도 다시 맞춘다
+  const balance = () => {
+    const cols = root.querySelector('.nt2-cols'); const a = root.querySelector('.nt2-col--a'); const b = root.querySelector('.nt2-col--b'); const fb = root.querySelector('.nt-fb');
+    if (!cols || !a || !b || !fb) return;
+    if (getComputedStyle(cols).display !== 'grid') { if (fb.parentElement !== b) b.append(fb); return; }
+    const g = parseFloat(getComputedStyle(a).rowGap) || 16; const f = fb.offsetHeight + g;
+    const ha = a.offsetHeight - (fb.parentElement === a ? f : 0); const hb = b.offsetHeight - (fb.parentElement === b ? f : 0);
+    const to = Math.abs(ha + f - hb) + 8 < Math.abs(hb + f - ha) ? a : b;
+    if (fb.parentElement !== to) to.append(fb);
+  };
+  let ro = null;
+  try { ro = new ResizeObserver(() => balance()); ro.observe(root); } catch { /* 옛 브라우저: 처음 한 번만 */ }
+  balance();
   window.addEventListener('online', redraw);
   window.addEventListener('offline', redraw);
   return () => {
+    ro?.disconnect();
     offFeedback();
     window.removeEventListener(RANK_EVENT, paintRank);
     root.removeEventListener('click', onClick);

@@ -343,6 +343,24 @@ check('틀린 것만: 최근 틀렸고 그 뒤 다시 맞히지 않은 실제 �
   assert.equal(w.length, a === b ? 0 : 1); if (a !== b) { assert.equal(w[0].answer, a); assert.equal(w[0].pid, p.id); }
   assert.deepEqual(C.wrongItems(2, { events, now: NOW }), []);
 });
+check('틀린 것만: ③ 소리만 다시에서 맞힌 문항은 빠지고, 통과 집계는 첫 시도만', () => {
+  const p = C.listenLessons(3)[0].p; const a = p.items[0].answer; const b = p.items[1]?.answer;
+  assert.ok(b && a !== b);
+  const first = (item, t) => ({ kind: 'listen', pid: p.id, item, ok: false, n: 2, t });
+  const events = [first(a, NOW - 2 * DAY), first(b, NOW - 2 * DAY + 1000),
+    { kind: 'listen', pid: p.id, item: a, ok: true, retest: true, hint: 1, of: NOW - 2 * DAY, t: NOW - 2 * DAY + 5000 },
+    { kind: 'listen', pid: p.id, item: b, ok: false, retest: true, hint: 1, of: NOW - 2 * DAY + 1000, t: NOW - 2 * DAY + 6000 }];
+  const w = C.wrongItems(3, { events, now: NOW });
+  assert.deepEqual(w.map((x) => x.answer), [b]);
+  // ③ 맞힘 기록이 extra 로 retest 가 덮여도(of 만 남음) 빠진다
+  const ev2 = events.map((e) => (e.retest ? { ...e, retest: undefined } : e));
+  assert.deepEqual(C.wrongItems(3, { events: ev2, now: NOW }).map((x) => x.answer), [b]);
+  // 헷갈린 짝·통과 집계는 첫 시도만: ③ 맞힘이 있어도 맞힌 비율이 오르지 않는다
+  const only = events.filter((e) => !e.retest);
+  const st1 = M(events).cells.find((x) => x.n === 3 && x.c === 1).stat;
+  const st0 = M(only).cells.find((x) => x.n === 3 && x.c === 1).stat;
+  assert.deepEqual(st1, st0);
+});
 check('통과까지 한 줄은 지도 칸 기준·실제 규칙 숫자', () => {
   const m = M(ev('L3-4', 9, 1, { mix: true, days: 1 }));
   assert.equal(C.passLine(m.cells.find((x) => x.id === 's3.listen-only')), '3단계 ③ 소리만 듣기 통과까지 3문제·1일 더 남았어요');
