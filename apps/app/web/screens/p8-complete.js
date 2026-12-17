@@ -4,7 +4,7 @@
 // 숫자와 목록은 방금 마친 회차(learn-store)에서 온다. 마친 회차가 없을 때(주소로 바로 열었을 때)만 피그마의 예시를 보여 준다.
 import { nDone, nBars, nIcon, nEmpty, nButton, nQuit, nMissRows, esc } from '../nd.js';
 import { currentSession, finishSession, pastSessions } from '../learn-store.js';
-import { confusions, slotStats, sessionKey, lastOk, coachOf, eulo } from '../result-stats.js';
+import { confusions, slotStats, sessionKey, lastOk, coachOf, eulo, firstTries } from '../result-stats.js';
 import { stageOfUnit, stageHref } from '../curriculum.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
 import { haptic, countUp } from '../motion.js';
@@ -68,7 +68,7 @@ function result(want, from = '') {
   const cur = currentSession();
   // 듣기 ③ 소리만 다시(LISTENHINT logRetest)는 cur.trials 에 retest:true 로 한 줄 더 쌓인다(서버 연습 기록용).
   // 판 끝 숫자·헷갈린 짝·자리별 비율은 첫 시도만 세야 문항 수(n)와 맞으므로 여기서 뺀다
-  const live = cur && cur.n > 0 ? { kind: cur.kind, n: cur.n, ok: cur.ok, trials: cur.trials.filter((t) => !t.retest), sid: cur.sid } : null;
+  const live = cur && cur.n > 0 ? { kind: cur.kind, n: cur.n, ok: cur.ok, trials: firstTries(cur.trials), sid: cur.sid } : null;
   if (live && live.kind !== 'speak') cur.key = keyOf(live.trials, from); // 회차 기록에 같은 판 열쇠를 같이 남긴다(다음 판의 '지난번')
   finishSession(want);
   if (live) {

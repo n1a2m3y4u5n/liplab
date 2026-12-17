@@ -24,6 +24,12 @@ export const eulOf = (x) => {
   const j = split(last); return j && j[2] ? '을' : '를';
 };
 
+/** 낱말 뒤 '이·가'(받침 있으면 이): 모음이, 첫소리가, 끝소리가 */
+export const iga = (x) => { const s = String(x || ''); const j = split(s[s.length - 1]); return j && j[2] ? '이' : '가'; };
+/** 판 끝 숫자·헷갈린 짝·자리별 비율·지난번은 첫 시도만 센다. 듣기 ③ 소리만 다시(LISTENHINT logRetest)는
+    cur.trials 에 retest:true 로 한 줄 더 쌓이지만(서버 연습 기록용) 여기서는 뺀다 */
+export const firstTries = (trials) => (trials || []).filter((t) => t && !t.retest);
+
 /** 두 낱말(글자 수 같음)이 꼭 한 글자의 한 자리에서만 다를 때 그 자리. {slot 0첫소리|1모음|2끝소리, a, b, syl}.
     여러 곳이 다르면(초인종·조용함) 소리 하나로 말할 수 없으니 null */
 export function diffSpot(a, b) {
@@ -107,7 +113,7 @@ export function coachOf({ oks = [], conf = [], slots = [], prev = null, again = 
   }
   if (rate < PASS) {
     const low = slots.length ? [...slots].sort((x, y) => x.pct - y.pct)[0] : null;
-    const line = low && low.pct < 100 ? `${low.name}가 ${low.pct}%로 가장 낮아요. ${low.name}에 귀를 기울여 한 번 더 해요.`
+    const line = low && low.pct < 100 ? `${low.name}${iga(low.name)} ${low.pct}%로 가장 낮아요. ${low.name}에 귀를 기울여 한 번 더 해요.`
       : rate < 0.5 ? '이번엔 어려웠어요. 천천히 같은 연습을 한 번 더 해 봐요.' : '틀린 문제가 조금 있어요. 같은 연습을 한 번 더 하면 익숙해져요.';
     return { line, act: { label: '한 번 더 하기', href: again } };
   }

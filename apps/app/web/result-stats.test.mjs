@@ -47,3 +47,22 @@ const c3 = coachOf({ oks: oks(8, 8), prev: { ok: 6, n: 8 }, again: '#/a', next: 
 assert.equal(c3.line, '지난번보다 2개 더 맞혔어요. 모두 맞혔어요. 다음 연습으로 가요.'); assert.equal(c3.act.href, '#/n');
 assert.equal(coachOf({ oks: [] }), null);
 console.log('result-stats ok');
+
+// 합친 뒤(MERGE 12-17): 듣기 ③ 재시험 줄(retest:true)은 판 끝 집계에서 빠진다 — 8문제 판에 재시험 3번이면 8/11 이 아니라 첫 시도 8줄만
+import { firstTries, iga } from './result-stats.js';
+{
+  const round = [T('사', '자'), T('사', '사'), T('자', '사'), T('자', '자'), T('사', '사'), T('자', '자'), T('사', '자'), T('자', '자')];
+  const withRetest = [...round.slice(0, 1), { ...T('사', '사'), retest: true }, ...round.slice(1, 3), { ...T('자', '자'), retest: true }, ...round.slice(3, 7), { ...T('사', '사'), retest: true }, round[7]];
+  const f = firstTries(withRetest);
+  assert.equal(f.length, 8);
+  assert.equal(f.filter((t) => t.correct).length, 5);
+  assert.equal(confusions(f)[0].n, 2); // 사→자 두 번(재시험에서 맞힌 줄이 섞이지 않음)
+  assert.deepEqual(firstTries(null), []);
+}
+// 이·가: 모음이, 첫소리가, 끝소리가
+assert.equal(iga('모음'), '이'); assert.equal(iga('첫소리'), '가'); assert.equal(iga('끝소리'), '가');
+{
+  const c = coachOf({ oks: [true, false, false, true], slots: [{ slot: 1, name: '모음', pct: 40, n: 5, ok: 2 }, { slot: 0, name: '첫소리', pct: 80, n: 5, ok: 4 }], again: '#/x' });
+  assert.match(c.line, /^모음이 40%로/);
+}
+console.log('result-stats 재시험 빼기·이가 통과');
