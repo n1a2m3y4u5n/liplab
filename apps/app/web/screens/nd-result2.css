@@ -1,0 +1,207 @@
+/* RESULT2(12-17): 판 끝 분석(nr-)과 말하기 한 문장 직후(nspk-res·nspk-c). 피그마 '12 AI 코치·분석 안' result-*·speak-after-*.
+   값은 nd.css 의 --n-* 만 쓴다. 카드: #EFF5FF + 아래 3px 테두리(#C9DCFF) + 옅은 그림자. 카드 안 단추·칩은 흰 바탕 + #C9DCFF 윤곽 */
+:root { --n-card-edge: #C9DCFF; --n-card-lift: inset 0 -3px 0 var(--n-card-edge), 0 6px 14px rgba(0, 0, 0, 0.06); --n-point-wash: color-mix(in srgb, var(--n-point) 18%, var(--n-screen)); }
+
+/* ───────── 공용 카드 ───────── */
+.nr-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 19px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: var(--n-card-lift); }
+.nr-card + .nr-card { margin-top: 12px; }
+.nr-card > h2 { margin: 0; font-size: var(--n-fs-body); line-height: 1.4; }
+.nr-card.is-coach { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue), 0 6px 14px rgba(0, 0, 0, 0.06); gap: 6px; }
+.nr-coach__h { margin: 0; color: var(--n-blue-text); }
+.nr-coach__line { margin: 0; color: var(--n-ink); overflow-wrap: anywhere; }
+.nr-card .n-playbtn { background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-card-edge); }
+.nr-card .nfin-list { margin: 0; }
+.nr-card .nmiss-review { margin-top: 4px; }
+.nr-card .nmiss-review > .n-btn { box-shadow: inset 0 0 0 2px var(--n-card-edge); }
+.nr-card .nmiss-row { border-color: var(--n-card-edge); }
+
+/* 헷갈린 짝: ㅅ | ㅈ으로 들음 | 3번 | ▶ */
+.nr-conf { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.nr-conf__row { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 52px; }
+.nr-conf__a { font-size: var(--n-fs-card); line-height: 1.2; overflow-wrap: anywhere; }
+.nr-conf__b { color: var(--n-ink-sub); overflow-wrap: anywhere; }
+.nr-conf__n { color: var(--n-point-text); }
+.nr-conf .n-playbtn { width: 44px; height: 44px; }
+
+/* 소리 자리별·목소리 막대 */
+.nr-meter { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nr-meter > li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 28px; }
+.nr-meter__bar { position: relative; height: 12px; border-radius: var(--n-r-full); background: var(--n-blue-soft); overflow: hidden; }
+.nr-meter__bar > i { position: absolute; inset: 0 auto 0 0; border-radius: var(--n-r-full); background: var(--n-blue); }
+.nr-meter > li > :last-child { text-align: right; white-space: nowrap; }
+
+/* 큰 숫자 옆 '지난번 7개' */
+.nr .n-done__unit { color: var(--n-blue-text); }
+.nr .n-done__side { display: flex; flex-direction: column; }
+.nr #nfin-feedback:not(:empty), .nr #nfin-extra:not(:empty) { margin-top: 12px; }
+@media (max-width: 599.98px) {
+  .nr .n-done__sum { gap: 12px; }
+  .nr .n-bars { height: 40px; gap: 4px; }
+  .nr .n-done__big strong { font-size: calc(var(--n-fs-practice) * 1.15); line-height: 1.1; }
+  .nr .n-done__unit { font-size: var(--n-fs-body); }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nr .n-done__big strong { font-size: calc(var(--n-fs-practice) * 1.7); line-height: 1; letter-spacing: -0.04em; }
+  .nr .n-done__unit { font-size: var(--n-fs-card); }
+}
+
+/* ───────── 말하기 한 문장 직후(nspk.is-after) ─────────
+   말하기 전·중에 보이던 문장 줄·본보기 얼굴·높낮이 표를 접고, 위(왼쪽)에 큰 참고 결과 + 글자 칸, 아래(오른쪽)에 카드들 */
+.nspk-res { display: none; }
+.nspk.is-after .nspk-line, .nspk.is-after .n-stage__mid, .nspk.is-after #nspk-board, .nspk.is-after .lq-tag { display: none; }
+.nspk.is-after .nspk-res { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; }
+.nspk.is-after .n-stage { flex: 0 0 auto; }
+.nspk.is-after .n-choose { flex: 1; }
+.nspk.is-after .nspk-act { flex: 1; min-height: 0; justify-content: flex-start; gap: 12px; }
+.nspk.is-after .nspk-act > .n-btns { margin-top: auto; padding-top: 12px; }
+
+.nspk-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; min-height: 1.2em; }
+.nspk-big__v { font-size: calc(var(--n-fs-title) * 1.25); font-weight: 800; line-height: 1.2; letter-spacing: -0.04em; color: var(--n-ink); }
+.nspk-big__tag { font-size: var(--n-fs-sub); font-weight: 700; color: var(--n-ink-sub); }
+.nspk-big.is-note .nspk-big__v { font-size: var(--n-fs-card); }
+
+.nspk-glyphs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.nspk-glyphs > li { display: flex; gap: 4px; }
+.nspk-glyph { display: grid; place-items: center; min-width: 40px; height: 44px; padding: 0 2px; border-radius: 10px; background: var(--n-screen); font-size: var(--n-fs-card); font-weight: 800; line-height: 1; color: var(--n-ink); }
+.nspk-glyph.is-re { background: var(--n-point-wash); color: var(--n-point-text); }
+
+.nspk-c { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 19px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: var(--n-card-lift); }
+.nspk-c > h2, .nspk-c__h { margin: 0; font-size: var(--n-fs-body); line-height: 1.4; }
+.nspk-c__h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nspk-c.is-said { background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line), inset 0 -3px 0 var(--n-card-edge), 0 6px 14px rgba(0, 0, 0, 0.06); }
+.nspk-c__line { margin: 0; overflow-wrap: anywhere; }
+.nspk-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.nspk-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 6px 10px; border-radius: var(--n-r-answer); background: var(--n-card); box-shadow: inset 0 -3px 0 var(--n-card-edge); color: var(--n-ink); font: inherit; font-size: var(--n-fs-sub); font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; border: 0; }
+.nspk-c:not(.is-said) .nspk-chip { background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-card-edge), inset 0 -3px 0 var(--n-card-edge); }
+.nspk-chip .n-ico { width: 20px; height: 20px; flex: none; }
+.nspk-chip .n-round__stop, .nspk-chip.is-playing .n-round__go { display: none; }
+.nspk-chip.is-playing .n-round__stop { display: block; }
+.nspk-chip.is-playing { box-shadow: inset 0 0 0 3px var(--n-blue); }
+@media (hover: hover) { .nspk-chip:hover { filter: brightness(0.97); } }
+.nspk-chip--sm { min-height: 40px; padding: 4px 12px; }
+
+/* 문장별: 지금 문장 파랑, 아직 말하지 않은 문장 – */
+.nspk-sents { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nspk-sent { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; border-radius: 12px; background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-card-edge); color: var(--n-ink); }
+.nspk-sent.is-todo { background: var(--n-blue-soft); box-shadow: none; color: var(--n-ink-sub); }
+.nspk-sent.is-now { background: var(--n-blue); box-shadow: inset 0 -3px 0 #1239B8; color: var(--n-ink-on); }
+.nspk-sent__v { display: flex; align-items: flex-end; gap: 3px; height: 20px; font-size: var(--n-fs-card); font-weight: 800; line-height: 1; }
+.nspk-sent__v > i { width: 6px; border-radius: 2px; background: currentColor; opacity: 0.25; }
+.nspk-sent__v > i:nth-child(1) { height: 8px; } .nspk-sent__v > i:nth-child(2) { height: 14px; } .nspk-sent__v > i:nth-child(3) { height: 20px; }
+.nspk-sent__v > i.is-on { opacity: 1; }
+.nspk-sent__n { font-size: 14px; font-weight: 700; line-height: 1; opacity: 0.85; }
+
+@media (max-width: 599.98px) {
+  .nspk.is-after .n-stage { padding-bottom: 16px; }
+  .nspk.is-after .n-choose { padding-top: 16px; }
+  .nspk-glyph { min-width: 34px; height: 40px; }
+  .nspk-glyphs { gap: 6px 10px; }
+  .nspk-c { padding: 14px 14px 17px; gap: 10px; }
+}
+/* '들린 대로' 제목은 PC 오른쪽 판에서만 */
+.nspk-res__h { display: none; margin: 0 0 4px; font-size: var(--n-fs-card); }
+/* PC: 왼쪽 판에 큰 결과·글자(아래쪽), 오른쪽 판에 카드들과 세로 단추(주 단추 위) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nspk.is-after .n-stage { flex: 1; }
+  .nspk.is-after .nspk-res { margin-top: auto; gap: 24px; padding-top: 0; }
+  .nspk-big__v { font-size: calc(var(--n-fs-practice) * 1.15); }
+  .nspk-glyph { min-width: 52px; height: 56px; border-radius: 12px; font-size: var(--n-fs-title); }
+  .nspk.is-after .n-choose { padding-top: 40px; }
+  .nspk.is-after .nspk-act > .n-btns { flex-direction: column-reverse; }
+  .nspk-res__h { display: block; }
+}
+
+/* ───────── 모션(RESULT2, IMPL-common '모션' 결과 항목) ─────────
+   transform·opacity 만, 150~400ms, ease-out(motion.css --mo-ease-out). 움직임 줄이기(설정·OS)면 모두 끄고 마지막 모습 그대로.
+   ① 문제별 막대 왼쪽부터 차례로 자람(scaleY, 40ms 간격) ② 소리 자리별·목소리 막대 0에서 차오름(scaleX)
+   ③ 말하기 글자 칸 차례로 뒤집히듯 등장(rotateX, 30ms 간격) ④ 앱이 짚은 글자 빨강 번짐(한 번) ⑤ 큰 숫자 0→값 세기(p8, motion.js countUp 600ms) */
+.nspk-glyph { position: relative; }
+.nspk-glyph.is-re::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--n-point); opacity: 0; pointer-events: none; }
+@keyframes nr-grow-y { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes nr-grow-x { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes nr-flip { from { opacity: 0; transform: perspective(240px) rotateX(-80deg); } to { opacity: 1; transform: none; } }
+@keyframes nr-bloom { 0% { opacity: 0.45; transform: scale(0.85); } 100% { opacity: 0; transform: scale(1.45); } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion="true"]) .nr .n-bars > i { transform-origin: 50% 100%; animation: nr-grow-y 360ms var(--mo-ease-out, ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+  html:not([data-reduce-motion="true"]) .nr-meter:not(.is-still) .nr-meter__bar > i { transform-origin: 0 50%; animation: nr-grow-x 400ms var(--mo-ease-out, ease-out) both; }
+  html:not([data-reduce-motion="true"]) .nr-meter:not(.is-still) > li:nth-child(2) .nr-meter__bar > i { animation-delay: 60ms; }
+  html:not([data-reduce-motion="true"]) .nr-meter:not(.is-still) > li:nth-child(3) .nr-meter__bar > i { animation-delay: 120ms; }
+  html:not([data-reduce-motion="true"]) .nspk.is-after .nspk-glyphs:not(.is-still) .nspk-glyph { animation: nr-flip 320ms var(--mo-ease-out, ease-out) both; animation-delay: calc(var(--k, 0) * 30ms); }
+  html:not([data-reduce-motion="true"]) .nspk.is-after .nspk-glyph.is-re::after { animation: nr-bloom 400ms var(--mo-ease-out, ease-out) 120ms both; }
+}
+
+/* ───────── 소리 계열별(RESULT3 12-17, 피그마 '12 AI 코치·분석 안' 35:2·35:91) ─────────
+   '어떤 소리가 어려웠나' 카드: 흰 바탕 + 윤곽 + 아래 3px. 줄마다 이름·자모 | 막대 | 맞힘/전체. 약한 계열(최대 2개)은 빨강(#FC4C5C).
+   같은 카드가 두 곳에 있다: PC 가로는 왼쪽 판 막대 아래(--stage), 그 밖에는 위 판 바로 아래(--side) */
+.nr-cls { display: flex; flex-direction: column; gap: 14px; padding: 18px 18px 21px; border-radius: var(--n-r-card); background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line), inset 0 -3px 0 var(--n-card-edge), 0 6px 14px rgba(0, 0, 0, 0.06); }
+.nr-cls > h2 { margin: 0; font-size: var(--n-fs-body); line-height: 1.4; }
+.nr-cls__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.nr-cls__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name n" "bar bar"; align-items: center; column-gap: 12px; row-gap: 8px; }
+.nr-cls__name { grid-area: name; min-width: 0; overflow-wrap: anywhere; color: var(--n-ink); }
+.nr-cls__jamo { margin-left: 4px; color: var(--n-blue-text); font-weight: 800; white-space: nowrap; }
+.nr-cls__bar { grid-area: bar; position: relative; height: 10px; border-radius: var(--n-r-full); background: var(--n-line); overflow: hidden; }
+.nr-cls__bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: var(--n-r-full); background: var(--n-blue); }
+.nr-cls__n { grid-area: n; text-align: right; white-space: nowrap; color: var(--n-ink); }
+.nr-cls__n > b { display: inline-block; font-weight: inherit; }
+.nr-cls__row.is-weak .nr-cls__jamo, .nr-cls__row.is-weak .nr-cls__n { color: var(--n-point-text); }
+.nr-cls__row.is-weak .nr-cls__bar > i { background: var(--n-point); }
+.nr-cls__tip { margin: 2px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--n-card); color: var(--n-ink); word-break: keep-all; overflow-wrap: break-word; }
+.nr-cls--stage { display: none; }
+.nr-cls--side + * { margin-top: 16px; }
+.nfin-list__h { margin: 0; }
+.nfin-list__h + .nfin-list { margin-top: 8px; }
+.has-cls .n-done__side { display: flex; flex-direction: column; }
+@media (max-width: 599.98px) {
+  .has-cls .n-bars { height: 36px; gap: 4px; }
+  .has-cls .n-done__acts { flex-direction: column; } /* 주 단추(약한 계열 연습)를 위에, 폭 가득 */
+  .nr-cls { padding: 16px 16px 19px; gap: 12px; }
+}
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
+  .has-cls .n-bars { height: 96px; }
+}
+/* PC 가로: 왼쪽 판에 카드. 막대는 남는 높이를 먹어 왼쪽 아래 빈자리를 없앤다(최대 220px) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nr-cls--stage { display: flex; }
+  .nr-cls--side { display: none; }
+  .nr-cls--side + * { margin-top: 0; }
+  .has-cls .n-done__sum { justify-content: flex-start; gap: 20px; padding-top: 24px; }
+  .has-cls .n-done__big strong { font-size: calc(var(--n-fs-practice) * 1.35); }
+  /* 막대가 남는 높이를 먹어 카드 아래 빈자리를 없앤다(계열 줄이 적은 판에서도). 아주 큰 화면에서는 360px 까지만 */
+  .has-cls .n-bars { flex: 1 1 48px; height: auto; min-height: 48px; max-height: 360px; }
+  .has-cls .nr-cls--stage { flex: none; }
+  .nr-cls__row { grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 4.2em; grid-template-areas: "name bar n"; }
+  .nr-cls { padding: 20px 22px 23px; }
+}
+/* 모션: 계열 막대 0→값 차오름(RESULT2 막대와 같은 scaleX 400ms, 줄마다 60ms), 약한 계열 숫자 한 번 강조(막대가 찬 뒤 320ms) */
+@keyframes nr-cls-pop { 0% { transform: none; } 45% { transform: scale(1.22); } 100% { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion="true"]) .nr-cls__bar > i { transform-origin: 0 50%; animation: nr-grow-x 400ms var(--mo-ease-out, ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  html:not([data-reduce-motion="true"]) .nr-cls__row.is-weak .nr-cls__n > b { animation: nr-cls-pop 320ms var(--mo-ease-out, ease-out) both; animation-delay: calc(420ms + var(--i, 0) * 60ms); }
+}
+/* FIXB: 터치 영역 44px 이상(QAA11Y 11) */
+.nspk-chip--sm { min-height: 44px; }
+
+/* ───── FIXB(12-17): 말하기 한 문장 직후 ───── */
+/* 문장 줄(h1)은 화면에서만 감춘다(화면 읽기 제목은 남김, QAA11Y 16) */
+.nspk.is-after .nspk-line { display: block; position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* 결과가 오기 전부터 '들린 대로' 카드 자리를 잡아 둔다(카드가 뒤늦게 생기며 아래가 밀리던 CLS 줄이기, QAA11Y 7) */
+.nspk-c.is-wait { min-height: 132px; background: var(--n-screen); }
+.nspk-c.is-wait:empty::before { content: ""; display: block; height: 20px; width: 60%; border-radius: 8px; background: var(--n-card); }
+.nspk-tts { margin: 0; }
+/* 글자 150·200%: 카드 안 단추는 세로로 쌓고, 목소리 막대는 이름·말 아래 한 줄 */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-chips { grid-template-columns: minmax(0, 1fr); }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-chip { justify-content: flex-start; padding: 8px 14px; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-c__h { flex-wrap: wrap; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-act .nr-meter li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n w" "b b"; row-gap: 6px; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-act .nr-meter li > :first-child { grid-area: n; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-act .nr-meter li > .nr-meter__bar { grid-area: b; width: 100%; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk-act .nr-meter li > :last-child { grid-area: w; text-align: right; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk.is-after .nspk-act > .n-btns { flex-direction: column-reverse; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nspk.is-after .nspk-act > .n-btns > * { width: 100%; }
+/* PC: 큰 결과·글자를 왼쪽 판 위쪽(위 막대 바로 아래)부터 — 위가 크게 비던 것(SPEAKSHOT 6). 글자 칸은 조금 더 크게 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nspk.is-after .nspk-res { margin-top: clamp(32px, 7vh, 88px); gap: 32px; }
+  .nspk.is-after .nspk-glyph { min-width: 64px; height: 72px; border-radius: 14px; font-size: calc(var(--n-fs-title) * 1.15); }
+  .nspk.is-after .nspk-glyphs { gap: 10px 20px; }
+  .nspk.is-after .nspk-glyphs > li { gap: 6px; }
+}

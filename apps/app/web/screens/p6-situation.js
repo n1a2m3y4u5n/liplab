@@ -33,6 +33,6 @@ export function render(ctx) {
 export function mount(view, ctx) {
   const scene = wanted(ctx);
   if (scene) return mountTalk(view, ctx, scene, lenOf(ctx), variantOf(ctx));
-  location.replace('#/practice?t=talk');
+  location.replace('#/practice/stages?t=talk'); // 연습 탭을 거치지 않고 바로(넘김 주소가 '뒤로' 부모로 남지 않게)
   return undefined;
 }

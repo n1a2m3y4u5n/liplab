@@ -15,6 +15,9 @@ import {
   startFrame, boardLink, pick as pickBox, wordRows, doneFrame, doneTitle, onSaveClick,
 } from './nd-play2-parts.js';
 
+import { twentyReport } from '../round-report.js';
+import { withRoundCard, bindRoundCard } from './nd-round-card.js';
+
 export const nd = true;
 
 const PRACTICE_LEN = 4;
@@ -65,6 +68,7 @@ export function mount(view, ctx) {
   let mute = ctx.query.get('sound') === '0';
   let offset = 0;
   let items = []; let idx = 0; let first = []; let missed = []; let asks = 0; let startedAt = 0;
+  let log = []; // 판 끝 분석(RESULT4): 문제마다 { answer, tries, picks, asked, clues }
   let q = null; // 지금 문제 { item, questions, options, asked:Set, wrong:Map, tab, say, solved }
   let face = null; let timer = 0; let step = () => {};
 
@@ -98,7 +102,7 @@ export function mount(view, ctx) {
   const begin = () => {
     clear();
     items = rank ? WEEKLY_TWENTY_SET.slice() : pickSessionItems(POOL.length ? POOL : TWENTY_ITEMS, PRACTICE_LEN, offset);
-    idx = 0; first = []; missed = []; asks = 0; startedAt = performance.now();
+    idx = 0; first = []; missed = []; asks = 0; startedAt = performance.now(); log = [];
     open();
     root.innerHTML = `<div class="n-focus np2 np2-twenty" data-phase="play">
       <section class="n-stage" aria-label="대답하는 얼굴">
@@ -150,6 +154,7 @@ export function mount(view, ctx) {
     const picked = el.dataset.answer; const i = el.dataset.i;
     if (picked === q.item.answer) {
       q.solved = true; first.push(!q.wrong.size);
+      log.push({ answer: q.item.answer, tries: q.wrong.size + 1, picks: [...q.wrong], asked: [...q.asked], clues: q.questions.map((x) => ({ id: x.id, text: x.text, yes: x.yes, reply: x.reply })) });
       haptic('ok');
       draw();
       const tiles = [...root.querySelectorAll('#np2-ask .n-answer')];
@@ -158,7 +163,7 @@ export function mount(view, ctx) {
       tell(`정답이에요! ${was(q.item.answer)}.`);
       timer = setTimeout(next, rank ? RANK_NEXT_MS : NEXT_MS);
     } else {
-      if (!q.wrong.size) missed.push({ text: q.item.answer, note: `${eul(picked)} 골랐어요` });
+      if (!q.wrong.size) missed.push({ text: q.item.answer, note: `${eul(picked)} 골랐어요`, say: [q.item.answer, picked] });
       q.wrong.add(picked);
       if (rank) asks += 2;
       haptic('err');
@@ -199,10 +204,10 @@ export function mount(view, ctx) {
       };
     }
     const rows = missed.length ? missed : items.map((x) => ({ text: x.answer }));
-    root.innerHTML = doneFrame({
+    root.innerHTML = withRoundCard(doneFrame({
       ...o, marks: balls, sayMarks: `${total}문제 가운데 ${score}개를 한 번에 맞혔어요`,
       sideTitle: missed.length ? '어려웠던 낱말' : '이번에 맞힌 낱말', side: wordRows(rows, { kind: '스무고개' }),
-    });
+    }), twentyReport(log), { place: 'side' });
     root.querySelector('.np2-marks').style.setProperty('--np2-n', total);
   };
 
@@ -224,6 +229,7 @@ export function mount(view, ctx) {
   root.addEventListener('click', onClick);
   root.addEventListener('n-pick', onPick);
   document.addEventListener('keydown', onKey);
+  const offCard = bindRoundCard(root); // 끝 화면 다시 듣기(RESULT4)
   start();
-  return () => { clear(); document.removeEventListener('keydown', onKey); };
+  return () => { clear(); offCard(); document.removeEventListener('keydown', onKey); };
 }

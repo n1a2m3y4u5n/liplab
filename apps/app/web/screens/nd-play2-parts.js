@@ -1,6 +1,7 @@
 // 새 디자인 · 놀이 네 개가 같이 쓰는 부품 (스무고개 · 수수께끼·속담 · 길 찾기 · 소리 숨은그림)
 // 피그마 '놀이' 페이지(16:392). 모양은 nd-play2.css 의 np2- 이름이 정한다.
 import { esc, at, nIcon, nButton, nQuit, nTime, setNTime, nRound, nGear, nPick, nDone, nSwitchRow } from '../nd.js';
+import { rrPlay } from './nd-round-card.js'; // 틀린 문항 다시 듣기(RESULT4)
 import { nFaceBox, bindFace, openFaceSettings, faceSpeed } from '../nd-face.js';
 import { getKnownDuration } from '../tts-play.js';
 import { getAutoplayEnabled } from '../components.js';
@@ -103,21 +104,22 @@ export function wordRows(rows, { kind = '놀이' } = {}) {
   return `<div class="np2-words${rows.every((r) => !r.note) ? ' is-plain' : ''}">${rows.map((r) => {
     const on = isHardWordSaved(r.text);
     const show = Array.isArray(r.show) ? r.show.map((s) => `<span>${esc(s)}</span>`).join(' ') : esc(r.show ?? r.text);
-    return `<div class="np2-word${r.long ? ' is-long' : ''}"><p class="np2-word__t"><span class="np2-word__main ${r.long ? 'n-t-body-b' : 'n-t-card'}">${show}</span>${r.note ? `<span class="n-t-sub n-c-sub">${esc(r.note)}</span>` : ''}</p>${nButton({ label: on ? '담았어요' : '카드에 담기', cls: 'np2-save', attrs: { 'data-np2-save': r.text, 'data-kind': kind, 'aria-pressed': String(on), 'aria-label': `${r.text} 카드에 담기` } })}</div>`;
+    return `<div class="np2-word${r.long ? ' is-long' : ''}"><p class="np2-word__t"><span class="np2-word__main ${r.long ? 'n-t-body-b' : 'n-t-card'}">${show}</span>${r.note ? `<span class="n-t-sub n-c-sub">${esc(r.note)}</span>` : ''}</p>${r.say?.length ? rrPlay(`${r.say.join(', ')} 다시 듣기`, r.say) : ''}${nButton({ label: on ? '담았어요' : '카드에 담기', cls: 'np2-save', attrs: { 'data-np2-save': r.text, 'data-kind': kind, 'aria-pressed': String(on), 'aria-label': `${r.text} 카드에 담기` } })}</div>`;
   }).join('')}</div>`;
 }
 /**
  * marks: 그림 조각들 [{html, ok}] — 한 번에 맞힌 것이 앞에 온다. prev 를 주면 그 개수 뒤에 검은 줄(지난 최고 기록)
  * bestAt: 'title' 휴대폰에서 제목 아래 | 'big' 큰 숫자와 같은 줄
  */
-export function doneFrame({ title, big, unit, best = '', marks, prev = 0, sayMarks = '', sideTitle, side, links = '', cls = '', bestAt = 'title' }) {
+export function doneFrame({ title, big, unit, best = '', marks, prev = 0, sayMarks = '', sideTitle, side, links = '', cls = '', bestAt = 'title', act = null }) {
   const list = [...marks].sort((a, b) => Number(b.ok) - Number(a.ok)).map((m) => m.html);
   if (prev > 0 && prev < list.length) list.splice(prev, 0, '<b class="np2-bar"></b>');
   return nDone({
     exit: EXIT, title, big, unit, sideTitle, cls: `np2 np2-done is-best-${bestAt}${prev ? ' has-prev' : ''}${cls ? ` ${cls}` : ''}`,
     art: `${best ? `<p class="np2-best n-t-body-b n-c-sub n-num">${esc(best)}</p>` : ''}<div class="np2-marks" role="img" aria-label="${esc(sayMarks)}">${list.join('')}</div>`,
     side: `${side}${links}`,
-    actions: [{ label: '한 판 더 하기', id: 'np2-again' }, { label: '나가기', href: EXIT }],
+    // act: 판 끝 분석이 고른 다음 할 것 하나(RESULT4). 있으면 주 단추로, '한 판 더 하기'는 둘째로(나가기는 위 X)
+    actions: act ? [act, { label: '한 판 더 하기', id: 'np2-again' }] : [{ label: '한 판 더 하기', id: 'np2-again' }, { label: '나가기', href: EXIT }],
   });
 }
 /** '카드에 담기' 눌림. 한 번 더 누르면 뺀다 */

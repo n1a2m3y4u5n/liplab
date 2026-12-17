@@ -1,0 +1,341 @@
+/* 내 길(6단계 × 4칸) — 연습 탭(t2-practice.js)·내 길 지도(path-map.js). 피그마 '13 단계표·연습·듣기 힌트' */
+.npa-page, .npm { --np-soon: var(--n-soon); --np-edge: #C9DCFF; --np-blue-edge: #1239B8; --np-soft-shadow: 0 6px 14px rgba(0, 0, 0, 0.06); }
+
+/* ---------- 내 길 줄(연습 탭·오늘 탭) ---------- */
+.npa-path { margin-top: 16px; padding: 14px 16px 16px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: inset 0 -3px 0 var(--np-edge, #C9DCFF), var(--np-soft-shadow, 0 6px 14px rgba(0, 0, 0, 0.06)); }
+.npa-path__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.npa-path__h { margin: 0; font-size: var(--n-fs-body); font-weight: 800; line-height: 1.35; letter-spacing: -0.025em; word-break: keep-all; }
+.npa-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; white-space: nowrap; text-decoration: none; }
+.npa-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.npa-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 56px; margin: 0; padding: 4px 2px; border: 0; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF), inset 0 -3px 0 var(--np-edge, #C9DCFF); color: var(--n-ink); font: inherit; text-decoration: none; cursor: pointer; transition: var(--n-raise-move); }
+.npa-chip b { font-size: calc(19px * var(--n-ts)); font-weight: 800; line-height: 1.15; }
+.npa-chip span { font-size: calc(13px * var(--n-ts)); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.npa-chip.is-passed { background: var(--n-blue); color: var(--n-ink-on); box-shadow: inset 0 -3px 0 var(--np-blue-edge, #1239B8); }
+.npa-chip.is-now { background: var(--n-ink); color: var(--n-ink-on); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--n-ink) 70%, black); }
+.npa-chip.is-view { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+.npa-chip:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { .npa-chip:active { transform: none; } }
+
+/* ---------- 연습 탭 칸 ---------- */
+.npa-page { display: flex; flex-direction: column; }
+.npa-body { display: flex; flex-direction: column; }
+.npa-tile { position: relative; padding: 16px; text-decoration: none; }
+.npa-tile .npl-cell__pic > svg.np-art { max-width: none; max-height: none; }
+.npa-tile.is-now { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue), 0 3px 0 var(--np-edge, #C9DCFF); }
+.npa-tile.is-soon { background: var(--np-soon, #E4E7EC); box-shadow: none; }
+.npa-tile.is-soon .npl-cell__pic, .npa-tile.is-na .npl-cell__pic { opacity: 0.35; filter: grayscale(1); }
+.npa-tile.is-na { background: transparent; box-shadow: none; border: 1.5px dashed var(--n-dash); }
+.npa-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.npa-foot .npl-cell__name { min-width: 0; word-break: keep-all; }
+@media (max-width: 599.98px) {
+  .npa-tile { padding: 14px; }
+  .npa-foot { gap: 6px; }
+  .npa-foot .npl-cell__name { font-size: var(--n-fs-sub); }
+  .npa-pill { padding: 2px 8px; font-size: calc(14px * var(--n-ts)); }
+}
+.npa-ok { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px; background: var(--n-blue-soft); color: var(--n-blue-text); }
+.npa-ok svg { width: 22px; height: 22px; }
+.npa-pill { flex: 0 0 auto; padding: 3px 10px; border-radius: 9px; font-size: calc(15px * var(--n-ts)); font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.npa-pill.is-now { background: var(--n-blue); color: var(--n-ink-on); }
+.npa-pill.is-red { background: var(--n-point-text); color: var(--n-ink-on); } /* 흰 글자 빨간 알약은 진한 빨강 #C4162A(흰 글자 대비 6.0:1, 사장님 결정 12-17). 그림 속 빨강·틀림 표시는 --n-point 그대로 */
+.npa-pill.is-line { background: var(--n-screen); color: var(--n-blue-text); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF); }
+.npa-pill.is-soon { background: var(--n-screen); color: var(--n-ink-sub); }
+.npa-long { display: none; }
+@media (min-width: 600px) { .npa-long { display: inline; } .npa-short { display: none; } }
+
+@media (min-width: 600px) {
+  .npa-path { padding: 16px 20px 20px; }
+  .npa-chips { gap: 10px; }
+  .npa-chip { min-height: 60px; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .npa-chips { gap: 12px; }
+}
+/* 글자 150·200%: 단계 칸 3개씩 두 줄 */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* 연습 탭 단계 제목 줄(POLISH1, 피그마 23:6): 굵은 'N단계 이름'(누르면 지도) + 오른쪽 '단계 바꾸기 ›', 칸 묶음 사이 소제목 '언제든' */
+.npa-stage { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.npa-stage__h { min-width: 0; color: var(--n-ink); text-decoration: none; }
+.npa-stage__h h2, .npa-sub { margin: 0; font-size: var(--n-fs-card); font-weight: 800; line-height: 1.3; letter-spacing: -0.04em; word-break: keep-all; }
+.npa-stage__h:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 3px; border-radius: 8px; }
+.npa-sub { margin-top: 4px; color: var(--n-ink); }
+@media (min-width: 600px) { .npa-sub { margin-top: 8px; } }
+/* 지도 단계 고르기: 단계 이름이 눌리는 단추 */
+.npm-rowh.is-pick { color: var(--n-ink); text-decoration: none; min-height: 44px; border-radius: 8px; }
+.npm-rowh.is-pick:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+@media (hover: hover) { .npm-rowh.is-pick:hover span:last-child { color: var(--n-blue-text); } }
+
+/* ---------- 내 길 지도 ---------- */
+.app .n-page.npm { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; max-width: none; }
+.npm-main { display: flex; flex-direction: column; }
+.npm-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: var(--n-top) var(--n-pad-x) 20px; background: var(--n-card); }
+.npm-head .n-sq { grid-column: 1 / -1; justify-self: start; }
+.npm-title { margin: 4px 0 0; font-size: var(--n-fs-title); font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
+.npm-count { display: none; margin: 0; color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; }
+.npm-sub { grid-column: 1 / -1; margin: 0; color: var(--n-blue-text); font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.npm-board { padding: 16px var(--n-pad-x) 0; }
+.npm-grid { display: grid; grid-template-columns: minmax(64px, auto) repeat(4, minmax(0, 1fr)); gap: 10px 8px; align-items: center; }
+.npm-colh { min-width: 0; text-align: center; color: var(--n-ink); font-size: calc(14px * min(var(--n-ts), 1.3)); font-weight: 700; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+.npm-rowh { display: flex; align-items: center; gap: 8px; font-size: var(--n-fs-body); font-weight: 700; white-space: nowrap; }
+.npm-num { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF); font-size: 16px; font-weight: 800; }
+.npm-num.is-passed { background: var(--n-blue); color: var(--n-ink-on); box-shadow: none; }
+.npm-num.is-now { background: var(--n-ink); color: var(--n-ink-on); box-shadow: none; }
+.npm-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; aspect-ratio: 1; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line), inset 0 -3px 0 var(--np-edge, #C9DCFF); color: var(--n-blue-text); text-decoration: none; transition: var(--n-raise-move); }
+.npm-cell svg { width: 28px; height: 28px; }
+.npm-cell.is-passed { background: var(--n-blue-soft); box-shadow: none; }
+.npm-cell.is-now { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue), 0 3px 0 var(--np-edge, #C9DCFF); }
+.npm-cell.is-now svg { width: 24px; height: 24px; }
+.npm-cell.is-soon { background: var(--np-soon, #E4E7EC); box-shadow: none; color: var(--n-ink-sub); }
+.npm-cell.is-na { background: transparent; box-shadow: none; border: 1.5px dashed var(--n-dash); color: var(--n-ink-sub); }
+.npm-cell.is-sel:not(.is-now) { outline: 3px solid var(--n-ink); outline-offset: 2px; }
+.npm-cell__t { font-size: calc(14px * var(--n-ts)); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+a.npm-cell:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { a.npm-cell:active { transform: none; } }
+.npm-long { display: none; }
+.npm-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; margin: 20px 0 0; padding: 0; list-style: none; font-size: var(--n-fs-sub); font-weight: 700; }
+.npm-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.npm-legend i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; }
+.npm-legend i.is-passed { background: var(--n-blue-soft); }
+.npm-legend i.is-now { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue); }
+.npm-legend i.is-open { background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line), inset 0 -3px 0 var(--np-edge, #C9DCFF); }
+.npm-legend i.is-soon { background: var(--np-soon, #E4E7EC); }
+.npm-side { display: flex; flex-direction: column; flex: 1 1 auto; }
+.npm-info { display: none; }
+.npm-acts { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding: 24px var(--n-pad-x) calc(var(--n-safe-b) + 20px); }
+.npm-acts .npm-hint { display: none; }
+
+/* 태블릿 세로: 칸이 넓고, 아래 단추 둘(왼쪽 힌트 · 오른쪽 시작) */
+@media (min-width: 600px) {
+  .npm-head { padding-left: 32px; padding-right: 32px; }
+  .npm-board { padding: 24px 32px 0; }
+  .npm-grid { grid-template-columns: minmax(96px, auto) repeat(4, minmax(0, 1fr)); gap: 12px 12px; }
+  .npm-main { flex: 1 1 auto; }
+  .npm-side { flex: 0 0 auto; }
+  .npm-board { display: flex; flex-direction: column; flex: 1 1 auto; }
+  .npm-grid { flex: 1 1 auto; grid-template-rows: auto repeat(6, minmax(64px, 1fr)); align-items: stretch; }
+  .npm-colh, .npm-rowh { align-self: center; }
+  .npm-cell { aspect-ratio: auto; height: auto; }
+  .npm-acts { margin-top: 0; }
+  .npm-long { display: inline; }
+  .npm-short { display: none; }
+  .npm-acts { padding-left: 32px; padding-right: 32px; }
+  .npm-acts.has-two { flex-direction: row-reverse; }
+  .npm-acts.has-two > * { flex: 1 1 0; }
+  .npm-acts .npm-hint { display: inline-flex; }
+}
+
+/* PC: 왼쪽 연한 파란 판(표) + 오른쪽 흰 판(고른 칸 설명·시작) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .app .n-page.npm { flex-direction: row; height: 100dvh; min-height: 0; overflow: hidden; }
+  .npm-main { flex: 1 1 62%; min-width: 0; padding: 32px 48px 32px; background: var(--n-card); }
+  .npm-head { grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; padding: 0; background: transparent; }
+  .npm-head .n-sq { grid-column: auto; }
+  .npm-title { margin: 0; }
+  .npm-count { display: block; }
+  .npm-sub { display: none; }
+  .npm-board { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; padding: 24px 0 0; }
+  .npm-grid { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(120px, auto) repeat(4, minmax(0, 1fr)); grid-template-rows: auto repeat(6, minmax(0, 1fr)); gap: 12px 12px; align-items: stretch; }
+  .npm-colh, .npm-rowh { align-self: center; }
+  .npm-cell { height: auto; min-height: 52px; }
+  .npm-legend { margin-top: 24px; }
+  .npm-side { flex: 0 0 38%; max-width: 600px; min-width: 0; padding: 32px 40px; overflow-y: auto; background: var(--n-screen); }
+  .npm-info { display: flex; flex-direction: column; gap: 16px; }
+  .npm-info__row { margin: 0; color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; }
+  .npm-info__title { margin: 0 0 8px; font-size: var(--n-fs-title); font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
+  .npm-box { padding: 16px 20px 20px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: inset 0 -3px 0 var(--np-edge, #C9DCFF), var(--np-soft-shadow, 0 6px 14px rgba(0, 0, 0, 0.06)); }
+  .npm-box__h { margin: 0 0 12px; font-size: var(--n-fs-body); font-weight: 800; }
+  .npm-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .npm-word { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 8px; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF), inset 0 -3px 0 var(--np-edge, #C9DCFF); font-size: var(--n-fs-sub); font-weight: 700; text-align: center; word-break: keep-all; }
+  .npm-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .npm-stats.is-one { grid-template-columns: minmax(0, 1fr); }
+  .npm-stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF), inset 0 -3px 0 var(--np-edge, #C9DCFF); }
+  .npm-stat__l { font-size: calc(14px * var(--n-ts)); font-weight: 700; }
+  .npm-stat__v { font-size: var(--n-fs-card); font-weight: 800; line-height: 1.3; }
+  .npm-conf { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .npm-conf li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: var(--n-fs-sub); font-weight: 700; }
+  .npm-conf b { font-size: var(--n-fs-body); font-weight: 800; }
+  .npm-conf span { color: var(--n-ink-sub); }
+  .npm-conf em { color: var(--n-point-text); font-style: normal; font-weight: 800; }
+  .npm-acts { margin-top: auto; padding: 24px 0 0; }
+  .npm-acts.has-two { flex-direction: column; }
+  .npm-acts.has-two > * { flex: 0 0 auto; }
+}
+
+/* ---------- 모션: 누르면 3px 내려앉음 · 새로 통과한 칸을 덮었다 걷히는 흰 판(path-parts.js mapMotion) ---------- */
+.npa-tile:active { transform: translateY(3px); }
+.npm-cell { position: relative; overflow: hidden; }
+.npm-cell > svg, .npm-cell > .npm-cell__t { position: relative; z-index: 1; }
+.npm-cover { position: absolute; inset: 0; background: var(--n-screen); transform-origin: 50% 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .npa-tile:active { transform: none; } .npm-cover { display: none; } }
+html[data-reduce-motion="true"] .npa-tile:active { transform: none; }
+html[data-reduce-motion="true"] .npm-cover { display: none; }
+
+/* ---------- 듣기 단계 화면(stage-page.js, 피그마 stage-*): 계단 통과 체크 · 과 칩 체크 · 틀린 것 없을 때 ---------- */
+.nst-stair__ok { display: inline-flex; color: currentColor; }
+.nst-stair__ok svg { width: 22px; height: 22px; }
+.nst-lessons .nst-lesson { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.nst-lesson__ok { display: inline-flex; color: var(--n-right); }
+.nst-lesson__ok svg { width: 20px; height: 20px; }
+.nst-lesson:disabled { color: var(--n-ink-sub); cursor: default; }
+
+/* ───── PRACT3: 연습 ①②③④ 단계 화면(cell-stage.js) ───── */
+/* 해당 없음 단계(② 1·6단계): 흐린 점선 막대. 눌러도 빈 화면 없이 한 줄 + 가까운 단계 단추 */
+.nst-stairs .npl-stair.is-na .npl-stair__body { background: var(--n-screen); color: var(--n-ink-sub); outline: 2px dashed var(--n-dash); outline-offset: -2px; }
+.nst-stairs .npl-stair.is-na:not(.is-on) .npl-stair__body { opacity: 0.55; }
+.nst-na { margin: 0; color: var(--n-ink); word-break: keep-all; }
+/* 단계 바꿀 때 선택 테두리가 옮겨 가는 동안: 진짜 테두리는 숨기고 떠 있는 테두리만 */
+.nst-ring { display: block; box-shadow: inset 0 0 0 4px var(--n-blue); will-change: transform; }
+.nst-stairs .npl-stair.is-on .npl-stair__body.is-ringing { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .nst-ring { display: none; } }
+.nst-na-go { margin-top: 14px; }
+
+/* ───── FIXB(12-17): 단계 화면 배치(QADESIGN 3·4, QAA11Y 6, QAFLOW 390 계단) ───── */
+/* 폰 계단: 통과한 단계도 숫자 + 체크(가로로 나란히, 좁은 막대에 맞게) */
+@media (max-width: 599.98px) {
+  .nst-stairs .npl-stair.is-passed:not(.is-me) .npl-stair__body { flex-direction: row; align-items: flex-end; justify-content: center; gap: 1px; padding: 10px 2px; }
+  .nst-stairs .npl-stair.is-passed:not(.is-me) .nst-stair__n { font-size: calc(19px * min(var(--n-ts-h), 1.2)); line-height: 22px; }
+  .nst-stairs .npl-stair.is-passed:not(.is-me) .nst-stair__ok svg { width: 18px; height: 18px; }
+}
+/* 과·짝 칩: 글자는 한 덩어리로(ㅁ·ㅅ·ㄷ 가 줄에서 끊기지 않게) */
+.nst-lessons .nst-lesson > span:last-child { white-space: nowrap; }
+/* 폰: 칩이 5개 넘으면 두 줄 가로 넘기기로 접어 시작 단추를 첫 화면에(360·375·390) */
+@media (max-width: 599.98px) {
+  .nst-lessons:has(> :nth-child(5)) { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-template-columns: none; grid-auto-columns: max-content; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 calc(-1 * var(--n-pad-x)); padding: 2px var(--n-pad-x) 6px; scroll-padding: 0 var(--n-pad-x); }
+  .nst-lessons:has(> :nth-child(5))::-webkit-scrollbar { display: none; }
+  .nst-lessons:has(> :nth-child(5)) > .nst-lesson { min-width: 132px; padding: 6px 14px; scroll-snap-align: start; }
+}
+/* (PRACT4 합치기: 1024 가로 2칸 규칙은 뺌 — PC 는 피그마 40:2 대로 3열, 긴 칩은 칸 안에서 줄바꿈) */
+html[data-text-scale="200"] .nst-pairs.npl-games.nst-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 599.98px) { html[data-text-scale="200"] .nst-lessons:has(> :nth-child(5)) { grid-template-columns: none; } }
+/* 글자 150·200%: 계단 막대 안 이름이 막대 밖으로 나가지 않게(흰 글자가 연한 바탕 위로 새던 것) */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-stairs .npl-stair__body { overflow: hidden; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-stairs .npl-stair__name { font-size: calc(15px * min(var(--n-ts), 1.25)); line-height: 1.2; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-stairs .nst-stair__n { font-size: calc(23px * min(var(--n-ts-h), 1.2)); }
+
+/* ───── FIXB: 내 길 지도·연습 탭 ───── */
+/* 키보드: 지도 위 '고른 칸 시작 단추로 가기'(초점 받을 때만 보임) */
+.npm-skip { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.npm-skip:focus-visible { position: static; width: auto; height: auto; overflow: visible; align-self: flex-start; min-height: 44px; margin: 0 0 12px; padding: 8px 16px; border: 0; border-radius: var(--n-r-btn); background: var(--n-ink); color: var(--n-ink-on); font: inherit; font-weight: 700; outline: 3px solid var(--n-blue); outline-offset: 2px; }
+/* 통과까지 숫자는 쪼개지지 않게('9 / 12'·'89%') */
+.npm-stat__v, .npm-stat__l { white-space: nowrap; }
+/* 지금 칸 포커스 링은 진한 글자색(파란 3px 테두리와 겹쳐 안 보이던 것, QAA11Y 19) */
+.npm-cell.is-now:focus-visible { outline: 3px solid var(--n-ink); outline-offset: 3px; }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  /* 시작 단추를 카드 바로 아래로(가운데 큰 빈자리 없애기) */
+  .npm-acts { margin-top: 0; padding-top: 24px; }
+  .npm-soon { display: flex; flex-direction: column; gap: 10px; }
+  .npm-soon p { margin: 0; }
+  .npm-soon__line { color: var(--n-ink); }
+  .npm-soon__go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+  .npm-soon__go .npm-word { color: var(--n-ink); text-decoration: none; min-height: 48px; }
+  .npm-soon__go .npm-word:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+}
+/* 1024~1279 가로: 숫자 칸 셋이 좁아 줄로(이름 왼쪽 · 숫자 오른쪽) */
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+  .npm-stats { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .npm-stat { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; }
+  .npm-stat__v { font-size: var(--n-fs-body); }
+}
+html[data-text-scale="200"] .npm-stats { grid-template-columns: minmax(0, 1fr); }
+html[data-text-scale="200"] .npm-stat { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+
+
+/* 낱말 칩 한 모양(QADESIGN 어긋남): 과·짝 칩도 지도 '나오는 말' 칩과 같은 #C9DCFF 1.5px 테두리 + 3px 아래 테두리.
+   바탕만 놓인 자리를 따른다(흰 판 위 = 연한 파랑, 연한 파랑 카드 안 = 흰) */
+.nst-lessons .n-pick__opt:not([aria-pressed="true"]):not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--n-edge), inset 0 -3px 0 var(--n-edge); }
+.npm-word { box-shadow: inset 0 0 0 1.5px var(--n-edge), inset 0 -3px 0 var(--n-edge); }
+/* 넓은 화면 + 글자 200%: 두 칸이면 칩 글자가 넘쳐서 한 칸으로 */
+@media (min-width: 600px) { html[data-text-scale="200"] .nst-pairs.npl-games.nst-lessons { grid-template-columns: minmax(0, 1fr); } }
+/* ───── PRACT4: 계단 화면 과·판 고르기 칩(피그마 40:2, stage-chips4) ─────
+   칩 글자는 왼쪽 정렬(안쪽 24px), 칩 높이 균일, 아래 3px 입체. '틀린 것만 다시'는 칩 묶음 아래 따로 한 줄 */
+.nst-pairs.nst-lessons { grid-auto-rows: 1fr; gap: 10px; }
+.nst-lessons .nst-lesson { justify-content: flex-start; min-height: 56px; padding: 8px 16px 8px 24px; text-align: left; box-shadow: inset 0 -3px 0 var(--np-edge, #C9DCFF); }
+.nst-lessons .nst-lesson[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--n-blue); }
+.nst-wrong { display: flex; align-items: center; gap: 10px; width: calc((100% - 10px) / 2); min-height: 56px; margin: 10px 0 0; padding: 8px 16px 8px 24px; border: 0; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF), inset 0 -3px 0 var(--np-edge, #C9DCFF); color: var(--n-blue-press, #1447E6); font: inherit; font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; text-align: left; word-break: keep-all; cursor: pointer; transition: var(--n-raise-move); }
+.nst-wrong[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--n-blue); }
+.nst-wrong__n { flex: 0 0 auto; padding: 1px 8px; border-radius: 8px; background: var(--n-blue); color: var(--n-ink-on); font-size: calc(14px * var(--n-ts)); font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.nst-wrong:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 3px; }
+.nst-wrong:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { .nst-wrong:active { transform: none; } }
+html[data-reduce-motion="true"] .nst-wrong:active { transform: none; }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nst-wrong { width: calc((100% - 20px) / 3); font-size: var(--n-fs-sub); }
+}
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-wrong { width: 100%; }
+
+/* ───── PRACT4: 연습 탭 — 소제목 없이 타일 6개가 제목 아래부터 아래 탭 막대 위까지 꽉(피그마 23:6·23:103·23:204) ─────
+   폰·태블릿 세로: 2열×3행, 행 높이 = 남은 높이 3등분(아주 낮은 폰만 최소 높이 때문에 내려 봄)
+   PC(1024 가로 이상): 위 4칸(소리 구별·입 모양·소리만·말해 보기) + 아래 2칸(틀린 것 복습·상황 대화), 본문 폭 전체 */
+.npa-page { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(var(--n-tabs-h) + var(--n-safe-b) + 16px); }
+.npa-body { flex: 1 1 0; min-height: 0; }
+.npa-grid { flex: 1 1 0; min-height: 0; display: grid; gap: 12px; margin-top: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(120px, 1fr));
+  grid-template-areas: "c1 c2" "c3 c4" "rv tk"; }
+.npa-tile { min-height: 0; overflow: hidden; }
+.npa-tile .npl-cell__pic { flex: 1 1 0; min-height: 0; overflow: hidden; }
+/* 라벨 17px(FIXB 규칙), 낱말 중간에서 쪼개지지 않게, 배지와 겹치면 배지가 다음 줄로 */
+.npa-tile .npl-cell__name, .npa-foot .npl-cell__name { font-size: calc(17px * var(--n-ts)); line-height: 1.3; word-break: keep-all; overflow-wrap: normal; }
+.npa-foot { flex-wrap: wrap; row-gap: 4px; }
+@media (min-width: 600px) { .npa-grid { gap: 16px; } .npa-tile { padding: 16px 18px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .npa-page { max-width: none; padding-bottom: 40px; }
+  .npa-grid { gap: 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(160px, 1fr)); grid-template-areas: "c1 c2 c3 c4" "rv rv tk tk"; }
+  .npa-tile { padding: 18px 20px; }
+}
+/* 글자 150·200%: 폰은 한 줄에 하나(내려 봄), PC는 4칸이 좁아 라벨이 쪼개지므로 2열×3행 */
+@media (max-width: 599.98px) {
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "c1" "c2" "c3" "c4" "rv" "tk"; grid-template-rows: repeat(6, minmax(150px, auto)); }
+}
+@media (min-width: 1024px) and (orientation: landscape) and (max-width: 1366.98px) {
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "c1 c2" "c3 c4" "rv tk"; grid-template-rows: repeat(3, minmax(150px, 1fr)); }
+}
+/* 아주 좁은 폰(360 등): 라벨과 배지가 한 줄에 들어가게 안쪽 여백·배지만 조금 줄인다 */
+@media (max-width: 374.98px) { .npa-tile { padding: 12px; } .npa-foot { gap: 4px; } .npa-pill { padding: 2px 6px; } }
+/* '틀린 것만 다시'는 한 줄로: 폭은 글자만큼(최소 칩 한 칸), 판보다 넓어지지는 않음 */
+.nst-wrong { width: max-content; min-width: calc((100% - 10px) / 2); max-width: 100%; }
+.nst-wrong > span:first-child { white-space: nowrap; }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nst-wrong { width: max-content; min-width: calc((100% - 20px) / 3); } }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-wrong { width: 100%; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-wrong > span:first-child { white-space: normal; }
+/* 글자 150·200%: 과·판 칩이 좁아 글자가 칸 밖으로 넘치지 않게 150%는 2열, 200%는 1열(내려 봄), 안쪽 여백도 조금 줄임 */
+html[data-text-scale="150"] .nst-pairs.nst-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-text-scale="200"] .nst-pairs.nst-lessons { grid-template-columns: minmax(0, 1fr); }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-lessons .nst-lesson,
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-wrong { padding-left: 16px; overflow-wrap: anywhere; }
+
+/* PRACT4 + FIXB 합치기: 폰은 FIXB 의 두 줄 가로 넘기기를 그대로 두고 칩 글자만 왼쪽 정렬·안쪽 24 */
+@media (max-width: 599.98px) {
+  .nst-lessons:has(> :nth-child(5)) > .nst-lesson { justify-content: flex-start; min-height: 56px; padding: 6px 16px 6px 24px; }
+}
+/* 폰 밖(PC·태블릿): 칩 칸이 정해진 폭이라 긴 이름은 칸 안에서 낱말 단위로 줄바꿈(넘치지 않게) */
+@media (min-width: 600px) {
+  .nst-lessons .nst-lesson > span:last-child { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+}
+/* 1024~1279 가로: 오른쪽 판이 좁아 3칸이면 '주민센/터'처럼 낱말이 쪼개져 FIXB 의 2칸을 둔다(1280 이상은 피그마대로 3칸) */
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+  .nst-pairs.npl-games.nst-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nst-wrong { min-width: calc((100% - 10px) / 2); }
+}
+@media (min-width: 600px) { .nst-lessons .nst-lesson > span:last-child { overflow-wrap: break-word; } }
+
+/* ───── PRACT4 추가 수정(메인 검수 c1-1440) ───── */
+/* (1) 과·판 칩 글자: PC 22px 굵게·칩 높이 72, 폰 18px 이상·높이 56 */
+.nst-lessons .nst-lesson, .nst-wrong { font-size: calc(18px * var(--n-ts)); font-weight: 700; }
+.nst-wrong__n { font-size: calc(15px * var(--n-ts)); }
+@media (min-width: 600px) {
+  .nst-lessons .nst-lesson, .nst-wrong { font-size: calc(20px * var(--n-ts)); min-height: 64px; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nst-lessons .nst-lesson, .nst-wrong { font-size: calc(22px * var(--n-ts)); min-height: 72px; }
+  /* (2) 단추는 내용 바로 아래로(통과 줄과 단추 사이 빈자리 없애기) */
+  .nst-rk .npl-start__side > .npl-go { flex: 0 0 auto; }
+  .nst-rk .npl-go > .npl-acts { margin-top: 0; }
+}
+/* (3) '3단계 하는 중'은 작은 회색 줄 대신 제목 아래 칩(흰 바탕+#C9DCFF 테두리, 진한 글자) */
+.nst-pos { display: inline-flex; align-items: center; min-height: 32px; padding: 2px 12px; border-radius: var(--n-r-chip, 16px); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF; color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.nst-pos-row { margin: 10px 0 0; }
+/* 낱자모는 글꼴에서 완성 글자의 60% 높이(22px 에서 12px) — 칩·시작 단추 안 자모만 1.45배로 키워 완성 글자와 높이를 맞춘다 */
+.n-jamo { font-size: 1.45em; line-height: 1; letter-spacing: 0.02em; vertical-align: -0.06em; }
+/* 폰 두 줄 가로 넘기기 칩: 18px 글자에 맞춰 높이 52(시작 단추가 390 첫 화면 안에 들도록) */
+@media (max-width: 599.98px) { .nst-lessons:has(> :nth-child(5)) > .nst-lesson { min-height: 52px; } }

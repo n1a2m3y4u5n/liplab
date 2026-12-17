@@ -37,6 +37,18 @@ SECURITY_HEADERS = [
 ]
 
 
+# 서버가 그리는 HTML 폼 화면(문의·계정 삭제·개발용 시험 로그인). 이 화면은 Referrer-Policy 가 no-referrer 이면 크롬이 폼 POST 에
+# `Origin: null` 을 보내 check_origin_if_present 가 403 CSRF_FAILED 로 막는다(Google Play 용 /account/delete 가 실제로 막혔음).
+# 이 경로의 응답만 same-origin 으로 낮춘다: 같은 출처로 보낼 때만 Referer·Origin 이 실리고 다른 사이트로는 아무것도 새지 않는다.
+# Origin 검사는 느슨하게 하지 않는다. 새 폼 화면을 만들면 여기에 경로를 더할 것.
+FORM_PAGE_PREFIXES = ("/account/", "/api/v1/auth/oauth/dev/")
+FORM_PAGE_PATHS = frozenset({"/contact"})
+
+
+def is_form_page(path: str) -> bool:
+    return path in FORM_PAGE_PATHS or path.startswith(FORM_PAGE_PREFIXES)
+
+
 class BodyTimeout(HTTPException):
     """408 ``REQUEST_TIMEOUT``: the body stalled (slowloris) or took too long overall (Settings.body_idle_s/body_total_s)."""
 
@@ -84,6 +96,8 @@ class CorsCredentialsTidy:
         async def tidy(message: Message) -> None:
             if message["type"] == "http.response.start":
                 headers = message["headers"]
+                if message["status"] == 400 and scope["method"] == "OPTIONS":
+                    _count_bad_preflight(scope)
                 has_acao = any(k.lower() == b"access-control-allow-origin" for k, _ in headers)
                 if not has_acao:
                     message = {**message, "headers": [(k, v) for k, v in headers if k.lower() != b"access-control-allow-credentials"]}
@@ -106,6 +120,10 @@ class EdgeMiddleware:
         scope.setdefault("state", {})["request_id"] = request_id
         fastapi_app = scope["app"]
         settings = fastapi_app.state.settings
+        headers = dict(scope.get("headers", []))
+        ip = _client_ip(scope, headers, settings.trusted_ip_header)
+        scope["state"]["client_ip"] = ip  # 보안 카운터(seclog)가 거절 응답을 만드는 곳에서 읽는다
+        counters = getattr(fastapi_app.state, "seclog", None)
         csp = DOCS_CSP if scope["path"].startswith(self.docs_prefix) else API_CSP
         # 개발 환경의 시험용 소셜 로그인 화면만 같은 출처 틀(태블릿 보기 등) 안에서 열리게 한다. 운영은 그대로 DENY.
         frame_self = (
@@ -116,6 +134,8 @@ class EdgeMiddleware:
         if frame_self:
             csp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
 
+        form_page = is_form_page(scope["path"])
+
         def add_headers(message: Message) -> None:
             headers = list(message.get("headers", []))
             present = {k.lower() for k, _ in headers}
@@ -123,6 +143,8 @@ class EdgeMiddleware:
                 if k not in present:
                     if frame_self and k == b"x-frame-options":
                         v = b"SAMEORIGIN"
+                    if form_page and k == b"referrer-policy":
+                        v = b"same-origin"
                     headers.append((k, v))
             # 공개 HTML 화면(/terms·/privacy·/contact·/account/*): Cloudflare 가 분석 비컨·봇 검사 스크립트를 끼워 넣지 않게
             # no-transform 을 붙인다(끼워 넣은 스크립트는 CSP 에 막혀 콘솔 오류만 낸다. 앱 화면은 serve.py 가 같은 일을 함).
@@ -144,9 +166,10 @@ class EdgeMiddleware:
         # with a tighter cap (speaking audio, billing webhooks) also count with read_capped().
         # Support image uploads allow up to 5 MB per single image (verified & EXIF-stripped in the route).
         limit = 5 * 1024 * 1024 if scope["path"] == "/api/v1/support/attachments" else settings.max_body_bytes
-        headers = dict(scope.get("headers", []))
         declared = headers.get(b"content-length")
         if declared is not None and declared.isdigit() and int(declared) > limit:
+            if counters is not None:
+                counters.record("big", scope["path"], ip)
             await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
             return
 
@@ -155,7 +178,6 @@ class EdgeMiddleware:
         # verified accounts behind that IP (a school on one Wi-Fi). Without a credential: the per-IP anon bucket.
         # A made-up credential only gets its own bucket and still meets the ceiling, which grows only with accounts
         # the API verified (deps.current_principal). Fine-grained per-account limits run in the routes.
-        ip = _client_ip(scope, headers, settings.trusted_ip_header)
         state = fastapi_app.state
         cred = _credential(headers, settings.cookie_name)
         if cred is not None:
@@ -165,6 +187,8 @@ class EdgeMiddleware:
         else:
             allowed, retry = hit_ip(state, settings, "anon.default", ip)
         if not allowed:
+            if counters is not None:
+                counters.record("rate_limited", scope["path"], ip)
             await _problem(send_with_headers, 429, "RATE_LIMITED", request_id, retry_after=retry)
             return
 
@@ -226,6 +250,8 @@ class EdgeMiddleware:
             if isinstance(exc, BodyTimeout):
                 await _problem(send_with_headers, 408, "REQUEST_TIMEOUT", request_id)
             else:
+                if counters is not None:
+                    counters.record("big", scope["path"], ip)
                 await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
         finally:
             self.inflight -= 1
@@ -262,3 +288,15 @@ async def _problem(send: Send, status: int, code: str, request_id: str, retry_af
         headers.append((b"retry-after", str(max(1, math.ceil(retry_after))).encode()))
     await send({"type": "http.response.start", "status": status, "headers": headers})
     await send({"type": "http.response.body", "body": body})
+
+
+def _count_bad_preflight(scope: Scope) -> None:
+    """허용 목록 밖 Origin 의 CORS 사전 요청(OPTIONS)을 CORSMiddleware 가 400 으로 막았다: origin 으로 센다."""
+    try:
+        state = scope["app"].state
+        counters = getattr(state, "seclog", None)
+        if counters is not None:
+            headers = dict(scope.get("headers", []))
+            counters.record("origin", scope["path"], _client_ip(scope, headers, state.settings.trusted_ip_header))
+    except Exception:  # noqa: BLE001 - 세기가 응답을 막으면 안 된다
+        pass

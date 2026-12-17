@@ -17,7 +17,7 @@
 }
 .nf-link.is-strong, .nf-link.is-back { font-weight: 700; }
 .nf-link.is-back .n-ico { width: 20px; height: 20px; margin-left: -4px; }
-@media (hover: hover) { .nf-link:hover { color: var(--n-blue); } }
+@media (hover: hover) { .nf-link:hover { color: var(--n-blue-text); } }
 .nf-note { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 20px; border-radius: var(--n-r-btn); background: var(--n-card); color: var(--n-ink); text-wrap: balance; }
 .nf-note .n-ico { width: 20px; height: 20px; }
 
@@ -297,7 +297,7 @@ html[data-reduce-motion="true"] :is(.nf-loud__move, .nf-loud__bar, .nf-hear__tim
 .nf-legal { margin: 0; color: var(--n-ink-sub); text-align: center; text-wrap: pretty; word-break: keep-all; }
 .nf-legal__a { color: var(--n-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 .nf-agree + .nf-legal { text-align: left; margin-top: -8px; }
-@media (hover: hover) { .nf-legal__a:hover { color: var(--n-blue); } }
+@media (hover: hover) { .nf-legal__a:hover { color: var(--n-blue-text); } }
 .nf-legal + .nf-or { margin-top: 16px; }
 .nf-social + .nf-legal { margin-top: -4px; }
 

@@ -15,7 +15,8 @@
     "test:learner": "node web/learner.test.mjs",
     "test:tts": "node web/native/tts-lines.test.mjs && node web/native/tts-fallback.test.mjs",
     "test:curriculum": "node web/curriculum.test.mjs",
-    "test:review": "node web/review-store.test.mjs && node web/attempts-sync.test.mjs && node web/notices-store.test.mjs",
+    "test:listenhint": "node web/listen-hint.test.mjs",
+    "test:review": "node web/review-store.test.mjs && node web/attempts-sync.test.mjs && node web/device-switch.test.mjs && node web/records-retest.test.mjs && node web/fixa-edges.test.mjs && node web/notices-store.test.mjs",
     "test:usage": "node web/usage-log.test.mjs && node web/attempt-work.test.mjs",
     "test:notify": "node web/notify-plan.test.mjs && node web/review-plan.test.mjs",
     "test:feedback": "node web/feedback-plan.test.mjs",
@@ -24,7 +25,7 @@
     "test:release": "node tools/release-lib.test.mjs",
     "release:android": "node tools/release-android.mjs",
     "assets:manifest": "node tools/make-asset-manifest.mjs",
-    "test:speakdrill": "node web/speak-rhythm.test.mjs && node web/speak-vowel.test.mjs && node web/speak-feedback.test.mjs",
+    "test:speakdrill": "node web/speak-words.test.mjs && node web/speak-rhythm.test.mjs && node web/speak-vowel.test.mjs && node web/speak-feedback.test.mjs && node web/speak-voice.test.mjs && node web/result-stats.test.mjs && node web/sound-classes.test.mjs && node web/round-report.test.mjs",
     "test:situations": "node web/screens/situation-data.test.mjs && node web/screens/situation-input.test.mjs && node web/speak-heard.test.mjs",
     "test:lipsent": "node web/lip-sentences.test.mjs && node web/talk-noise.test.mjs && node web/lip-hint.test.mjs",
     "audit:situations": "node content/audit-situations.mjs"

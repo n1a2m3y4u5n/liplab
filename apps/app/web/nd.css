@@ -26,6 +26,11 @@
   --n-blue: #155DFC;         /* 파랑/단추 */
   --n-blue-press: #1447E6;   /* 파랑/단추 누름 */
   --n-blue-soft: #BCD7FF;    /* 파랑/맞았어요 (연한 파랑) */
+  --n-blue-text: var(--n-blue-press); /* 파랑 글자(연한 바탕 위에서도 AA 4.5:1 이상, QAA11Y 8) */
+  --n-point-text: #C4162A;   /* 빨강 글자(연한 바탕 위 5.5:1). 빨강 면·점은 --n-point 그대로 */
+  --n-soon: #E4E7EC;         /* 곧 열려요 회색 면 */
+  --n-edge: #C9DCFF;         /* 카드·흰 칩 입체 테두리(피그마) */
+  --n-dash: color-mix(in srgb, var(--n-line-input) 45%, var(--n-screen)); /* 해당 없음 점선 */
   --n-point: #FC4C5C;        /* 포인트 */
   --n-right: #00A63E;        /* 정답 테두리 */
   --n-right-bg: #DCFCE7;     /* 정답 바탕 */
@@ -151,7 +156,7 @@ body { background-image: none; }
 .n-t-sub { font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; }
 .n-t-sub-b { font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; }
 .n-c-sub { color: var(--n-ink-sub); }
-.n-c-blue { color: var(--n-blue); }
+.n-c-blue { color: var(--n-blue-text); }
 .n-c-on { color: var(--n-ink-on); }
 .n-num { font-variant-numeric: tabular-nums; }
 
@@ -172,7 +177,7 @@ body { background-image: none; }
   font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em;
 }
 .n-tabs__item .n-ico { width: 26px; height: 26px; }
-.n-tabs__item.is-active { color: var(--n-blue); font-weight: 700; }
+.n-tabs__item.is-active { color: var(--n-blue-text); font-weight: 700; }
 .n-tabs__item:focus-visible { outline-offset: -4px; border-radius: var(--n-r-btn); }
 .app[data-layout="focus"] .n-tabs,
 .app[data-layout="full"] .n-tabs,
@@ -206,9 +211,9 @@ html.is-kb .toast-stack { bottom: 20px !important; }
   color: var(--n-ink-sub);
   font-size: var(--n-fs-body); font-weight: 500; line-height: 1.4; letter-spacing: -0.025em;
 }
-.n-side__item.is-active { background: var(--n-card); color: var(--n-blue); font-weight: 700; }
+.n-side__item.is-active { background: var(--n-card); color: var(--n-blue-text); font-weight: 700; }
 .n-side__me { padding: 0 6px; color: var(--n-ink); font-weight: 700; }
-.n-side__me.is-active { color: var(--n-blue); }
+.n-side__me.is-active { color: var(--n-blue-text); }
 @media (hover: hover) { .n-side__item:hover { background: var(--n-card); } }
 
 .n-photo { width: 36px; height: 36px; border-radius: var(--n-r-full); overflow: hidden; flex-shrink: 0; background: var(--n-line); }
@@ -315,7 +320,7 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 /* 듣기·보기 설정(톱니바퀴) */
 .n-gear { width: 56px; height: 56px; border-radius: var(--n-r-full); display: grid; place-items: center; flex-shrink: 0; background: var(--n-screen); color: var(--n-ink); }
 .n-gear .n-ico { width: 28px; height: 28px; }
-.n-gear[aria-expanded="true"] { box-shadow: inset 0 0 0 3px var(--n-blue); color: var(--n-blue); }
+.n-gear[aria-expanded="true"] { box-shadow: inset 0 0 0 3px var(--n-blue); color: var(--n-blue-text); }
 /* 듣기 단추 줄: 둥근 단추가 한가운데, 톱니바퀴가 바로 옆 */
 .n-playrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 20px; }
 .n-playrow > :first-child:not(.n-round) { justify-self: end; }
@@ -385,7 +390,7 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-row__name { flex: 1; min-width: 0; font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; }
 .n-row__note { font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; color: var(--n-ink-sub); font-variant-numeric: tabular-nums; }
 .n-row__more { width: 20px; height: 20px; color: var(--n-ink-sub); }
-@media (hover: hover) { a.n-row:hover .n-row__name, button.n-row:hover .n-row__name { color: var(--n-blue); } }
+@media (hover: hover) { a.n-row:hover .n-row__name, button.n-row:hover .n-row__name { color: var(--n-blue-text); } }
 
 /* 켜고 끄기 */
 /* 보이는 막대는 38px, 누르는 칸은 48px(위아래 5px 는 바탕을 칠하지 않는 여백) */
@@ -607,10 +612,14 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-empty.is-small { min-height: 220px; padding: var(--n-s-3) 0; }
 .n-empty.is-small .n-empty__t { font-size: var(--n-fs-card); }
 /* 창 안 글 링크: 밑줄+파랑으로 링크임을 보인다(동의 창 처리방침 보기) */
-.n-win__link { color: var(--n-blue); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; font-weight: 600; }
+.n-win__link { color: var(--n-blue-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; font-weight: 600; }
 /* 창 안 항목 목록(사용 기록 동의): 항목 사이 10px, 머리말 굵게 본문 색 */
 .n-win__points { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; color: var(--n-ink-sub); font-size: var(--n-fs-body); font-weight: 500; line-height: 1.5; letter-spacing: -0.025em; }
 .n-win__points b { color: var(--n-ink); font-weight: 700; margin-right: 2px; }
+/* 사용 기록 묻기 카드(판 끝 결과·단추 아래, FIXA): 세 선택은 같은 무게로 세로로 */
+.nuc-card { margin-top: 20px; gap: 12px; }
+.nuc-card .nuc-btns { flex-direction: column; gap: 8px; }
+.nuc-card .nuc-btns .n-btn { background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF, inset 0 -3px 0 #C9DCFF; } /* 연한 파랑 카드 안 단추는 흰 바탕+테두리(IMPL 규칙, nd-path.css npa-chip 과 같은 값) */
 /* 사용 기록 동의 창: 폰에서 세 단추가 두 줄로 꺾이지 않게 세로로 쌓는다(같은 무게 유지) */
 @media (max-width: 480px) {
   .n-win:has(.n-win__points) .n-btns { display: grid; grid-template-columns: 1fr; gap: 8px; }

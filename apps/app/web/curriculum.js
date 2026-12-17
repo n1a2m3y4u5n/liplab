@@ -149,19 +149,23 @@ export function recordsOf(key, { events = readEvents(), rounds = readRounds() } 
   } else if (key === 'lips') {
     for (const e of events) if (e.kind === 'lips') slot(e.sent ? 3 : 2).answers.push({ t: e.t, ok: !!e.ok, c: Math.max(2, e.opts?.length || 4) });
   } else if (key === 'speak') {
-    for (const e of events) if (e.kind === 'speak' && !e.sk) slot(5).rounds.push({ t: e.t, n: 1, ok: 1 }); // sk: 박자·모음(3·4단계)은 판 기록으로 센다
+    for (const e of events) if (e.kind === 'speak' && !e.sk) slot(5).rounds.push({ t: e.t, n: 1, ok: 1 }); // sk: 박자·모음(3·4단계)·낱말 말하기(6·7, SPEAK34)는 판 기록으로 센다
   }
   for (const r of rounds) {
-    if (r.k === key) slot(r.s).rounds.push(r);
+    if (r.k === key && !(key === 'talk' && r.x === 'mine')) slot(r.s).rounds.push(r); // 내 상황 대화(x: mine)는 6단계 ④ 칸에만 센다
     else if (key === 'speak' && r.k === 'ball' && r.s <= 2) slot(r.s).rounds.push(r); // 목소리 공 1·2단계 = 말하기 1·2단계
   }
   return by;
 }
 
+/** 기기(한국) 날짜 번호: 2026-12-17 → 20261117 꼴(달은 0부터). 같은 날이면 같은 수 */
+export const localDay = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
+const nextMidnight = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); };
+
 /** 한 단계의 최근 기록 요약 */
 export function stageStats(st, rec = { answers: [], rounds: [] }, now = Date.now()) {
   const since = now - RULE.recentDays * DAY;
-  const dayOf = (t) => Math.floor(t / DAY);
+  const dayOf = localDay; // '서로 다른 2일'은 기기 날짜로 센다(오늘 탭 dayKey·서버 kst_date 와 같게). 세계 표준시로 세면 한국 오전 9시가 날짜 경계였다
   if (kindOf(st) === 'rounds') {
     const xs = rec.rounds.filter((r) => r.t >= since);
     const distinct = new Set(xs.map((r) => r.x || r.t)).size;
@@ -279,6 +283,13 @@ export function startStageOf(key, profile = readProfile()) {
   const p = Number.isInteger(profile.startPoint) ? profile.startPoint : 3;
   return START_STAGE[Math.max(0, Math.min(4, p))];
 }
+/** 새로 시작한 사람에게 '왜 이 단계부터인지' 한 줄(오늘 탭). 시작 단계 계산(startStageOf)은 그대로 */
+export function startReason(profile = readProfile()) {
+  const n = startStageOf('listen', profile); const row = ROWS6[n - 1]?.name || '';
+  if (hearingTier(profile) === 'severe') return `청력 정보에 맞춰 ${n}단계 ${row}부터 골랐어요`;
+  if (Number.isInteger(profile.startPoint)) return `소리 확인에서 고른 답을 보고 ${n}단계 ${row}부터 골랐어요`;
+  return `소리 확인 전이라 기본으로 ${n}단계 ${row}부터 골랐어요`;
+}
 function startWhy(key, profile, start) {
   if (key === 'listen') {
     if (hearingTier(profile) === 'severe') return '청력 정보에 맞춰 소리 알아차리기부터 천천히 해요.';
@@ -348,7 +359,7 @@ export function stageHref(key, n, { pair = null, place = '', variant = 0, events
   const def = defOf(key); const st = def?.stages[n - 1];
   if (!st || !isReady(st)) return '';
   if (key === 'listen') { const p = listenPairOf(n, pair, events); return p ? `#/practice/listen?unit=${p.unit}&pair=${p.id}` : '#/practice/listen/units'; }
-  if (key === 'talk') return place ? `#/practice/situation?place=${encodeURIComponent(place)}&len=${st.len}&v=${variant}${st.noise ? '&noise=1' : ''}` : '#/practice/situation';
+  if (key === 'talk') return place ? `#/practice/situation?place=${encodeURIComponent(place)}&len=${st.len}&v=${variant}${st.noise ? '&noise=1' : ''}` : '#/practice/stages?t=talk';
   if (st.href) return st.href();
   if (GAMES[key]) {
     return `${def.href}?${def.param}=${n}${place ? `&shop=${encodeURIComponent(place)}` : ''}`;
@@ -418,3 +429,361 @@ export function stageFor(ctx, key) {
 }
 /** 놀이 시작 화면에 붙는 한 줄: "2단계 · 카페 소음" */
 export const stageTag = (key, n) => { const st = GAMES[key]?.stages[n - 1]; return st ? `${n}단계 · ${st.name}` : ''; };
+
+/* ═════════════ 6단계 × 4칸 지도 (CURR6, 피그마 '13 단계표·연습·듣기 힌트') ═════════════
+ * 단계(줄): 1 소리 · 2 모음 · 3 자음 · 4 낱말 · 5 문장 · 6 대화
+ * 칸(열): ① 소리 구별 · ② 입 모양 보기 · ③ 소리만 듣기 · ④ 말해 보기 (Erber 순서: 구별 → 보면서 → 소리만 → 말하기)
+ * 잠금 없음. 칸마다 고유 id('s3.listen-only')를 두고 오늘 탭 추천·AI 코치가 catalog() 로 이 목록을 쓴다.
+ *
+ * 기존 내용 → 칸 대응표 (THEMES · GAMES · 듣기 소리 짝 단원)
+ * | 단계   | ① 소리 구별(짝 하나씩)      | ② 입 모양 보기                          | ③ 소리만 듣기(짝 섞기)              | ④ 말해 보기                              |
+ * |--------|-----------------------------|-----------------------------------------|-------------------------------------|------------------------------------------|
+ * | 1 소리 | 듣기1(L0 생활 소리·L1 길이) | 해당 없음(생활 소리는 입 모양이 없음)   | 듣기1 섞기 + 놀이 소리 숨은그림     | 말하기1 크기·2 높낮이·3 박자 + 목소리 공  |
+ * | 2 모음 | 듣기2(L2 ㅏ·ㅣ…)            | 독화1 입 모양 비교(오·우, 우·유, 아·어) | 듣기2 섞기                          | 말하기4 모음 만들기                      |
+ * | 3 자음 | 듣기3(L3 ㅅ·ㅈ…)            | 독화1 입 모양 비교(바·마, 바·파, 사·자) | 듣기3 섞기                          | 자음 짝 낱말 읽기(speak-words.js, 3판)   |
+ * | 4 낱말 | 듣기4(L4 낱말·L7 숫자)      | 독화2 낱말 고르기 + 놀이 독화 퀴즈      | 듣기4 섞기 + 놀이 스무고개          | 생활 낱말 읽기(speak-words.js, 3판)      |
+ * | 5 문장 | 듣기5(L5 문장·질문)         | 독화3 문장 읽기                         | 듣기5 섞기 + 놀이 수수께끼·길 찾기  | 말하기5 문장 읽기                        |
+ * | 6 대화 | 듣기6(L6 소음·전화 음질)    | 해당 없음(대화 입 모양 연습 자료 없음)  | 상황 대화1~3 + 놀이 손님 응대       | 내 상황 만들기 대화(내 차례 말하기)      |
+ *
+ * 통과: 문제 칸은 RULE 그대로(최근 20답 중 12답 이상 · 85% · 서로 다른 2일). 판 칸(말하기·대화·비교)은 칸마다 정한 판 수.
+ * 한 번 통과한 칸은 날짜와 함께 저장한다(30일이 지나 기록 창에서 빠져도 통과는 남는다).
+ */
+export const ROWS6 = [
+  { n: 1, key: 'sound', name: '소리' }, { n: 2, key: 'vowel', name: '모음' }, { n: 3, key: 'cons', name: '자음' },
+  { n: 4, key: 'word', name: '낱말' }, { n: 5, key: 'sent', name: '문장' }, { n: 6, key: 'talk', name: '대화' },
+];
+export const COLS6 = [
+  { c: 1, key: 'distinguish', mark: '①', name: '소리 구별', short: '구별' },
+  { c: 2, key: 'lips', mark: '②', name: '입 모양 보기', short: '입 모양' },
+  { c: 3, key: 'listen-only', mark: '③', name: '소리만 듣기', short: '소리만' },
+  { c: 4, key: 'speak', mark: '④', name: '말해 보기', short: '말하기' },
+];
+const VOWEL_CMP = ['o-u', 'u-yu', 'a-eo'];
+const CONS_CMP = ['ba-ma', 'ba-pa', 'sa-ja'];
+const LS = (stage, mode) => ({ from: 'listen', stage, mode });
+/** 칸 정의. status: 'open' | 'soon'(곧 열려요) | 'na'(해당 없음). src: 기록을 모으는 곳, extra: 같이 세는 놀이 */
+const CELL_DEFS = {
+  's1.distinguish': { src: [LS(1, 'pair')], line: '생활 소리, 길고 짧은 소리를 하나씩 비교' },
+  's1.lips': { status: 'na' },
+  's1.listen-only': { src: [LS(1, 'mix')], extra: ['hidden'], line: '생활 소리를 섞어서 소리만 듣고 고르기' },
+  's1.speak': { src: [{ from: 'speak', stages: [1, 2, 3] }], enough: 4, word: '판', href: '#/play/ball?lv=1', line: '목소리 크기·높낮이·박자 맞추기' },
+  's2.distinguish': { src: [LS(2, 'pair')], line: 'ㅏ·ㅣ처럼 모음 두 개 비교' },
+  's2.lips': { src: [{ from: 'compare', ids: VOWEL_CMP }], enough: 3, word: '짝', href: `#/practice/lipread/compare?pair=${VOWEL_CMP[0]}`, line: '오·우, 아·어 입 모양 나란히 보기' },
+  's2.listen-only': { src: [LS(2, 'mix')], line: '모음 짝을 섞어서 소리만 듣고 고르기' },
+  's2.speak': { src: [{ from: 'speak', stages: [4] }], enough: 2, word: '판', href: '#/practice/speak/vowel', line: 'ㅏ·ㅣ·ㅜ 모음 또렷하게 내기' },
+  's3.distinguish': { src: [LS(3, 'pair')], line: 'ㅅ·ㅈ처럼 비슷한 자음 비교' },
+  's3.lips': { src: [{ from: 'compare', ids: CONS_CMP }], enough: 3, word: '짝', href: `#/practice/lipread/compare?pair=${CONS_CMP[0]}`, line: '바·마, 사·자 입 모양 나란히 보기' },
+  's3.listen-only': { src: [LS(3, 'mix')], line: '자음 짝을 섞어서 소리만 듣고 고르기' },
+  // 3·4단계 ④(SPEAK34): 문장 읽기와 같은 녹음·채점 흐름으로 낱말 6개 한 판. 기록은 logRound({k:'speak', s:6|7, x:판 id})
+  's3.speak': { src: [{ from: 'speak', stages: [6] }], enough: 3, word: '판', href: '#/practice/speak?w=3', line: '자음 짝이 든 낱말 소리 내어 읽기' },
+  's4.distinguish': { src: [LS(4, 'pair')], line: '손·산·선, 가격·시간 같은 낱말 비교' },
+  's4.lips': { src: [{ from: 'lips', stage: 2 }], extra: ['quiz'], href: '#/practice/lipread', line: '소리 없이 입만 보고 낱말 고르기' },
+  's4.listen-only': { src: [LS(4, 'mix')], extra: ['twenty'], line: '낱말을 섞어서 소리만 듣고 고르기' },
+  's4.speak': { src: [{ from: 'speak', stages: [7] }], enough: 3, word: '판', href: '#/practice/speak?w=4', line: '생활 낱말 소리 내어 읽기' },
+  's5.distinguish': { src: [LS(5, 'pair')], line: '짧은 문장·질문 두 개 비교' },
+  's5.lips': { src: [{ from: 'lips', stage: 3 }], href: '#/practice/lipread/sentence', line: '입 모양으로 짧은 문장 읽기' },
+  's5.listen-only': { src: [LS(5, 'mix')], extra: ['riddle', 'route'], line: '문장을 섞어서 소리만 듣고 고르기' },
+  's5.speak': { src: [{ from: 'speak', stages: [5] }], enough: 6, word: '문장', href: '#/practice/speak', line: '문장 읽고 높낮이 선 보기' },
+  's6.distinguish': { src: [LS(6, 'pair')], line: '소음 속·전화 음질로 비교' },
+  's6.lips': { status: 'na' },
+  's6.listen-only': { src: [{ from: 'talk', stages: [1, 2, 3] }], extra: ['order'], enough: 2, word: '번', href: '#/practice/stages?t=talk', line: '장소 대화를 듣고 주고받기' }, // 넘김 없이 바로 단계 화면(QAFLOW: 두 번 넘김이 나갈 길을 막았다)
+  's6.speak': { src: [{ from: 'talk', mine: true }], enough: 2, word: '번', href: '#/practice/my-situation', line: '내 상황 대화에서 내 차례 말하기' },
+};
+export const cellId = (n, c) => `s${n}.${COLS6[c - 1].key}`;
+/** 6×4 지도(정의만). STAGES6[줄-1].cells[칸-1] */
+export const STAGES6 = ROWS6.map((r) => ({
+  ...r,
+  cells: COLS6.map((col) => {
+    const id = `s${r.n}.${col.key}`; const d = CELL_DEFS[id];
+    return { id, n: r.n, c: col.c, col: col.key, mark: col.mark, name: col.name, short: col.short, row: r.name, status: d.status || 'open', line: d.line || '', kind: d.enough ? 'rounds' : 'answers', enough: d.enough || 0, word: d.word || '', src: d.src || [], extra: d.extra || [], href: d.href || '' };
+  }),
+}));
+const CELLS6 = STAGES6.flatMap((r) => r.cells);
+const CELL_MAP = new Map(CELLS6.map((x) => [x.id, x]));
+export const cellOf = (id) => CELL_MAP.get(id) || null;
+
+/** 오늘 탭 추천·AI 코치용 칸 목록(정의만, 기록 없이). 해당 없음 칸은 빼고, 곧 열려요는 status 로 알린다 */
+export function catalog() {
+  return CELLS6.filter((x) => x.status !== 'na').map((x) => ({
+    id: x.id, stage: x.n, stageName: x.row, col: x.c, colKey: x.col, name: `${x.name}`, title: `${x.n}단계 ${x.row} · ${x.name}`,
+    status: x.status, line: x.line, kind: x.kind, href: x.status === 'open' ? cellHref(x, { events: [] }) : '',
+  }));
+}
+
+/* ───── 칸 기록 모으기 ───── */
+const listenStageOfEvent = (e) => { const p = e.pid ? PAIRS.get(e.pid) : null; return p ? stageOfUnit(p.unit) : 0; };
+// ①③ 통과 집계는 소리만 첫 시도만 센다: LISTENHINT 의 ③ 재시험 기록(retest:true, hint:1, of=첫 시도 시각)은 뺀다. ② 힌트 단계 답은 기록되지 않는다
+const isListenEv = (e) => (e.kind === 'listen' || e.kind === 'review') && e.pid && !e.retest && !e.of;
+/** 칸 하나의 기록 { answers:[{t,ok,c}], rounds:[{t,n,ok,x}] } */
+export function cellRecords(cell, { events = readEvents(), rounds = readRounds() } = {}) {
+  const out = { answers: [], rounds: [] };
+  for (const s of cell.src) {
+    if (s.from === 'listen') {
+      for (const e of events) {
+        if (!isListenEv(e) || listenStageOfEvent(e) !== s.stage) continue;
+        if ((s.mode === 'mix') !== !!e.mix) continue; // ① 짝 하나씩 · ③ 섞기
+        out.answers.push({ t: e.t, ok: !!e.ok, c: Math.max(2, e.n || 2) });
+      }
+    } else if (s.from === 'lips') {
+      for (const e of events) if (e.kind === 'lips' && (s.stage === 3) === !!e.sent) out.answers.push({ t: e.t, ok: !!e.ok, c: Math.max(2, e.opts?.length || 4) });
+    } else if (s.from === 'compare') {
+      for (const r of rounds) if (r.k === 'lips' && r.s === 1 && s.ids.includes(r.x)) out.rounds.push(r);
+    } else if (s.from === 'speak') {
+      const by = recordsOf('speak', { events, rounds });
+      for (const n of s.stages) out.rounds.push(...(by[n]?.rounds || []));
+    } else if (s.from === 'talk') {
+      for (const r of rounds) if (r.k === 'talk' && (s.mine ? r.x === 'mine' : r.x !== 'mine' && s.stages.includes(r.s))) out.rounds.push(r);
+    }
+  }
+  for (const g of cell.extra) for (const r of rounds) if (r.k === g) out.rounds.push(cell.kind === 'rounds' ? r : { ...r, n: r.n || 0 });
+  return out;
+}
+/** 칸 하나의 통과 상태. 문제 칸은 stageStats(RULE 그대로), 판 칸은 칸마다 정한 판 수 */
+export function cellStat(cell, rec, now = Date.now()) {
+  if (cell.status !== 'open') return null;
+  return stageStats(cell.kind === 'rounds' ? { kind: 'rounds', enough: cell.enough, word: cell.word } : {}, rec, now);
+}
+
+/* ───── 저장(통과한 칸·옛 기록 옮기기) ───── */
+const passedStore = () => { const v = readStore().cells; return v && typeof v === 'object' ? v : {}; };
+/** 저장된 통과 칸 { id: {t, by} } */
+export const savedPasses = () => ({ ...passedStore() });
+function savePasses(add) {
+  const ids = Object.keys(add); if (!ids.length) return;
+  const v = readStore(); v.cells = { ...(v.cells || {}), ...add }; writeStore(v);
+}
+/** 옛 단계 → 새 칸(옛 단계를 익혔으면 그 칸들을 통과로). 대응표는 위 주석 */
+const LEGACY = {
+  listen: { 1: ['s1.distinguish', 's1.listen-only'], 2: ['s2.distinguish', 's2.listen-only'], 3: ['s3.distinguish', 's3.listen-only'], 4: ['s4.distinguish', 's4.listen-only'], 5: ['s5.distinguish', 's5.listen-only'], 6: ['s6.distinguish'] },
+  lips: { 1: ['s2.lips', 's3.lips'], 2: ['s4.lips'], 3: ['s5.lips'] },
+  speak: { 4: ['s2.speak'], 5: ['s5.speak'] },
+  talk: { 1: ['s6.listen-only'], 2: ['s6.listen-only'], 3: ['s6.listen-only'] },
+};
+/**
+ * 옛 사다리(유형별 단계)에서 익힌 단계를 새 칸 통과로 옮긴다. 기록(events·rounds)은 건드리지 않고 통과 칸만 더한다(지우지 않음).
+ * 한 번만 돈다(저장소 m6). opts: ladderOf 와 같은 기록 주입(시험용). 돌려주는 값: 새로 통과로 옮긴 칸 id 목록
+ */
+export function migrateLegacy(opts = {}) {
+  const v = readStore();
+  if (v.m6 && !opts.force) return [];
+  const now = opts.now ?? Date.now();
+  const have = passedStore(); const add = {};
+  for (const key of Object.keys(LEGACY)) {
+    let lad = null; try { lad = ladderOf(key, { ...opts, listenRec: null }); } catch { lad = null; }
+    if (!lad) continue;
+    for (const s of lad.stages) if (s.state === 'passed') for (const id of LEGACY[key][s.n] || []) if (!have[id]) add[id] = { t: now, by: 'old' };
+    if (key === 'speak' && [1, 2, 3].every((n) => lad.stages[n - 1]?.state === 'passed') && !have['s1.speak']) add['s1.speak'] = { t: now, by: 'old' };
+  }
+  savePasses(add);
+  const w = readStore(); w.m6 = 1; writeStore(w);
+  return Object.keys(add);
+}
+
+/* ───── 지도 계산 ───── */
+/**
+ * 지금 기록으로 6×4 지도를 계산한다.
+ * 돌려주는 값: { rows:[{n,name,passed,cells:[{...칸, state, stat, rec}]}], cells, cur(지금 칸 id), curRow, learning, start }
+ *  state: 'passed'(통과) | 'now'(지금) | 'open'(열림) | 'soon'(곧 열려요) | 'na'(해당 없음)
+ * state 인자: { events, rounds, profile, now, passes } (없으면 저장소에서 읽는다)
+ */
+export function mapOf(state = {}) {
+  const now = state.now ?? Date.now();
+  const events = state.events ?? readEvents();
+  const rounds = state.rounds ?? readRounds();
+  const profile = state.profile ?? readProfile();
+  const passes = state.passes ?? passedStore();
+  const cells = CELLS6.map((x) => {
+    if (x.status !== 'open') return { ...x, state: x.status, stat: null, rec: null, ever: 0 };
+    const rec = cellRecords(x, { events, rounds });
+    const stat = cellStat(x, rec, now);
+    const passed = !!passes[x.id] || stat.passed;
+    return { ...x, state: passed ? 'passed' : 'open', stat, rec, ever: stat.ever || 0, newPass: stat.passed && !passes[x.id] };
+  });
+  const open = cells.filter((x) => x.status === 'open');
+  const learning = open.every((x) => !x.ever) && !Object.keys(passes).length;
+  const start = startStageOf('listen', profile);
+  const topPassed = Math.max(0, ...open.filter((x) => x.state === 'passed').map((x) => x.n));
+  let cur = null;
+  for (const x of open) {
+    if (x.n < start || x.state === 'passed') continue;
+    if (!x.ever && x.n < topPassed) continue; // 위 단계를 통과했으면 기록 없는 아래 칸은 건너뛴 것으로
+    cur = x; break;
+  }
+  if (!cur) cur = open.find((x) => x.state !== 'passed') || null; // 시작 단계 위를 다 했으면 아래 남은 칸
+  if (cur) cur.state = 'now';
+  const rows = ROWS6.map((r) => ({ ...r, cells: cells.filter((x) => x.n === r.n) }));
+  for (const r of rows) r.passed = r.cells.every((x) => x.status !== 'open' || x.state === 'passed');
+  return { rows, cells, cur: cur?.id || null, curRow: cur?.n || 6, learning, start };
+}
+/**
+ * 기록으로 통과 칸을 다시 센다(FIXA: 다른 기기에서 받은 기록·기기를 바꾼 뒤). 기록이 있는 날마다 그날 끝 기준으로 규칙(RULE)을 돌려
+ * 한 번이라도 통과했던 칸을 그날 날짜로 저장한다(30일 창에서 빠진 옛 통과도 남게). 이미 저장된 칸은 건드리지 않는다.
+ * 돌려주는 값: 새로 저장한 칸 id 목록. 서버에 남은 기록(최근 90일)보다 오래된 통과는 되살리지 못한다
+ */
+export function replayPasses({ events = readEvents(), rounds = readRounds(), now = Date.now() } = {}) {
+  const have = passedStore(); const add = {};
+  const ends = [...new Set([...events, ...rounds].filter((x) => Number.isFinite(x?.t) && x.t <= now).map((x) => Math.min(nextMidnight(x.t), now + 1)))].sort((a, b) => a - b);
+  for (const end of ends) {
+    const evs = events.filter((e) => e.t < end); const rs = rounds.filter((r) => r.t < end);
+    for (const x of CELLS6) {
+      if (x.status !== 'open' || have[x.id] || add[x.id]) continue;
+      if (cellStat(x, cellRecords(x, { events: evs, rounds: rs }), end - 1)?.passed) add[x.id] = { t: end - 1, by: 'sync' };
+    }
+  }
+  savePasses(add); return Object.keys(add);
+}
+/** 통과 칸·판 기록·고른 것 모두 지우기(계정 화면 '기록 지우기') */
+export function clearCurr() { try { ls()?.removeItem(KEY); } catch { /* 저장소 없음 */ } }
+
+/** 새로 통과한 칸을 날짜와 함께 저장(화면이 지도를 그릴 때 부른다) */
+export function notePasses(map = mapOf(), now = Date.now()) {
+  const add = {}; for (const x of map.cells) if (x.newPass) add[x.id] = { t: now, by: 'rule' };
+  savePasses(add); return Object.keys(add);
+}
+
+/** 칸 시작 주소. pid: 듣기 ① 칸에서 고를 짝(없으면 아직 익숙하지 않은 첫 짝) */
+export function cellHref(cell, { pid = '', events } = {}) {
+  if (!cell || cell.status !== 'open') return '';
+  const s = cell.src[0];
+  if (s?.from === 'listen') {
+    if (s.mode === 'mix') return `#/practice/listen?mix=${s.stage}`;
+    const want = pid ? PAIRS.get(pid) : null;
+    const p = want && stageOfUnit(want.unit) === s.stage ? want : listenPairOf(s.stage, null, events);
+    return p ? `#/practice/listen?unit=${p.unit}&pair=${p.id}` : '#/practice/listen/units';
+  }
+  // 3단계 ④ 자음 말해 보기: 고른 짝(틀린 짝)이 3단계 자음 짝이면 그 짝 낱말 판으로
+  if (cell.id === 's3.speak' && pid && PAIRS.get(pid)?.unit === 'L3') return `${cell.href}&pair=${pid}`;
+  return cell.href;
+}
+/** 시작 단추 글: "③ 소리만 듣기 시작" */
+export const cellLabel = (cell) => (cell?.status === 'open' ? `${cell.name} 시작` : cell?.status === 'soon' ? '곧 열려요' : '');
+
+/** 칸에서 나오는 말(칩 3개까지): 듣기는 짝의 낱말, 그 밖은 짧은 예 */
+const CELL_WORDS = { 's1.speak': ['아—', '높게·낮게', '짧게·길게'], 's2.lips': ['오·우', '우·유', '아·어'], 's3.lips': ['바·마', '바·파', '사·자'], 's2.speak': ['아', '이', '우'], 's3.speak': ['사자', '주사', '치마'], 's4.speak': ['엄마', '김치', '약국'], 's4.lips': ['사과', '시계', '우유'], 's5.lips': ['안녕하세요', '천천히 말해 주세요'], 's5.speak': ['물 주세요', '어디예요?'], 's6.listen-only': ['병원', '카페', '은행'], 's6.speak': ['내 상황', '내 차례'] };
+export function cellWords(cell, max = 3) {
+  const s = cell?.src?.[0];
+  if (s?.from === 'listen') {
+    const ps = STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === s.stage);
+    const seen = new Set(); const out = [];
+    for (const p of ps) {
+      const it = p.items?.[0]; const opts = (it?.options || p.set).slice(0, 2).join('·');
+      if (!seen.has(opts)) { seen.add(opts); out.push(opts); }
+      if (out.length >= max) break;
+    }
+    return out;
+  }
+  return (CELL_WORDS[cell?.id] || []).slice(0, max);
+}
+
+/** 통과까지 숫자: 문제 칸 {kind:'answers', n, needN, acc, needAcc, days, needDays}, 판 칸 {kind:'rounds', tries, enough, word} */
+export function cellProgress(cell) {
+  const st = cell?.stat; if (!st) return null;
+  if (st.kind === 'rounds') return { kind: 'rounds', tries: Math.min(st.tries, cell.enough), enough: cell.enough, word: cell.word };
+  return { kind: 'answers', n: Math.min(st.n, RULE.passN), needN: RULE.passN, acc: Math.round((st.acc || 0) * 100), needAcc: Math.round(RULE.passAcc * 100), days: Math.min(st.days, RULE.passDays), needDays: RULE.passDays };
+}
+
+/** 받침 있으면 '으로', 없거나 ㄹ 받침이면 '로' (자모 낱자는 이름으로 읽는다: ㅈ 지읒 → 으로, ㄹ 리을·ㅏ 아 → 로) */
+const JAMO_BATCHIM = new Set(['ㄱ', 'ㄴ', 'ㄷ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ', 'ㄲ', 'ㄸ', 'ㅃ', 'ㅆ', 'ㅉ']);
+export function roParticle(w) {
+  const ch = String(w || '').slice(-1); if (!ch) return '로';
+  if (ch === 'ㄹ') return '로';
+  if (JAMO_BATCHIM.has(ch)) return '으로';
+  const code = ch.charCodeAt(0) - 0xac00;
+  if (code < 0 || code > 11171) return '로';
+  const jong = code % 28;
+  return jong === 0 || jong === 8 ? '로' : '으로';
+}
+/** 자주 헷갈린 짝(그 단계 듣기 기록에서 틀린 답). 돌려주는 값: [{ heard:'ㅅ', as:'ㅈ', n:3, pid }] 많은 것부터 */
+export function confusedOf(stage, { events = readEvents(), now = Date.now(), max = 3, pid = '' } = {}) {
+  const since = now - RULE.recentDays * DAY;
+  const m = new Map();
+  for (const e of events) {
+    if (!isListenEv(e) || e.ok || e.t < since || listenStageOfEvent(e) !== stage || (pid && e.pid !== pid)) continue;
+    const a = Array.isArray(e.pair) ? e.pair[0] : e.item; const b = Array.isArray(e.pair) ? e.pair[1] : e.chosen;
+    if (!a || !b) continue;
+    const k = `${a}|${b}`; const cur = m.get(k) || { heard: a, as: b, n: 0, pid: e.pid };
+    cur.n += 1; m.set(k, cur);
+  }
+  return [...m.values()].sort((x, y) => y.n - x.n).slice(0, max);
+}
+/** 그 단계에서 최근에 가장 많이 틀린 소리 짝 id(없으면 ''). 낱말 말하기 판 고르기(p5-speak ?w=3)도 쓴다 */
+export const worstListenPair = (stage, { events = readEvents(), now = Date.now() } = {}) => worstPair(stage, events, now);
+function worstPair(stage, events, now) {
+  const since = now - RULE.recentDays * DAY; const cnt = new Map();
+  for (const e of events) if (isListenEv(e) && !e.ok && e.t >= since && listenStageOfEvent(e) === stage) cnt.set(e.pid, (cnt.get(e.pid) || 0) + 1);
+  let best = ''; let bn = 0; for (const [pid, n] of cnt) if (n > bn) { best = pid; bn = n; }
+  return best;
+}
+
+/** 단계와 상관없이 최근 days 일에 가장 많이 틀린 짝 { pid, stage } (없으면 null). 같으면 최근에 틀린 것 */
+export function worstPairAny(events = readEvents(), now = Date.now(), days = 7) {
+  const since = now - days * DAY; const cnt = new Map();
+  for (const e of events) {
+    if (!isListenEv(e) || e.ok || e.t < since) continue;
+    const c = cnt.get(e.pid) || { n: 0, t: 0 }; c.n += 1; c.t = Math.max(c.t, e.t); cnt.set(e.pid, c);
+  }
+  let best = null;
+  for (const [pid, c] of cnt) if (!best || c.n > best.n || (c.n === best.n && c.t > best.t)) best = { pid, ...c };
+  const stage = best ? listenStageOfEvent({ pid: best.pid }) : 0;
+  return best && stage ? { pid: best.pid, stage } : null;
+}
+
+/**
+ * 오늘 할 3개(규칙 기반). 틀린 짝이 있으면 그 짝 연습을 맨 앞에, 그다음 지금 칸, 그 단계의 ①→②→③→④ 중 아직 안 통과한 칸, 다음 단계.
+ * state: mapOf 와 같음(map 을 주면 그대로 쓴다). 돌려주는 값: [{ id, stage, col, title, name, href, label, why:'wrong'|'now'|'next', pid? }] 3개(칸이 모자라면 더 적게)
+ */
+export function todayPlan(state = {}) {
+  const now = state.now ?? Date.now();
+  const events = state.events ?? readEvents();
+  const map = state.map ?? mapOf({ ...state, events, now });
+  const curRow = map.curRow;
+  // 틀린 짝: 지금 단계에서 먼저 찾고, 없으면 최근 7일 다른 단계에서(QADATA: 4단계가 기본인데 3단계에서 틀린 짝이 추천에 안 떴다)
+  let bad = worstPair(curRow, events, now); let badRow = curRow;
+  if (!bad) { const any = worstPairAny(events, now, 7); if (any) { bad = any.pid; badRow = any.stage; } }
+  // 3단계 ④는 틀린 짝이 있으면 그 짝 낱말 판으로(주소만, why 는 그대로)
+  const item = (x, why, pid = '') => ({ id: x.id, stage: x.n, col: x.c, title: `${x.n}단계 ${x.row} · ${x.name}`, name: `${x.name}`, href: cellHref(x, { pid: pid || (x.id === 's3.speak' && badRow === 3 ? bad : ''), events }), label: cellLabel(x), why, ...(pid ? { pid } : {}) });
+  const out = []; const used = new Set();
+  const push = (x, why, pid) => { if (!x || used.has(x.id) || x.status !== 'open' || out.length >= 3) return; used.add(x.id); out.push(item(x, why, pid)); };
+  if (bad) push(map.cells.find((x) => x.n === badRow && x.c === 1), 'wrong', bad);
+  if (map.cur) push(map.cells.find((x) => x.id === map.cur), 'now');
+  for (const r of [curRow, curRow + 1, curRow + 2]) for (const x of map.cells.filter((y) => y.n === r)) if (x.state !== 'passed') push(x, 'next');
+  for (const x of map.cells.filter((y) => y.n === curRow)) push(x, 'next'); // 다 통과했으면 지금 단계 복습
+  return out;
+}
+
+/* ───── 듣기 단계 화면(stage-*): 과 번호 · 틀린 것만 · 통과까지 ───── */
+/** 듣기 n단계의 과(소리 짝) 목록과 번호: [{ p, no:'3-1', label:'3-1 ㅂ·ㅍ' }] — 번호는 자료 순서 */
+export function listenLessons(n) {
+  return STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === n).map((p, i) => ({ p, no: `${n}-${i + 1}`, label: p.set.slice(0, 3).join('·') }));
+}
+/**
+ * 듣기 n단계 '틀린 것만' 문항: 최근 30일 그 단계에서 틀렸고 그 뒤로 다시 맞히지 않은 문항(③ 소리만 다시에서 맞힌 것도 맞힘으로 침)(짝 자료의 실제 문항만, 지어내지 않음).
+ * 돌려주는 값: [{...문항, pid, chip}] (없으면 빈 목록)
+ */
+export function wrongItems(n, { events = readEvents(), now = Date.now(), max = 8 } = {}) {
+  const since = now - RULE.recentDays * DAY; const last = new Map();
+  for (const e of events) {
+    // ③ 소리만 다시에서 맞힌 기록(retest·of)도 '다시 맞힘'으로 본다(통과 집계 isListenEv 는 그대로 첫 시도만)
+    const retestOk = (e.kind === 'listen' || e.kind === 'review') && e.pid && (e.retest || e.of) && e.ok;
+    if ((!isListenEv(e) && !retestOk) || e.t < since || listenStageOfEvent(e) !== n) continue;
+    last.set(`${e.pid}|${e.item}`, { ok: !!e.ok, t: e.t, pid: e.pid, item: e.item });
+  }
+  const out = [];
+  for (const x of [...last.values()].filter((v) => !v.ok).sort((a, b) => b.t - a.t)) {
+    const p = PAIRS.get(x.pid); const it = p?.items?.find((i) => i.answer === x.item);
+    if (it && out.length < max) out.push({ ...it, pid: p.id, chip: p.chip || '' });
+  }
+  return out;
+}
+/** 칸 하나의 통과까지 한 줄(실제 규칙 RULE 숫자로). cell: mapOf 의 칸 */
+export function passLine(cell) {
+  if (!cell || cell.status !== 'open') return '';
+  const head = `${cell.n}단계 ${cell.name}`;
+  if (cell.state === 'passed') { const ch = cell.name.slice(-1).charCodeAt(0) - 0xac00; return `${head}${ch >= 0 && ch < 11172 && ch % 28 ? '은' : '는'} 통과했어요`; } // 보기는·구별은
+  const st = cell.stat; if (!st) return '';
+  const unit = { 판: '판', 짝: '짝', 문장: '문장' }[cell.word] || '번';
+  if (st.kind === 'rounds') return `${head} 통과까지 ${Math.max(0, cell.enough - st.tries)}${unit} 더 남았어요`;
+  const q = Math.max(0, RULE.passN - st.n); const d = Math.max(0, RULE.passDays - st.days);
+  if (q || d) return `${head} 통과까지 ${[q ? `${q}문제` : '', d ? `${d}일` : ''].filter(Boolean).join('·')} 더 남았어요`;
+  return `맞힌 비율이 ${Math.round(RULE.passAcc * 100)}% 이상이면 ${head} 통과예요`;
+}

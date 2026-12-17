@@ -223,6 +223,17 @@
       ],
       "title": "Edits"
      },
+     "firstTry": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Firsttry"
+     },
      "heard": {
       "anyOf": [
        {
@@ -234,6 +245,17 @@
        }
       ],
       "title": "Heard"
+     },
+     "hintUsed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hintused"
      },
      "hinted": {
       "anyOf": [
@@ -266,6 +288,17 @@
       ],
       "title": "Kind",
       "type": "string"
+     },
+     "mix": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mix"
      },
      "ms": {
       "anyOf": [
@@ -323,6 +356,19 @@
       "title": "Picked",
       "type": "string"
      },
+     "pid": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pid"
+     },
      "plays": {
       "anyOf": [
        {
@@ -335,6 +381,28 @@
        }
       ],
       "title": "Plays"
+     },
+     "retest": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retest"
+     },
+     "sent": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent"
      },
      "session": {
       "anyOf": [
@@ -353,6 +421,18 @@
       "maxLength": 120,
       "title": "Shown",
       "type": "string"
+     },
+     "sk": {
+      "anyOf": [
+       {
+        "maxLength": 12,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sk"
      },
      "slow": {
       "anyOf": [
@@ -7059,6 +7139,17 @@
       ],
       "title": "Edits"
      },
+     "firstTry": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Firsttry"
+     },
      "heard": {
       "anyOf": [
        {
@@ -7070,6 +7161,17 @@
        }
       ],
       "title": "Heard"
+     },
+     "hintUsed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hintused"
      },
      "hinted": {
       "anyOf": [
@@ -7102,6 +7204,17 @@
       ],
       "title": "Kind",
       "type": "string"
+     },
+     "mix": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mix"
      },
      "ms": {
       "anyOf": [
@@ -7159,6 +7272,19 @@
       "title": "Picked",
       "type": "string"
      },
+     "pid": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pid"
+     },
      "plays": {
       "anyOf": [
        {
@@ -7171,6 +7297,28 @@
        }
       ],
       "title": "Plays"
+     },
+     "retest": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retest"
+     },
+     "sent": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent"
      },
      "session": {
       "anyOf": [
@@ -7189,6 +7337,18 @@
       "maxLength": 120,
       "title": "Shown",
       "type": "string"
+     },
+     "sk": {
+      "anyOf": [
+       {
+        "maxLength": 12,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sk"
      },
      "slow": {
       "anyOf": [

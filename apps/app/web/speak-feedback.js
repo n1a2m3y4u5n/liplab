@@ -89,7 +89,7 @@ export function paceOf(mineSec, modelSec) {
 
 /** 크기: 기기에서 잰 평균(0~1, 알맞은 띠 0.35~0.75)과 서버가 잰 찌그러짐·작음(level) */
 export function loudOf(avg, level = {}) {
-  if (level.loud) return { key: 'loud', text: '소리가 너무 커서 찌그러졌어요' };
+  if (level.loud) return { key: 'loud', text: '소리가 너무 커서 깨졌어요' };
   if (level.quiet || (avg != null && avg < 0.35)) return { key: 'quiet', text: '목소리가 조금 작았어요' };
   if (avg != null && avg > 0.75) return { key: 'loud', text: '목소리가 조금 컸어요' };
   if (avg == null) return null;

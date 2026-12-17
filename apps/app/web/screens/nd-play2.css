@@ -160,7 +160,7 @@
 .np2-q.is-asked.has-line::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 1.5px; background: var(--n-blue-soft); }
 .np2-q__a { flex: none; }
 .np2-q:disabled { color: var(--n-ink); cursor: default; }
-@media (hover: hover) { .np2-q:not(.is-asked):not(:disabled):hover { background: var(--n-card); } .np2-q.is-asked:not(:disabled):hover { color: var(--n-blue); } }
+@media (hover: hover) { .np2-q:not(.is-asked):not(:disabled):hover { background: var(--n-card); } .np2-q.is-asked:not(:disabled):hover { color: var(--n-blue-text); } }
 .np2-log { display: none; }
 .np2-toggle.is-gone { visibility: hidden; }
 .np2-twenty .np2-toggle { margin-top: 16px; }
@@ -279,7 +279,7 @@ html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers { g
   .np2-block { background: var(--n-line); border-radius: var(--n-r-card); }
 }
 .np2-done .np2-pin { width: auto; height: 100%; color: var(--n-line); }
-.np2-done .np2-pin.is-found { color: var(--n-blue); }
+.np2-done .np2-pin.is-found { color: var(--n-blue-text); }
 .np2-done.np2-route.has-prev .np2-pin { height: 95.5%; }
 .np2-word.is-long .np2-word__main { max-width: 12em; text-wrap: balance; }
 

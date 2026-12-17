@@ -4,6 +4,7 @@
 // - 파일이 없거나 WebGL이 지원되지 않으면 즉시 fallback으로 넘겨 ia.md '3D 미지원' 상태를 띄운다.
 
 import { openGate, whenGateClear } from '../loading.js';
+import { reducedMotion } from '../motion.js';
 
 const HEAD_LITE_URL = '/dev-model/mh_head_lite.glb';
 const HEAD_HQ_URL = '/dev-model/mh_head_hq.glb';
@@ -994,7 +995,8 @@ export function mountHead3D(canvas, {
   };
 
   // 자연스러운 생동감 상태 (3~6초 무작위 깜빡임 · 미세 시선 · 호흡/고개 미세 흔들림)
-  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  // 움직임 줄이기: OS 설정과 앱 설정(data-reduce-motion) 둘 다, 매 프레임 다시 본다(중간에 바꿔도 반영, QAA11Y 4)
+  const reduceMotion = () => typeof window !== 'undefined' && reducedMotion();
   let idleTime = 0;
   let nextBlinkAt = 3.2 + Math.random() * 2.6;
   let blinkActiveT = -1;
@@ -1029,7 +1031,7 @@ export function mountHead3D(canvas, {
   };
 
   const applyIdleTransform = (t) => {
-    if (!headRig || reduceMotion) return;
+    if (!headRig || reduceMotion()) return;
     // 입 크게 보기나 발화 중에는 흔들림을 더 작게 억제해 입모양 가독성을 최우선으로 지킨다
     const damp = curCamName === 'mouth' ? 0.25 : playing ? 0.45 : 1.0;
     const breath = Math.sin(t * 1.38);
@@ -1077,7 +1079,7 @@ export function mountHead3D(canvas, {
 
     // 1. 무작위 3~6초 자연 깜빡임
     let blink = 0;
-    if (reduceMotion) { /* 깜빡임 없음 */ } else if (blinkActiveT >= 0) {
+    if (reduceMotion()) { /* 깜빡임 없음 */ } else if (blinkActiveT >= 0) {
       blinkActiveT += dt;
       if (blinkActiveT >= BLINK_DUR) {
         blinkActiveT = -1;
@@ -1092,7 +1094,7 @@ export function mountHead3D(canvas, {
     }
 
     // 2. 아주 작은 시선 움직임 (카메라 주변 ±1~2도)
-    if (!reduceMotion && idleTime >= nextGazeAt) {
+    if (!reduceMotion() && idleTime >= nextGazeAt) {
       gazeTargetX = (Math.random() - 0.5) * 0.11;
       gazeTargetY = (Math.random() - 0.5) * 0.07;
       nextGazeAt = idleTime + 2.2 + Math.random() * 2.6;
@@ -1111,7 +1113,7 @@ export function mountHead3D(canvas, {
         applyIdleTransform(idleTime);
         renderOnce();
         onProgress?.({ u: 1, t: track.duration, duration: track.duration, syl: -1, playing: false, ended: true });
-        raf = reduceMotion ? 0 : requestAnimationFrame(loop); // 움직임 줄이기: 끝나면 루프를 멈춘다
+        raf = reduceMotion() ? 0 : requestAnimationFrame(loop); // 움직임 줄이기: 끝나면 루프를 멈춘다
         return;
       }
     }
@@ -1119,7 +1121,7 @@ export function mountHead3D(canvas, {
     applyPoseAt(playT, { blink, gx: gazeX, gy: gazeY });
     applyIdleTransform(idleTime);
     renderOnce();
-    raf = reduceMotion && !playing ? 0 : requestAnimationFrame(loop);
+    raf = reduceMotion() && !playing ? 0 : requestAnimationFrame(loop);
   };
 
   const placeCamera = (name) => {
@@ -1538,39 +1540,37 @@ export function mountHead3D(canvas, {
       mk('firstFrame');
       stage(98);
       if (gate) {
-        // 첫 프레임 안정: 그리기 루프를 게이트 뒤에서 먼저 돌려, 프레임 간격이 고르게 될 때까지(최대 1.2초) 기다린다.
-        // 그다음 짧게 fps를 재어 모자라면 해상도를 낮추고, 더 가벼운 판이 필요하면 그 교체도 여기(로딩 중)에서 끝낸다.
-        // → 들어간 뒤에는 텍스처·품질 교체가 한 번도 일어나지 않는다.
-        startLoop();
-        await settleFrames(1200);
-        mk('stable');
-        if (!qualityForced && !reduceMotion && !disposed) {
-          let prevFps = 0;
-          for (let i = 0; i < 2 && !disposed; i++) {
-            const fps = await measureFps(500);
-            stats.fps = Math.round(fps);
-            if (fps >= MIN_FPS) break;
-            if (i > 0 && fps < prevFps * 1.1) { restoreStep(); break; } // 낮춰도 안 나아지면 병목이 해상도가 아니다
-            if (ladderStep >= LADDER.length - 1) break;
-            prevFps = fps;
-            ladderStep += 1;
-            resize();
-          }
-          if (!disposed && LADDER[ladderStep].light && useHQ && !lockedLight) {
-            lockedLight = true;
-            const [h, o] = await Promise.all([loadHeadBuffer({ hq: false }), loadOutfitBuffer({ hq: false })]);
-            if (!disposed) await swapModels(h, o);
-            await settleFrames(600);
-          }
-          mk('adapted');
-        }
-        if (disposed) { lipLoader.destroy(); return false; }
+        // FIXB(QAA11Y 3): 덮개는 첫 그리기 직후 걷는다(예전엔 프레임 안정·fps 재기까지 약 2.4초 더 덮었다).
+        // 프레임 안정·fps 재기·해상도 낮추기는 들어간 뒤 뒤에서 한다. 더 가벼운 얼굴로 바꾸기는 아주 느릴 때만(한 번 바뀔 수 있음).
         lipLoader.done();
         await whenGateClear();
         if (disposed) return false;
         mk('entered');
         startLoop();
         onState?.('ready');
+        (async () => {
+          await settleFrames(1200);
+          mk('stable');
+          if (!qualityForced && !reduceMotion() && !disposed) {
+            let prevFps = 0;
+            for (let i = 0; i < 2 && !disposed; i++) {
+              const fps = await measureFps(500);
+              stats.fps = Math.round(fps);
+              if (fps >= MIN_FPS) break;
+              if (i > 0 && fps < prevFps * 1.1) { restoreStep(); break; }
+              if (ladderStep >= LADDER.length - 1) break;
+              prevFps = fps;
+              ladderStep += 1;
+              resize();
+            }
+            if (!disposed && LADDER[ladderStep].light && useHQ && !lockedLight) {
+              lockedLight = true;
+              const [h, o] = await Promise.all([loadHeadBuffer({ hq: false }), loadOutfitBuffer({ hq: false })]);
+              if (!disposed) await swapModels(h, o);
+            }
+            mk('adapted');
+          }
+        })().catch(() => { /* 품질 조정은 못 해도 얼굴은 그대로 */ });
       } else {
         lipLoader.done();
         startLoop();

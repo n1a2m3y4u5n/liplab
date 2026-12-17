@@ -8,12 +8,15 @@ import {
 import authClient from './auth-client.js';
 import { api, ensureLearner } from './api-client.js';
 import { isExhibit } from './exhibit.js';
-import { reviewStore } from './review-store.js';
+import { reviewStore, dropReviewCache } from './review-store.js';
 import { stepsForStart } from './real-data.js';
 import { usage } from './usage-log.js';
+import { eventsFromAttempts, mergeEvents } from './attempt-events.js';
+import { firstTries } from './result-stats.js';
+import { replayPasses, clearCurr, migrateLegacy, readRounds } from './curriculum.js';
 
 const KEY = 'liplab.r5.learn.v1';
-const MAX_EVENTS = 400;
+const MAX_EVENTS = 2000; // 다른 기기 기록을 받아 합쳐도 통과 칸을 다시 셀 만큼(FIXA: 400 → 2000)
 const MAX_SESSIONS = 60;
 const MAX_ATTEMPTS = 5000; // 문항 기록(docs/app/attempt-record.md): 최근 90일, 최대 5,000건
 const ATTEMPT_DAYS = 90;
@@ -125,6 +128,11 @@ function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where
   if (extra?.speed && extra.speed < 1) a.slow = true;
   if (work?.cams) a.cams = Math.min(99, work.cams);
   if (work?.edits) a.edits = Math.min(99, work.edits);
+  // 다른 기기에서 진행을 다시 셀 때 쓰는 표시(FIXA, 서버 AttemptIn 선택 필드): 듣기 짝 id·섞기 판, 독화 문장, 말하기 종류
+  if (extra?.pid) a.pid = cut(extra.pid, 40);
+  if (extra?.mix) a.mix = true;
+  if (extra?.sent) a.sent = true;
+  if (extra?.sk) a.sk = cut(extra.sk, 12);
   return a;
 }
 /** 그날(dayStart~다음 날 0시) 문항 기록, 시간순 */
@@ -132,6 +140,8 @@ export function attemptsOfDay(dayStartMs) {
   const end = dayStartMs + 86400000;
   return (load().attempts || []).filter((a) => a.t >= dayStartMs && a.t < end).sort((x, y) => x.t - y.t);
 }
+/** ms 뒤의 문항 기록(판 끝 '지난 7일' 계열 견주기, RESULT3) */
+export function attemptsSince(ms) { return (load().attempts || []).filter((a) => a.t >= ms); }
 /** 같은 `session` 이 없으면 같은 유형에서 30분 안의 연속 기록을 한 묶음으로 */
 export function groupAttempts(list) {
   const groups = [];
@@ -161,7 +171,7 @@ export function beginSession(kind) {
 }
 
 /** 한 문제(또는 한 문장)를 풀었을 때 부른다. ok: 맞음/해냄, chosen: 고른 답(틀렸을 때 헷갈림 짝 계산) */
-export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {}, where = '', step = '', shown = '', answer = '', heard = '', turns = null }) {
+export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {}, where = '', step = '', shown = '', answer = '', heard = '', turns = null, trace = false }) {
   const s = load();
   migrateReview();
   if (!cur || cur.kind !== kind) beginSession(kind);
@@ -178,11 +188,13 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
   let work = null;
   try { work = usage.question({ kind, item, ok, ms, hinted: hinted || !!extra?.hint, speed: extra?.speed, pid: extra?.pid, options: options?.length, pair: ev.pair, band: extra?.band, slow: !!(extra?.speed && extra.speed < 1) }); } catch { /* 사용 기록이 안 돼도 연습은 계속 */ }
   const rec = makeAttempt({ kind, item, chosen, ok, ms, options, hinted: hinted || !!extra?.hint, extra, where, step, shown, answer, heard, turns, t: now, sid: cur?.sid, work });
+  if (trace) { rec.firstTry = !!ok; rec.hintUsed = false; } // 듣기 '소리만 → 입 모양 힌트 → 소리만 다시'(p1-listen.js): 첫 시도 결과. 힌트·재시험은 아래 두 함수가 채운다
   (s.attempts || (s.attempts = [])).push(rec);
+  ev.aid = rec.id; // 서버에서 같은 기록을 다시 받아도 겹치지 않게
   cur.n += 1;
   if (ok) cur.ok += 1;
   cur.jamo.push(...ev.jamo);
-  if (options && options.length >= 2) cur.trials.push({ at: now, answer: item, picked: chosen || item, options, correct: !!ok, ms, hinted });
+  if (options && options.length >= 2) cur.trials.push({ at: now, answer: item, picked: chosen || item, options, correct: !!ok, ms, hinted, ...(extra?.pid ? { pid: extra.pid } : {}) });
   // 틀린 말은 '어려웠던 말 모음'에 넣는다
   if (!ok && kind !== 'speak' && chosen) {
     const text = `${item} / ${chosen}`;
@@ -195,6 +207,39 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
   // 복습 목록(review-store.js): 같은 문항 기록(attempt record v1)으로 틀린 것을 모으고, 다시 맞히면 '맞힌 것'으로 옮긴다
   try { reviewStore().record(rec); } catch { /* 복습 목록이 안 돼도 연습은 계속 */ }
   applyLearning();
+  return { t: now, id: rec.id };
+}
+
+/* ───────── 듣기 힌트·재시험(p1-listen.js) ─────────
+   ① 소리만으로 틀리면 ② 입 모양 힌트(3D 얼굴과 함께 듣기) → ③ 소리만 다시.
+   통과 계산(curriculum.js recordsOf)은 지금처럼 ① 첫 시도만 센다: 재시험 이벤트는 retest:true 라 거기서 빠지고,
+   학습자 모델(learner.js)은 0.5 무게로, 서버(practice-log)는 retest 시도로 받는다(서버 기준: 재시험은 통과의 보조 조건).
+   ② 힌트 단계에서 고른 답은 소리만이 아니라서 맞음·틀림 어디에도 세지 않는다. */
+const findAttempt = (s, ref) => (ref?.id ? (s.attempts || []).find((a) => a.id === ref.id) : null);
+/** ② 입 모양 힌트를 열었다. face: 3D 얼굴이 실제로 떴는지(못 띄우면 false) */
+export function logHintUsed(ref, { face = true } = {}) {
+  const s = load(); const a = findAttempt(s, ref);
+  if (!a) return false;
+  a.hintUsed = true; a.hinted = true;
+  if (!face) a.hintFace = false;
+  save();
+  return true;
+}
+/** ③ 소리만 다시의 결과. ref: 첫 시도 logAttempt 가 돌려준 값. ok: 소리만으로 맞힘 */
+export function logRetest(ref, { kind, item, chosen = '', ok, options = null, ms = 0, extra = {} }) {
+  const s = load();
+  const now = Date.now();
+  const a = findAttempt(s, ref);
+  if (a) { a.retest = !!ok; a.hintUsed = true; a.hinted = true; if (chosen) a.retestPicked = cut(chosen); }
+  const ev = { t: now, kind, item: String(item || '').slice(0, 60), ok: !!ok, retest: true, hint: 1, of: ref?.t || 0, ...extra };
+  if (options && options.length >= 2) ev.opts = options.slice(0, 4).map((o) => String(o).slice(0, 20));
+  ev.jamo = jamoOf(item).slice(0, 2);
+  if (!ok && chosen) { ev.pair = diffPair(item, chosen); ev.chosen = String(chosen).slice(0, 20); }
+  s.events.push(ev);
+  if (cur && cur.kind === kind && options && options.length >= 2) cur.trials.push({ at: now, answer: item, picked: chosen || item, options, correct: !!ok, ms, hinted: true, retest: true });
+  save();
+  applyLearning();
+  return ev;
 }
 
 /** 회차 마무리(완료 화면에서). 요약을 돌려준다. 이미 끝낸 회차면 같은 요약을 다시 돌려준다. */
@@ -206,7 +251,8 @@ export function finishSession(kind = null) {
   const now = Date.now();
   const fam1 = familiarSet();
   const newly = [...fam1].filter((j) => !cur.familiar0.has(j));
-  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid };
+  // key: 같은 판끼리 '지난번'을 견주는 열쇠(한 짝이면 짝 id, 섞기면 mix:<단계>). 판 끝 화면(p8)이 currentSession().key 로 미리 적어 둔다
+  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid, ...(cur.key ? { key: cur.key } : {}) };
   s.sessions.push(rec);
   save();
   const summary = {
@@ -237,6 +283,8 @@ export function setEffort(value) {
 }
 
 export function currentSession() { return cur; }
+/** 지난 회차 요약들(오래된 것부터). 판 끝 화면의 '지난번 n개'에 쓴다 */
+export function pastSessions() { return (load().sessions || []).slice(); }
 
 /* ───────── 서버 연습 기록 (로그인했을 때만) ───────── */
 // 인터넷이 끊겼거나 서버가 안 될 때 못 올린 회차는 기기에 모아 두었다가(보낼 칸) 다시 연결되면 올린다.
@@ -273,6 +321,26 @@ const SYNC_KEY = 'liplab.attempts.sync.v1';
 const readSync = () => { try { const v = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
 const writeSync = (v) => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(v)); } catch { /* 계속 */ } };
 let syncing = false;
+/* 계정별 기록(FIXA): 이 기기의 학습 기록·통과 칸·받기 커서·복습 목록은 마지막으로 맞춘 계정(owner) 것이다.
+   다른 계정으로 들어오면 지금 것을 '<열쇠>@<전 계정>' 으로 옮겨 두고, 새 계정 것이 있으면 되살린다(없으면 빈 기록 → 서버에서 받는다).
+   이렇게 해야 A 의 기록이 B 의 지도에 보이거나 B 계정으로 올라가지 않는다. 처음(owner 없음)에는 지금 기록을 그 계정 것으로 삼는다 */
+const OWNED_KEYS = [KEY, 'liplab.curr.v1', 'liplab.attempts.sync.v1', 'liplab.review.v1'];
+export function switchOwner(id) {
+  const s = load();
+  if (!id || s.owner === id) return false;
+  if (!s.owner) { s.owner = id; save(); return false; }
+  save();
+  try {
+    for (const k of OWNED_KEYS) { const v = localStorage.getItem(k); if (v != null) localStorage.setItem(`${k}@${s.owner}`, v); else localStorage.removeItem(`${k}@${s.owner}`); }
+    for (const k of OWNED_KEYS) { const v = localStorage.getItem(`${k}@${id}`); if (v != null) { localStorage.setItem(k, v); localStorage.removeItem(`${k}@${id}`); } else localStorage.removeItem(k); }
+  } catch { /* 저장소 막힘: 아래에서 빈 기록으로 */ }
+  mem = null; cur = null; lastSummary = null;
+  load().owner = id; save();
+  try { dropReviewCache(); } catch { /* 계속 */ }
+  applyLearning();
+  return true;
+}
+
 /** 돌려주는 값: 'ok' | 'skip'(로그인 안 함·인터넷 없음) | 'fail'. deps: 시험에서 api·ensureLearner·저장소를 바꿔 끼운다 */
 export async function syncAttempts(deps = {}) {
   if (syncing) return 'skip';
@@ -286,6 +354,7 @@ export async function syncAttempts(deps = {}) {
     }
     const me = await who();
     if (!me?.id) return 'skip';
+    switchOwner(String(me.id));
     const s = load();
     const st = readSync();
     const base = `/learners/${encodeURIComponent(me.id)}/attempts`;
@@ -318,9 +387,28 @@ export async function syncAttempts(deps = {}) {
       writeSync(st);
       if (!r.data?.hasMore) break;
     }
-    if (added) { s.attempts.sort((x, y) => x.t - y.t); save(); }
+    if (added) s.attempts.sort((x, y) => x.t - y.t);
+    if (added || !s.ev2) { mergeServerAttempts(s); save(); applyLearning(); }
     return 'ok';
   } catch { return 'fail'; } finally { syncing = false; }
+}
+
+/**
+ * 받은 문항 기록을 events 로도 합친다(FIXA): 오늘 탭·내 길·복습·소리 지도·통과 칸이 다른 기기에서도 같은 진행으로 보이게.
+ * 처음 한 번(ev2 표시 전)은 가진 문항 기록 전부를, 그 뒤로는 서버에서 받은 것(onServer)만 본다. 합친 뒤 통과 칸을 기록으로 다시 센다.
+ */
+export function mergeServerAttempts(s = load()) {
+  const src = (s.attempts || []).filter((a) => a.onServer || !s.ev2);
+  const added = mergeEvents(s.events, eventsFromAttempts(src, { jamoOf, diffPair }));
+  s.ev2 = 1;
+  if (added) {
+    s.events = s.events.slice(-MAX_EVENTS);
+    try { save(); replayPasses({ events: s.events }); } catch { /* 통과 칸은 다음 지도 계산에서 */ }
+    // 옛 단계 → 새 칸 옮기기도 받은 기록으로 다시(빈 기기에서 지도를 먼저 열면 기록이 오기 전에 한 번 돌고 끝났다, QADATA). 더하기만 한다
+    try { migrateLegacy({ force: true }); } catch { /* 계속 */ }
+    try { window.dispatchEvent(new Event('liplab:synced')); } catch { /* 화면 없음(시험) */ }
+  }
+  return added;
 }
 
 /** 돌려주는 값: 'sent' 올림 · 'later' 나중에(보낼 칸에 둠) · 'skip' 올릴 것 없음·거절됨 */
@@ -347,7 +435,7 @@ async function syncPractice(item) {
         endedAt: Math.max(endedAt, valid[valid.length - 1].at),
         trials: valid.map((t, i) => ({
           at: t.at, contrast: `${t.answer}-${t.options.find((o) => o !== t.answer) || t.answer}`.slice(0, 40), options: t.options, answer: t.answer, picked: t.picked,
-          correct: t.correct, retest: false, hinted: !!t.hinted, ms: Math.min(Math.max(0, Math.round(t.ms || 0)), 600000), voice: 'synth',
+          correct: t.correct, retest: !!t.retest, hinted: !!t.hinted, ms: Math.min(Math.max(0, Math.round(t.ms || 0)), 600000), voice: 'synth',
         })),
       }],
     };
@@ -403,7 +491,8 @@ export function applyLearning() {
 
     // 1) 자모 상태 (듣기·독화·복습 시도)
     const stat = {};
-    for (const e of s.events) {
+    const firsts = firstTries(s.events); // 집계는 첫 시도만(③ 소리만 다시 retest 줄 빼기, 판 끝·기록 탭과 같은 기준)
+    for (const e of firsts) {
       if (e.kind === 'speak') continue;
       for (const j of e.jamo || []) { const a = stat[j] || (stat[j] = { ok: 0, n: 0 }); a.n += 1; if (e.ok) a.ok += 1; }
     }
@@ -422,7 +511,9 @@ export function applyLearning() {
     for (const e of s.events) if (e.kind === 'speak') (e.jamo || []).forEach((j) => SPEAK_DONE_SET.add(j));
 
     // 3) 연습한 날 · 이번 주 · 이번 달
-    const days = new Set(s.events.map((e) => dayKey(e.t)).concat(s.sessions.map((r) => dayKey(r.t))));
+    // 놀이·입 모양 비교·목소리 공·말하기 판(curr.v1 rounds)만 한 날도 연습한 날이다(QADATA: 코치 추천은 '끝냄'인데 이번 주 칸은 비었다)
+    let roundTs = []; try { roundTs = readRounds().map((r) => r.t).filter(Number.isFinite); } catch { roundTs = []; }
+    const days = new Set(s.events.map((e) => dayKey(e.t)).concat(s.sessions.map((r) => dayKey(r.t)), roundTs.map(dayKey)));
     CAL_MONTH.practiced.clear();
     base.practiced.forEach((d) => CAL_MONTH.practiced.add(d));
     let newMonthDays = 0;
@@ -496,7 +587,7 @@ export function applyLearning() {
 
     // 6) 헷갈린 짝 · 오늘 복습 예약
     const pairStat = new Map();
-    for (const e of s.events) {
+    for (const e of firsts) {
       if (!e.pair) continue;
       const key = [...e.pair].sort().join('');
       const a = pairStat.get(key) || { a: e.pair[0], b: e.pair[1], miss: 0, right: 0 };
@@ -504,7 +595,7 @@ export function applyLearning() {
       pairStat.set(key, a);
     }
     // 맞힌 문제도 센다: 보기에 그 짝의 다른 소리가 있었던 맞힘은 그 짝의 '맞힌 횟수'
-    for (const e of s.events) {
+    for (const e of firsts) {
       if (!e.ok || !e.opts) continue;
       for (const o of e.opts) {
         const dp = o === e.item ? null : diffPair(e.item, o);
@@ -582,6 +673,7 @@ export function sessionToday(kind) {
 export function resetLearning() {
   mem = blank();
   save();
+  try { clearCurr(); } catch { /* 계속 */ } // 통과 칸·판 기록(liplab.curr.v1)도 같이(FIXA: 지운 뒤에도 지도에 통과 칸이 남았다)
   applyLearning();
 }
 

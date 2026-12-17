@@ -6,6 +6,9 @@ import { getGameRankJoined } from './play-rank-data.js';
 import { serverRank, RANK_EVENT } from '../rank-server.js';
 import { playDone, nWords, bindWords, nWeeks, weekSlots, keepNickOff, hasRecord, myBest, myRank, rankList, rankLeague, pastWeeks, lastRound, withEul } from './nd-play-parts.js';
 
+import { lipRoundReport } from './play-quiz.js';
+import { withRoundCard, bindRoundCard } from './nd-round-card.js';
+
 export const nd = true;
 
 export const render = () => {
@@ -17,26 +20,28 @@ export const render = () => {
   const isNew = saved && score > 0 && score > saved.prev;
   const title = !score ? '몸풀기를 마쳤어요!' : first ? '첫 기록이에요!' : isNew ? '새 최고 기록이에요!' : '멋지게 마쳤어요!';
   const rows = saved
-    ? (saved.missed.length ? saved.missed.map((m) => ({ text: m.w, note: `“${m.picked}”${withEul(m.picked).slice(m.picked.length)} 골랐어요` })) : saved.hits.map((w) => ({ text: w })))
+    ? (saved.missed.length ? saved.missed.map((m) => ({ text: m.w, note: `“${m.picked}”${withEul(m.picked).slice(m.picked.length)} 골랐어요`, say: [m.w, m.picked] })) : saved.hits.map((w) => ({ text: w })))
     : (played ? getRankHardWords().map((w) => ({ text: w })) : []);
   // 로그인했으면 서버 순위(올린 판이 들어간 뒤 다시 그림), 아니면 별명을 켰을 때만 기기 순위
   const rank = getGameRankJoined('lipread') || serverRank() ? myRank('lipread') : null;
   const low = rank && rank > rankList('lipread').length - 5;
   const mine = rank ? `<div class="npl-mine"><p class="npl-mine__txt"><strong class="n-t-card">${low ? esc(rankLeague('lipread')) : `${rank}위`}</strong><span class="n-t-sub n-c-sub">${low ? '리그는 내려가지 않아요' : '이번 주 내 순위'}</span></p>${nButton({ label: '순위표 보기', href: '#/rank/board?game=lipread', cls: 'npl-btn48' })}</div>` : '';
-  return playDone({
+  const rep = saved?.trials?.length ? lipRoundReport(saved.trials) : null; // 판 끝 분석(RESULT4): 방금 한 판일 때만
+  return withRoundCard(playDone({
     title, under: score ? '' : '<p class="npl-done__under n-t-body-b">아직 맞힌 낱말은 없어요</p>',
     big: score ? `${score}개` : '', unit: score ? '맞혔어요' : '',
     art: nWeeks(weekSlots('lipread', week, { nowLabel: score && score < week ? '이번 주 최고' : '이번 주' }), { tall: past.length ? 1 : 0.553 }),
     sideTitle: rows.length ? (saved && !saved.missed.length ? '이번에 맞힌 낱말' : '어려웠던 낱말') : '',
     side: `${rows.length ? nWords(rows, { kind: '랭킹전' }) : ''}${mine}`,
-    actions: [{ label: '한 판 더 하기', href: '#/rank/play' }, { label: '나가기', href: '#/play' }],
+    actions: rep?.act ? [rep.act, { label: '한 판 더 하기', href: '#/rank/play' }] : [{ label: '한 판 더 하기', href: '#/rank/play' }, { label: '나가기', href: '#/play' }],
     cls: `npl-res${score ? '' : ' is-zero'}`,
-  });
+  }), rep, { place: 'side' });
 };
 
 export function mount(root) {
   bindWords(root);
-  if (!serverRank()) return undefined;
+  const offCard = bindRoundCard(root); // 어려웠던 낱말 다시 듣기(RESULT4)
+  if (!serverRank()) return offCard;
   // 방금 판이 서버에 들어가 순위가 새로 오면 '이번 주 내 순위'만 바꾼다(나머지는 그대로)
   const onRank = (e) => {
     if (e.detail?.game && e.detail.game !== 'lipread') return;
@@ -46,5 +51,5 @@ export function mount(root) {
     if (!cur && next) bindWords(root);
   };
   window.addEventListener(RANK_EVENT, onRank);
-  return () => window.removeEventListener(RANK_EVENT, onRank);
+  return () => { offCard(); window.removeEventListener(RANK_EVENT, onRank); };
 }

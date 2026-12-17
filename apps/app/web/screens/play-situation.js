@@ -16,6 +16,9 @@ import {
   fitAnswers, playFace, openPlaySettings, overOpen, isPhone, withEul,
 } from './nd-play-parts.js';
 
+import { choiceReport, orderTip } from '../round-report.js';
+import { withRoundCard, bindRoundCard } from './nd-round-card.js';
+
 export const nd = true;
 
 const EXIT = '#/play';
@@ -96,6 +99,7 @@ export function mount(root, ctx) {
   let phase = 'start'; let pool = []; let idx = 0; let served = 0; let lives = 3;
   let captionOn = false; let locked = false; let inSettings = false; let face = null; let timer = 0; let pre = '';
   let missed = []; let hold = () => {}; let lastOk = true; let step = () => {};
+  let trials = []; // 판 끝 분석(RESULT4): 손님마다 { answer, picked, options, correct, group: 소음 n단계 }
   const noise = createAmbientNoise();
   const $ = (s) => slot.querySelector(s);
   const item = () => pool[idx % pool.length];
@@ -122,8 +126,9 @@ export function mount(root, ctx) {
     const prev = getBest(`sit_${sit.id}`, 0); const isNew = served > 0 && setBest(`sit_${sit.id}`, served);
     if (served > 0) setBest('situation', served);
     if (served + missed.length > 0) logRound({ k: 'order', s: stage, n: served + missed.length, ok: served, x: sit.id });
-    const rows = missed.slice(0, 3).map((m) => ({ text: m.t, note: `${withEul(m.picked)} 골랐어요` }));
-    slot.innerHTML = playDone({
+    const rows = missed.slice(0, 3).map((m) => ({ text: m.t, note: `${withEul(m.picked)} 골랐어요`, say: [m.t] }));
+    const rep = choiceReport(trials, { classes: false, groupTitle: '어디서부터 어려웠나', groupTip: orderTip, single: true }); // 손님 말은 서로 다른 문장이라 글자 자리 대비가 뜻이 없다(소음 단계로만)
+    slot.innerHTML = withRoundCard(playDone({
       title: isNew ? '새 최고 기록이에요!' : served ? '차분히 맞이했어요!' : '천천히 감을 잡았어요',
       under: `<p class="npl-done__under n-t-body-b">소음 ${cfg().stage}단계까지 갔어요</p>`,
       big: served ? `${served}명` : '', unit: served ? '맞이했어요' : '',
@@ -132,7 +137,7 @@ export function mount(root, ctx) {
       sideTitle: rows.length ? '어려웠던 말' : '',
       side: rows.length ? nWords(rows, { kind: sit.shortName, cls: 'is-lines' }) : '',
       actions: [{ label: '한 판 더 하기', id: 'gs-retry' }, { label: '나가기', href: EXIT }], cls: 'npl-order-done',
-    });
+    }), rep, { place: 'side' });
     window.scrollTo(0, 0); appear(slot.firstElementChild);
   };
 
@@ -179,6 +184,7 @@ export function mount(root, ctx) {
     locked = true;
     tiles().forEach((t) => { t.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong'); haptic(ok ? 'ok' : 'err');
+    trials.push({ answer: rest(it.ans, pre), picked: rest(picked, pre), options: it.o.map((o) => rest(o, pre)), correct: ok, group: `소음 ${cfg().stage}단계` });
     if (ok) served += 1;
     else { lives -= 1; missed.push({ t: it.t, picked: rest(picked, pre) }); markAnswer(tiles().find((t) => t.dataset.answer === it.ans), 'reveal'); }
     paintHud(); paintCaption();
@@ -189,7 +195,7 @@ export function mount(root, ctx) {
   const startPlay = () => {
     clear(); phase = 'play';
     pool = buildOrderPool(sit); preloadSpeech(pool.slice(0, 6).map((it) => it.t));
-    idx = 0; served = 0; lives = 3; missed = []; locked = false; inSettings = false;
+    idx = 0; served = 0; lives = 3; missed = []; locked = false; inSettings = false; trials = [];
     slot.innerHTML = playHtml();
     window.scrollTo(0, 0);
     slot.firstElementChild.focus({ preventScroll: true });
@@ -229,11 +235,12 @@ export function mount(root, ctx) {
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', fit);
   const unbind = bindWords(slot);
+  const offCard = bindRoundCard(slot); // 끝 화면 다시 듣기(RESULT4)
 
   if (ctx.query.get('auto') === 'play') startPlay();
 
   return () => {
-    phase = 'gone'; step(); clear(); noise.stop(); unbind();
+    phase = 'gone'; step(); clear(); noise.stop(); unbind(); offCard();
     document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit);
   };
 }
