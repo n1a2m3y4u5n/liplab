@@ -19,6 +19,14 @@ import { codaRep } from './sound-classes.js';
 import { PITCH_FLAT, PITCH_WIDE, PACE_SLOW, PACE_FAST } from './speak-voice.js';
 
 export const DB_OK = [-38, -22];
+/* 판정 여유(메인 다듬기 12-17, MERGE-scorerpath: −21.5dBFS 가 '1dB 커요' 빨강으로 나왔다): 기준 범위 끝에서 이만큼 안쪽까지는 '알맞아요'.
+   크기는 2dB, 높낮이·빠르기는 배율 ±10%. 막대의 기준 칸은 그대로(여유는 판정에만) */
+export const DB_SLACK = 2;
+export const RATIO_SLACK = 0.1;
+const P_FLAT = PITCH_FLAT * (1 - RATIO_SLACK); const P_WIDE = PITCH_WIDE * (1 + RATIO_SLACK);
+const R_SLOW = PACE_SLOW * (1 + RATIO_SLACK); const R_FAST = PACE_FAST * (1 - RATIO_SLACK);
+export const pitchKey = (r) => (r < P_FLAT ? { key: 'flat', word: '조금 평평' } : r > P_WIDE ? { key: 'wide', word: '많이 오르내려요' } : { key: 'ok', word: '알맞아요' });
+export const paceKey = (r) => (r > R_SLOW ? { key: 'slow', word: '조금 느려요' } : r < R_FAST ? { key: 'fast', word: '조금 빨라요' } : { key: 'ok', word: '알맞아요' });
 const ACTIVE_FLOOR = -50; // 서버 ACTIVE_FLOOR_DBFS
 const FRAME = 160; // 10ms @16kHz
 
@@ -52,16 +60,16 @@ export function loudQ(db, { clipped = false } = {}) {
   const fill = Math.max(0, Math.min(1, (db + 60) / 50)); // 녹음 중 크기 막대와 같은 눈금
   const base = { db: Math.round(db), lo, hi, fill };
   if (clipped) return { ...base, key: 'loud', word: '너무 커서 깨졌어요' };
-  if (db < lo) return { ...base, key: 'quiet', word: loudWord(db) };
-  if (db > hi) return { ...base, key: 'loud', word: loudWord(db) };
+  if (db < lo - DB_SLACK) return { ...base, key: 'quiet', word: loudWord(db) };
+  if (db > hi + DB_SLACK) return { ...base, key: 'loud', word: loudWord(db) };
   return { ...base, key: 'ok', word: '알맞아요' };
 }
 /** 크기 말(메인 검수 12-17: 음수 dBFS 는 사용자에게 뜻이 안 잡힌다 → 기준 범위와의 차이만). '알맞아요' | '기준보다 4dB 작아요/커요' (차이는 1dB 이상으로) */
 export function loudWord(db) {
   if (!num(db)) return '';
   const [lo, hi] = DB_OK;
-  if (db < lo) return `기준보다 ${Math.max(1, Math.round(lo - db))}dB 작아요`;
-  if (db > hi) return `기준보다 ${Math.max(1, Math.round(db - hi))}dB 커요`;
+  if (db < lo - DB_SLACK) return `기준보다 ${Math.round(lo - db)}dB 작아요`; // N = 범위 끝과의 실제 차이
+  if (db > hi + DB_SLACK) return `기준보다 ${Math.round(db - hi)}dB 커요`;
   return '알맞아요';
 }
 
@@ -85,9 +93,7 @@ export function pitchQ(mineSemis, goalSemis) {
   const lo = r1(goalSemis * PITCH_FLAT); const hi = r1(goalSemis * PITCH_WIDE);
   const r = mineSemis / goalSemis;
   const base = { semi: r1(mineSemis), goal: r1(goalSemis), lo, hi, r, fill: Math.max(0, Math.min(1, r / 2)) };
-  if (r < PITCH_FLAT) return { ...base, key: 'flat', word: '조금 평평' };
-  if (r > PITCH_WIDE) return { ...base, key: 'wide', word: '많이 오르내려요' };
-  return { ...base, key: 'ok', word: '알맞아요' };
+  return { ...base, ...pitchKey(r) };
 }
 
 /** 빠르기 줄: {sps, lo, hi, key, word, fill}. 글자 수·길이를 모르면 null */
@@ -97,9 +103,7 @@ export function paceQ(mineSec, modelSec, syllables) {
   const lo = r1(model / PACE_SLOW); const hi = r1(model / PACE_FAST);
   const r = mineSec / modelSec;
   const base = { sps: r1(sps), lo, hi, r, fill: Math.max(0, Math.min(1, (1 / r) / 2)) };
-  if (r > PACE_SLOW) return { ...base, key: 'slow', word: '조금 느려요' };
-  if (r < PACE_FAST) return { ...base, key: 'fast', word: '조금 빨라요' };
-  return { ...base, key: 'ok', word: '알맞아요' };
+  return { ...base, ...paceKey(r) };
 }
 
 /** 결과 칩(메인 결정 12-17: 두 번 깎기 금지). BAND 점수(banded)면 점수 구간만 — 짚으면 이미 62 이하로 잘려 있다.
@@ -161,13 +165,13 @@ export function roundSummary(log) {
   if (loud) { loud.value = Math.round(loud.value); const lq = loudQ(loud.value, { clipped: loud.vs.some((v) => v.word === '너무 커서 깨졌어요') && loud.vs.every((v) => v.key === 'loud') }); loud.fill = lq.fill; judge(loud, lq); }
   const pitch = voiceOf('pitch', (v) => v.semi);
   // 높낮이: 문장마다 본보기 폭이 달라, 본보기 대비 배율(r)의 평균으로 판정한다
-  if (pitch) { pitch.lo = null; pitch.hi = null; const r = mean(pitch.vs.map((v) => (num(v.r) ? v.r : v.semi / v.goal))); judge(pitch, r < PITCH_FLAT ? { key: 'flat', word: '조금 평평' } : r > PITCH_WIDE ? { key: 'wide', word: '많이 오르내려요' } : { key: 'ok', word: '알맞아요' }); }
+  if (pitch) { pitch.lo = null; pitch.hi = null; const r = mean(pitch.vs.map((v) => (num(v.r) ? v.r : v.semi / v.goal))); judge(pitch, pitchKey(r)); }
   const pace = voiceOf('pace', (v) => v.sps);
   if (pace) {
     pace.lo = r1(Math.min(...pace.vs.map((v) => v.lo))); pace.hi = r1(Math.max(...pace.vs.map((v) => v.hi)));
     const rs = pace.vs.map((v) => v.r).filter(num); const r = rs.length ? mean(rs) : null;
     judge(pace, r == null ? (pace.value < pace.lo ? { key: 'slow', word: '조금 느려요' } : pace.value > pace.hi ? { key: 'fast', word: '조금 빨라요' } : { key: 'ok', word: '알맞아요' })
-      : r > PACE_SLOW ? { key: 'slow', word: '조금 느려요' } : r < PACE_FAST ? { key: 'fast', word: '조금 빨라요' } : { key: 'ok', word: '알맞아요' });
+      : paceKey(r));
   }
   const hits = hitCounts(list);
   return { scores, avg, scored: got.length, loud, pitch, pace, hits, weak: hits[0] || null };
