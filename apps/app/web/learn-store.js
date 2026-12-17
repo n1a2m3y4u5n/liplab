@@ -132,6 +132,8 @@ export function attemptsOfDay(dayStartMs) {
   const end = dayStartMs + 86400000;
   return (load().attempts || []).filter((a) => a.t >= dayStartMs && a.t < end).sort((x, y) => x.t - y.t);
 }
+/** ms 뒤의 문항 기록(판 끝 '지난 7일' 계열 견주기, RESULT3) */
+export function attemptsSince(ms) { return (load().attempts || []).filter((a) => a.t >= ms); }
 /** 같은 `session` 이 없으면 같은 유형에서 30분 안의 연속 기록을 한 묶음으로 */
 export function groupAttempts(list) {
   const groups = [];

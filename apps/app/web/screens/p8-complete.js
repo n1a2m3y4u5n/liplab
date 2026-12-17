@@ -3,7 +3,8 @@
 // 듣기·복습·독화는 판 끝 분석(RESULT2): '9 / 12 지난번 7개' · 헷갈린 짝(방향) · 소리 자리별 % · 코치 한 줄 · [나가기][다음 추천 하나]
 // 숫자와 목록은 방금 마친 회차(learn-store)에서 온다. 마친 회차가 없을 때(주소로 바로 열었을 때)만 피그마의 예시를 보여 준다.
 import { nDone, nBars, nIcon, nEmpty, nButton, nQuit, nMissRows, esc } from '../nd.js';
-import { currentSession, finishSession, pastSessions } from '../learn-store.js';
+import { currentSession, finishSession, pastSessions, attemptsSince } from '../learn-store.js';
+import { AXES, classRows, speakRows, tally, tipOf, trendLine, pickPair, pickedJamo, jamoLabel, usable } from '../sound-classes.js';
 import { confusions, slotStats, sessionKey, lastOk, coachOf, eulo } from '../result-stats.js';
 import { stageOfUnit, stageHref } from '../curriculum.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
@@ -70,8 +71,13 @@ function result(want, from = '') {
   if (live && live.kind !== 'speak') cur.key = keyOf(live.trials, from); // 회차 기록에 같은 판 열쇠를 같이 남긴다(다음 판의 '지난번')
   finishSession(want);
   if (live) {
-    const { kind, trials } = live;
-    if (kind === 'speak') return keep({ kind, at: Date.now(), oks: bars(speakLog.length || live.n), says: saysOf(speakLog) });
+    const { kind } = live;
+    const trials = live.trials.filter((t) => !t.retest); // 첫 시도만(LISTENHINT ③ 다시 retest:true 는 빼고, QADATA)
+    if (kind === 'speak') {
+      // 판 끝 계열(RESULT3): 채점기가 짚은 소리(recheck token)를 계열로. 참고 결과가 나온 문장만 센다
+      const all = speakLog.map((x) => ({ text: x.text, tok: x.tok || '', alt: x.alt || '', re: x.re || '', scored: !!x.band || typeof x.score === 'number' }));
+      return keep({ kind, at: Date.now(), oks: bars(speakLog.length || live.n), says: saysOf(speakLog), cls: speakRows(all) });
+    }
     const oks = trials.length ? trials.map((t) => !!t.correct) : Array.from({ length: live.n }, (_, i) => i < live.ok);
     // 독화는 틀린 문항 목록(정답 · 내 답)과 같은 짝이 몇 번이었는지도 같이 남긴다
     const misses = kind === 'lips' ? trials.filter((t) => !t.correct && t.picked && t.picked !== t.answer).map((t) => ({ answer: t.answer, picked: t.picked })) : undefined;
@@ -79,7 +85,8 @@ function result(want, from = '') {
     const key = keyOf(trials, from);
     const prev = lastOk(pastSessions(), { kind, key, exceptId: live.sid }); // 방금 적은 이번 판은 빼고
     const plain = trials.map((t) => ({ answer: t.answer, picked: t.picked, options: t.options, correct: !!t.correct, ...(t.pid ? { pid: t.pid } : {}) }));
-    return keep({ kind, at: Date.now(), oks, pairs: pairsOf(trials), ...(misses ? { misses } : {}), trials: plain, key, prev });
+    const cls = classesOf(kind, from, plain, live.sid);
+    return keep({ kind, at: Date.now(), oks, pairs: pairsOf(trials), ...(misses ? { misses } : {}), trials: plain, key, prev, ...(cls ? { cls } : {}) });
   }
   // 마친 회차가 없을 때: 전시 모드만 예시를 보이고, 실제 모드는 '아직 마친 연습이 없어요'
   return kept(want) ?? (isExhibit() ? { kind: want, example: true, ...EXAMPLE[want] } : { kind: want, empty: true, oks: [] });
@@ -149,13 +156,62 @@ function analysisSide(r, a) {
       const review = r.example ? '' : `<div class="nmiss-review"><p class="n-t-body-b">틀린 ${misses.some((m) => m.answer.length > 6) ? '문장' : '낱말'} ${wrongItems}개를 복습에 넣었어요</p>${nButton({ label: '복습 가기', kind: 'white', href: '#/practice/review' })}</div>`;
       cards.push(`<section class="nr-card" aria-label="틀린 문항"><h2 class="n-t-card">틀린 문항</h2>${nMissRows(misses)}${review}</section>`);
     }
-    if (a.conf.some((x) => x.n > 1)) cards.push(confCard());
+    if (a.conf.some((x) => x.n > 1) && !r.cls) cards.push(confCard()); // 계열 카드가 있으면 틀린 문항 목록과 겹쳐 뺀다(RESULT3)
   } else if (a.conf.length) cards.push(`<section class="nr-card" aria-label="헷갈린 짝"><h2 class="n-t-card">헷갈린 짝</h2><ul class="nr-conf">${a.conf.map(confRow).join('')}</ul></section>`);
-  if (a.slots.length) {
+  if (a.slots.length && !r.cls) {
     cards.push(`<section class="nr-card" aria-label="소리 자리별 맞힌 비율"><h2 class="n-t-card">소리 자리별</h2><ul class="nr-meter">${a.slots.map((s) => `<li><span class="n-t-body-b">${s.name}</span><span class="nr-meter__bar" role="img" aria-label="${s.name} ${s.n}문제 중 ${s.ok}개, ${s.pct}%"><i style="width:${s.pct}%"></i></span><span class="n-t-body-b n-num">${s.pct}%</span></li>`).join('')}</ul></section>`);
   }
-  if (a.coach) cards.push(`<section class="nr-card is-coach" aria-label="코치"><p class="nr-coach__h n-t-body-b">코치</p><p class="n-t-body-b nr-coach__line">${esc(a.coach.line)}</p></section>`);
+  if (a.coach && !r.cls) cards.push(`<section class="nr-card is-coach" aria-label="코치"><p class="nr-coach__h n-t-body-b">코치</p><p class="n-t-body-b nr-coach__line">${esc(a.coach.line)}</p></section>`);
   return cards.join('');
+}
+
+/* ───────── 소리 계열별(RESULT3 12-17, 피그마 '12 AI 코치·분석 안' 35:2·35:91) ─────────
+   '어떤 소리가 어려웠나': 계열별 맞힘/전체 막대(약한 계열 최대 2개 빨강) + 한 줄 풀이(실제 틀린 예 + 단서 + 지난 7일).
+   PC 는 왼쪽 판 막대 아래, 휴대폰은 위 판 바로 아래(오른쪽·아래 판 맨 위). 같은 카드를 두 곳에 두고 화면 폭으로 하나만 보인다.
+   이 카드가 나오면 RESULT2 의 소리 자리별·코치 카드는 그리지 않는다(같은 정보 두 번 금지). 주 단추는 가장 약한 계열 연습 */
+const SKIP_UNITS = new Set(['L0', 'L1', 'L6', 'L7']); // 생활 소리·소리 알아차리기·실생활 소음·숫자 듣기: 자모 계열로 말할 수 없는 판
+const optKey = (o) => [...(o || [])].sort().join('|');
+const SKIP_OPTS = new Set((STAGES.pairs || []).filter((p) => SKIP_UNITS.has(p.unit)).flatMap((p) => (p.items || []).map((it) => optKey(it.options))));
+const skipTrial = (t) => (t.pid && SKIP_UNITS.has(PAIRS.get(t.pid)?.unit)) || SKIP_OPTS.has(optKey(t.options));
+const DAY7 = 7 * 86400000;
+const CLS_MODE = { listen: 'listen', review: 'review', lips: 'lips' };
+/** 판 끝에 한 번 셈(지난 7일 기록은 이번 판을 빼고). 문장 읽기는 글자 자리로 견줄 수 없어 뺀다 */
+function classesOf(kind, from, trials, sid) {
+  const mode = from === 'lipread-sentence' ? null : CLS_MODE[kind];
+  if (!mode) return null;
+  const res = classRows(trials, mode, { exclude: skipTrial });
+  if (!res) return null;
+  let hist = [];
+  try {
+    hist = attemptsSince(Date.now() - DAY7).filter((a) => a.kind === kind && a.session !== sid && !a.retest && a.options?.length >= 2)
+      .map((a) => ({ answer: a.answer, picked: a.picked || a.answer, options: a.options, correct: !!a.ok }));
+  } catch { hist = []; }
+  const histRows = hist.length ? tally(hist, AXES[mode][res.axis], { exclude: skipTrial }) : [];
+  return { ...res, mode, trend: trendLine(res, histRows, mode) };
+}
+/** 가장 약한 계열을 연습할 곳. 없으면 null(부르는 쪽이 '한 번 더 하기') */
+function clsAct(cls) {
+  const w = cls?.weak?.[0]; if (!w) return null;
+  const jl = jamoLabel(w);
+  if (cls.mode === 'lips') {
+    const x = w.wrong.find((m) => usable(m.answer) && usable(m.picked) && m.answer.length <= 6 && m.picked.length <= 6);
+    return x ? { label: `${jl} 입 모양 연습`, href: `#/practice/lipread/compare?a=${encodeURIComponent(x.answer)}&b=${encodeURIComponent(x.picked)}` } : null;
+  }
+  if (cls.mode === 'speak' && w.slot === 1) return { label: `${jl} 말하기 연습`, href: '#/practice/speak/vowel' };
+  const picked = cls.mode === 'speak' ? w.wrong.map((x) => (x.alt || '').split(':')[1]).filter(Boolean) : pickedJamo(w);
+  const p = pickPair(STAGES.pairs, w, { picked, axis: AXES.listen[cls.axis] });
+  return p ? { label: `${p.set.join('·')} 구별 연습`, href: `#/practice/listen?unit=${p.unit}&pair=${p.id}` } : null;
+}
+const CLS_TITLE = { speak: '앱이 짚은 소리', lips: '어떤 소리가 어려웠나', listen: '어떤 소리가 어려웠나', review: '어떤 소리가 어려웠나' };
+function clsCard(cls, where) {
+  if (!cls?.rows?.length) return '';
+  const unit = cls.mode === 'speak' ? '문장' : '문제';
+  const rows = cls.rows.map((r, i) => {
+    const jl = jamoLabel(r);
+    return `<li class="nr-cls__row${r.weak ? ' is-weak' : ''}" style="--i:${i}"><span class="nr-cls__name n-t-body-b">${esc(r.name)}${jl ? ` <span class="nr-cls__jamo">${esc(jl)}</span>` : ''}</span><span class="nr-cls__bar" role="img" aria-label="${esc(`${r.name} ${r.n}${unit} 중 ${r.ok}${unit === '문장' ? '문장 짚힘 없음' : '개 맞힘'}${r.weak ? ', 약한 소리' : ''}`)}"><i style="--p:${(r.ok / r.n).toFixed(3)}"></i></span><span class="nr-cls__n n-t-body-b n-num"><b>${r.ok}</b> / ${r.n}</span></li>`;
+  }).join('');
+  const tip = tipOf(cls, cls.mode, cls.trend || '');
+  return `<section class="nr-cls nr-cls--${where}" aria-label="${CLS_TITLE[cls.mode]}"><h2 class="n-t-card">${CLS_TITLE[cls.mode]}</h2><ul class="nr-cls__rows">${rows}</ul>${tip ? `<p class="nr-cls__tip n-t-body-b">${esc(tip)}</p>` : ''}</section>`;
 }
 
 let shown = null; let shownA = null;
@@ -174,18 +230,20 @@ export function render(ctx) {
     // 듣기·복습·독화: 판 끝 분석(RESULT2)
     const a = shownA = analysisOf(r, from, c);
     const prev = r.prev && Number.isFinite(r.prev.ok) && r.prev.n === n ? `지난번 ${r.prev.ok}개` : ''; // 문제 수가 같은 판끼리만
-    const act = a.coach?.act?.href ? a.coach.act : { label: '한 번 더 하기', href: a.again };
+    const act = clsAct(r.cls) ?? (a.coach?.act?.href ? a.coach.act : { label: '한 번 더 하기', href: a.again });
     return nDone({
-      exit: '#/today', cls: 'nfin nr', title: titleOf(r, c), big: `${ok} / ${n}`, unit: prev, art: nBars(r.oks, label),
-      side: `${analysisSide(r, a)}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
+      exit: '#/today', cls: `nfin nr${r.cls ? ' has-cls' : ''}`, title: titleOf(r, c), big: `${ok} / ${n}`, unit: prev, art: nBars(r.oks, label) + clsCard(r.cls, 'stage'),
+      side: `${clsCard(r.cls, 'side')}${analysisSide(r, a)}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
       actions: [act, { label: '나가기', href: '#/today' }],
     });
   }
   const rows = (r.says ?? []).map(sayRow);
+  const sc = r.kind === 'speak' && r.cls ? { ...r.cls, mode: 'speak' } : null; // 말하기 판 끝 계열(RESULT3): 채점기가 짚은 소리
+  const list = rows.length ? `${sc ? `<h2 class="n-t-card nfin-list__h">${esc(c.side)}</h2>` : ''}<ul class="nfin-list">${rows.join('')}</ul>` : '';
   return nDone({
-    exit: '#/today', cls: 'nfin', title: c.title, big, unit, art: nBars(r.oks.map(() => true), label),
-    sideTitle: rows.length ? c.side : c.none, side: `${rows.length ? `<ul class="nfin-list">${rows.join('')}</ul>` : ''}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
-    actions: [{ label: '한 번 더 하기', href: AGAIN[from] ?? c.again }, { label: '나가기', href: '#/today' }],
+    exit: '#/today', cls: `nfin${sc ? ' has-cls' : ''}`, title: c.title, big, unit, art: nBars(r.oks.map(() => true), label) + clsCard(sc, 'stage'),
+    sideTitle: sc ? '' : (rows.length ? c.side : c.none), side: `${clsCard(sc, 'side')}${list}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
+    actions: [clsAct(sc) ?? { label: '한 번 더 하기', href: AGAIN[from] ?? c.again }, { label: '나가기', href: '#/today' }],
   });
 }
 
