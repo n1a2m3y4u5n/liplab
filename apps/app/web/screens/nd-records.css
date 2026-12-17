@@ -10,55 +10,10 @@
 }
 .nr-say { display: flex; flex-direction: column; gap: 8px; }
 
-/* ---------- 2. 소리 지도 (글과 숫자 목록) ---------- */
-.nr-map__top { display: flex; flex-direction: column; gap: 20px; }
-.nr-map__sort[hidden] { display: none; }
-.nr-map__body { display: flex; flex-direction: column; gap: 20px; }
+/* ---------- 2. 소리 지도: sm-* 는 nd-soundmap.css (SOUNDMAP 12-18) ---------- */
 .nr-say { margin: 0; font-weight: 700; color: var(--n-ink); }
-.nr-rest { margin: 0; color: var(--n-ink); }
-.nr-srows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--n-line); }
-.nr-srows > li { border-bottom: 1px solid var(--n-line); }
-.nr-srow { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "j rate bar go" "meta meta meta meta"; align-items: center; gap: 4px 16px; min-height: 56px; padding: 12px 0; color: var(--n-ink); text-decoration: none; }
-.nr-srow__j { grid-area: j; min-width: 1.6em; font-size: var(--n-fs-title); font-weight: 700; line-height: 1.35; }
-.nr-srow__rate { grid-area: rate; min-width: 3.2em; font-size: var(--n-fs-body); font-weight: 700; text-align: right; }
-.nr-srow__bar { grid-area: bar; height: 12px; border-radius: var(--n-r-full); background: var(--n-line); overflow: hidden; min-width: 40px; }
-.nr-srow__bar > i { display: block; height: 100%; border-radius: var(--n-r-full); background: var(--n-blue); }
-.nr-srow__meta { grid-area: meta; font-size: var(--n-fs-body); line-height: 1.5; color: var(--n-ink); }
-.nr-srow__go { grid-area: go; display: grid; place-items: center; color: var(--n-blue-text); }
-@media (hover: hover) { .nr-srow:hover { background: var(--n-card); } }
-.nr-srow:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; border-radius: var(--n-r-btn); }
 .nr-first { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 0; }
 .nr-first h2, .nr-first p { margin: 0; }
-@media (min-width: 600px) {
-  .nr-map__top { flex-direction: row; align-items: center; min-height: 56px; }
-  .nr-map__top .n-head { flex: 1; min-width: 0; }
-  .nr-map__top .n-pick { width: 352px; flex-shrink: 0; }
-  .nr-map__sort .n-pick { width: 280px; }
-  .nr-map__body { max-width: 760px; }
-  .nr-srow { grid-template-columns: 56px 4.2em minmax(120px, 1fr) minmax(0, 15em) auto; grid-template-areas: "j rate bar meta go"; gap: 16px; }
-}
-
-
-/* 소리 지도: 소리 20개 그림(첫 화면 타일과 같은 칸) | 소리별 줄. PC 는 두 칸, 줄만 안에서 스크롤 */
-.nr-map__cols { display: flex; flex-direction: column; gap: 20px; min-height: 0; }
-.nr-map__side { display: flex; flex-direction: column; gap: 16px; min-height: 0; min-width: 0; }
-.nr-map__all { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: var(--n-raise-soft); }
-.nr-map__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 6px; }
-.nr-map__grid .nr-j > b { font-size: var(--n-fs-card); }
-.nr-map__grid .nr-j__ok { width: 14px; height: 14px; top: 5px; right: 5px; }
-.nr-map__key { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.nr-map__key > span { display: inline-flex; align-items: center; gap: 8px; }
-.nr-map__key .nr-j { width: 22px; min-height: 22px; height: 22px; border-radius: 6px; }
-@media (min-width: 768px) {
-  .nr-map__cols { flex: 1; }
-  .nr-map__side { flex: 1; }
-  .nr-map__grid { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-auto-rows: 56px; }
-}
-@media (min-width: 1024px) {
-  .nr-map__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: stretch; }
-  .nr-map__all { align-self: start; }
-  .nr-map__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 76px; gap: 8px; }
-  .nr-map__body { max-width: none; }
 }
 
 /* ---------- 3. 주간 추이 (큰 그래프: 막대=연습한 날, 선=맞힌 비율 + 한 줄 숫자 + 유형별) ---------- */
@@ -171,11 +126,8 @@
   .nr-word { grid-column: 2; grid-row: 1; position: static; min-height: 0; height: 100%; }
 }
 
-/* 소리 지도·주간 추이: 한 화면 맞추기. 소리 지도는 줄이 많아 목록만 칸 안에서 스크롤하고, 주간 추이는 낮은 화면에서 간격과 그래프를 줄인다 */
+/* 주간 추이: 한 화면 맞추기. 낮은 화면에서 간격과 그래프를 줄인다 */
 @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
-  .nr-map { height: 100dvh; min-height: 0; overflow: hidden; }
-  .nr-map__body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .nr-map__body .nr-srows { flex: 1; min-height: 0; overflow-y: auto; }
   .nr-r2 { gap: 12px; }
   .nr-r2 .nr-chart__svg { max-height: clamp(220px, 40dvh, 380px); }
   .nr-r2__body { display: flex; flex-direction: column; gap: 12px; }
@@ -298,10 +250,12 @@ button.nr-c:focus-visible { outline-offset: -3px; }
 .nr-t__more { width: 20px; height: 20px; flex-shrink: 0; color: var(--n-ink-sub); }
 @media (hover: hover) { .nr-t:hover .nr-t__name > b { color: var(--n-blue-text); } }
 .nr-t__map { flex: 1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-auto-rows: minmax(40px, 1fr); gap: 4px; }
-.nr-j { position: relative; display: grid; place-items: center; min-height: 34px; border-radius: 10px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line); color: var(--n-ink-sub); }
+/* 칸 모양은 소리 지도(nd-soundmap.css .sm-cell)와 같다: 익숙해요 연한 파랑 + ✓ / 연습 중 흰 바탕 파란 테두리 + 소리 막대 / 아직 옅은 테두리 */
+.nr-j { position: relative; display: grid; place-items: center; min-height: 34px; border-radius: 10px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line); color: var(--n-ink); }
 .nr-j > b { font-size: var(--n-fs-body); font-weight: 700; }
-.nr-j.is-practicing { background: var(--n-blue-soft); box-shadow: none; color: var(--n-ink); }
-.nr-j.is-familiar { background: var(--n-blue); box-shadow: none; color: var(--n-ink-on); }
+.nr-j.is-practicing { box-shadow: inset 0 0 0 2px var(--n-blue); }
+.nr-j.is-practicing .nr-j__ok { color: var(--n-blue); }
+.nr-j.is-familiar { background: var(--n-blue-soft); box-shadow: none; }
 .nr-j__ok { position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; }
 .nr-t__bars { display: flex; align-items: stretch; gap: 8px; height: 112px; flex: 1 1 auto; min-height: 96px; }
 .nr-wk { flex: 1; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) 22px; gap: 4px; text-align: center; }

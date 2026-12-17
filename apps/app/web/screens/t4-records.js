@@ -246,8 +246,8 @@ export const STATE_NAME = { familiar: '익숙해요', practicing: '연습 중', 
 export function soundList(empty) {
   return ORDER.map((l) => ({ label: l, state: empty ? 'todo' : PHONEMES.find((p) => p.label === l)?.state ?? 'todo' })).sort((a, b) => RANK[a.state] - RANK[b.state]);
 }
-/** 자모 칸: 익숙해요 = 파랑 + ✓, 연습 중 = 연한 파랑, 아직 = 테두리만 (색만으로 나누지 않게 모양도 다르다) */
-export const jamoCell = (p) => `<span class="nr-j is-${p.state}"><b>${esc(p.label)}</b>${p.state === 'familiar' ? nIcon('check', { cls: 'nr-j__ok' }) : ''}</span>`;
+/** 자모 칸(소리 지도와 같은 모양, SOUNDMAP 12-18): 익숙해요 = 연한 파랑 + ✓, 연습 중 = 흰 바탕 파란 테두리 + 소리 막대, 아직 = 옅은 테두리만 (색만으로 나누지 않게 모양도 다르다) */
+export const jamoCell = (p) => `<span class="nr-j is-${p.state}"><b>${esc(p.label)}</b>${p.state === 'familiar' ? nIcon('check', { cls: 'nr-j__ok' }) : p.state === 'practicing' ? nIcon('practice', { cls: 'nr-j__ok' }) : ''}</span>`;
 
 function tilesPart(state) {
   const empty = state === 'empty';
