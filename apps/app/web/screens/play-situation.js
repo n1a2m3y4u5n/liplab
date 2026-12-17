@@ -13,7 +13,7 @@ import { TOP_CONFUSED } from './dc3-extra.js';
 import { getBest, setBest, preloadSpeech, createAmbientNoise } from './play-gm1-shared.js';
 import {
   PERSON, NOISE_WORD, setAll, nLives, setLives, nRules, nBest, playStart, playDone, nWords, bindWords,
-  fitAnswers, playFace, openPlaySettings, overOpen, isPhone, withEul,
+  fitAnswers, playFace, openPlaySettings, overOpen, isPhone,
 } from './nd-play-parts.js';
 
 import { choiceReport, orderTip } from '../round-report.js';
@@ -81,8 +81,8 @@ const playHtml = () => `<div class="n-focus npl npl-play npl-order" data-phase="
   <p class="sr-only" id="gs-say" role="status"></p>
 </div>`;
 
-const peopleRow = ({ served, best, prev }) => {
-  const total = Math.max(served, best); if (!total) return '';
+const peopleRow = ({ served, best, prev, missed = 0 }) => {
+  const total = Math.max(served + missed, best); if (!total) return '';
   return `<div class="npl-people${prev ? ' has-prev' : ''}${total > 12 ? ' is-many' : ''}" role="img" aria-label="이번 ${served}명${best > served ? `, 최고 ${best}명` : ''}">${Array.from({ length: total }, (_, i) => `${prev && i === prev ? '<b></b>' : ''}<span${i < served ? ' class="is-on"' : ''}>${PERSON}</span>`).join('')}</div>`;
 };
 
@@ -126,14 +126,14 @@ export function mount(root, ctx) {
     const prev = getBest(`sit_${sit.id}`, 0); const isNew = served > 0 && setBest(`sit_${sit.id}`, served);
     if (served > 0) setBest('situation', served);
     if (served + missed.length > 0) logRound({ k: 'order', s: stage, n: served + missed.length, ok: served, x: sit.id });
-    const rows = missed.slice(0, 3).map((m) => ({ text: m.t, note: `${withEul(m.picked)} 골랐어요`, say: [m.t] }));
+    const rows = missed.slice(0, 3).map((m) => ({ text: m.t, note: `${m.picked} 고름`, say: [m.t] }));
     const rep = choiceReport(trials, { classes: false, groupTitle: '어디서부터 어려웠나', groupTip: orderTip, single: true }); // 손님 말은 서로 다른 문장이라 글자 자리 대비가 뜻이 없다(소음 단계로만)
     slot.innerHTML = withRoundCard(playDone({
       title: isNew ? '새 최고 기록이에요!' : served ? '차분히 맞이했어요!' : '천천히 감을 잡았어요',
       under: `<p class="npl-done__under n-t-body-b">소음 ${cfg().stage}단계까지 갔어요</p>`,
-      big: served ? `${served}명` : '', unit: served ? '맞이했어요' : '',
+      big: `${served}명`, unit: '맞이했어요',
       best: prev ? `${sit.shortName} ${isNew ? '지난 ' : ''}최고 기록 ${prev}명` : '', bestShort: prev && isNew ? `지난 최고 ${prev}명` : '',
-      art: peopleRow({ served, best: prev, prev: isNew ? prev : 0 }),
+      art: peopleRow({ served, best: prev, prev: isNew ? prev : 0, missed: missed.length }),
       sideTitle: rows.length ? '어려웠던 말' : '',
       side: rows.length ? nWords(rows, { kind: sit.shortName, cls: 'is-lines' }) : '',
       actions: [{ label: '한 판 더 하기', id: 'gs-retry' }, { label: '나가기', href: EXIT }], cls: 'npl-order-done',

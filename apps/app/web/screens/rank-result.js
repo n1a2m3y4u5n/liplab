@@ -4,7 +4,7 @@ import { nButton, esc } from '../nd.js';
 import { getRankLastScore, getRankHardWords } from './play-gm1-shared.js';
 import { getGameRankJoined } from './play-rank-data.js';
 import { serverRank, RANK_EVENT } from '../rank-server.js';
-import { playDone, nWords, bindWords, nWeeks, weekSlots, keepNickOff, hasRecord, myBest, myRank, rankList, rankLeague, pastWeeks, lastRound, withEul } from './nd-play-parts.js';
+import { playDone, nWords, bindWords, nWeeks, weekSlots, keepNickOff, hasRecord, myBest, myRank, rankList, rankLeague, pastWeeks, lastRound } from './nd-play-parts.js';
 
 import { lipRoundReport } from './play-quiz.js';
 import { withRoundCard, bindRoundCard } from './nd-round-card.js';
@@ -20,7 +20,7 @@ export const render = () => {
   const isNew = saved && score > 0 && score > saved.prev;
   const title = !score ? '몸풀기를 마쳤어요!' : first ? '첫 기록이에요!' : isNew ? '새 최고 기록이에요!' : '멋지게 마쳤어요!';
   const rows = saved
-    ? (saved.missed.length ? saved.missed.map((m) => ({ text: m.w, note: `“${m.picked}”${withEul(m.picked).slice(m.picked.length)} 골랐어요`, say: [m.w, m.picked] })) : saved.hits.map((w) => ({ text: w })))
+    ? (saved.missed.length ? saved.missed.map((m) => ({ text: m.w, note: `${m.picked} 고름`, say: [m.w, m.picked] })) : saved.hits.map((w) => ({ text: w })))
     : (played ? getRankHardWords().map((w) => ({ text: w })) : []);
   // 로그인했으면 서버 순위(올린 판이 들어간 뒤 다시 그림), 아니면 별명을 켰을 때만 기기 순위
   const rank = getGameRankJoined('lipread') || serverRank() ? myRank('lipread') : null;

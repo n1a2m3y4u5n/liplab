@@ -341,3 +341,8 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt3-
 /* 인터넷 끊김 줄: 한 화면 안에 들게 조금 낮게 */
 .nt2 .nt-notice { min-height: 52px; padding-block: 4px; }
 .nt2 .nt-notice > button { min-height: 44px; }
+
+/* POLISH2(FIXB 남은 것): 순위판 머리글은 한 줄 — 좁은 폭·큰 글자에서 '한 판 하기 ›'가 아래 줄로 떨어지지 않게 리그 이름이 먼저 줄어든다(말줄임) */
+.nt-board__head { flex-wrap: nowrap; }
+.nt-board__league { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-board__all { flex: none; }
