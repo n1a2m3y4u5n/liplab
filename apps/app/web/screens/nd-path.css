@@ -75,7 +75,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-chips { grid-temp
 .npm-sub { grid-column: 1 / -1; margin: 0; color: var(--n-blue); font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; word-break: keep-all; }
 .npm-board { padding: 16px var(--n-pad-x) 0; }
 .npm-grid { display: grid; grid-template-columns: minmax(64px, auto) repeat(4, minmax(0, 1fr)); gap: 10px 8px; align-items: center; }
-.npm-colh { text-align: center; color: var(--n-ink); font-size: calc(14px * var(--n-ts)); font-weight: 700; white-space: nowrap; }
+.npm-colh { min-width: 0; text-align: center; color: var(--n-ink); font-size: calc(14px * min(var(--n-ts), 1.3)); font-weight: 700; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
 .npm-rowh { display: flex; align-items: center; gap: 8px; font-size: var(--n-fs-body); font-weight: 700; white-space: nowrap; }
 .npm-num { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF); font-size: 16px; font-weight: 800; }
 .npm-num.is-passed { background: var(--n-blue); color: var(--n-ink-on); box-shadow: none; }
