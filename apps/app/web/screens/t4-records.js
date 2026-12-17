@@ -12,6 +12,7 @@ import { haptic } from '../motion.js';
 import { store, saveShared } from './dc3-extra.js';
 import { isExhibit } from '../exhibit.js';
 import { weeksOf } from './r2-trends.js';
+import { firstTries } from '../result-stats.js';
 
 export const nd = true;
 
@@ -60,7 +61,7 @@ let exhibitCache = null;
 export function learnRaw() {
   try {
     const r = JSON.parse(localStorage.getItem('liplab.r5.learn.v1') || 'null');
-    if (r && Array.isArray(r.events) && (r.events.length || r.sessions?.length || r.attempts?.length || !isExhibit())) return { events: r.events, sessions: r.sessions || [], efforts: r.efforts || [], attempts: r.attempts || [] };
+    if (r && Array.isArray(r.events) && (r.events.length || r.sessions?.length || r.attempts?.length || !isExhibit())) return { events: firstTries(r.events), sessions: r.sessions || [], efforts: r.efforts || [], attempts: r.attempts || [] }; // 기록 탭·소리 지도·추이 집계는 첫 시도만(③ 소리만 다시 retest 줄은 빼서 판 끝 숫자와 같게, FIXA)
   } catch { /* 저장소가 막히면 빈 기록 */ }
   if (isExhibit()) return (exhibitCache ||= exhibitRaw());
   return { events: [], sessions: [], efforts: [], attempts: [] };

@@ -12,6 +12,7 @@ import { reviewStore, dropReviewCache } from './review-store.js';
 import { stepsForStart } from './real-data.js';
 import { usage } from './usage-log.js';
 import { eventsFromAttempts, mergeEvents } from './attempt-events.js';
+import { firstTries } from './result-stats.js';
 import { replayPasses, clearCurr } from './curriculum.js';
 
 const KEY = 'liplab.r5.learn.v1';
@@ -488,7 +489,8 @@ export function applyLearning() {
 
     // 1) 자모 상태 (듣기·독화·복습 시도)
     const stat = {};
-    for (const e of s.events) {
+    const firsts = firstTries(s.events); // 집계는 첫 시도만(③ 소리만 다시 retest 줄 빼기, 판 끝·기록 탭과 같은 기준)
+    for (const e of firsts) {
       if (e.kind === 'speak') continue;
       for (const j of e.jamo || []) { const a = stat[j] || (stat[j] = { ok: 0, n: 0 }); a.n += 1; if (e.ok) a.ok += 1; }
     }
@@ -581,7 +583,7 @@ export function applyLearning() {
 
     // 6) 헷갈린 짝 · 오늘 복습 예약
     const pairStat = new Map();
-    for (const e of s.events) {
+    for (const e of firsts) {
       if (!e.pair) continue;
       const key = [...e.pair].sort().join('');
       const a = pairStat.get(key) || { a: e.pair[0], b: e.pair[1], miss: 0, right: 0 };
@@ -589,7 +591,7 @@ export function applyLearning() {
       pairStat.set(key, a);
     }
     // 맞힌 문제도 센다: 보기에 그 짝의 다른 소리가 있었던 맞힘은 그 짝의 '맞힌 횟수'
-    for (const e of s.events) {
+    for (const e of firsts) {
       if (!e.ok || !e.opts) continue;
       for (const o of e.opts) {
         const dp = o === e.item ? null : diffPair(e.item, o);

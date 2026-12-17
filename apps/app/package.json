@@ -16,7 +16,7 @@
     "test:tts": "node web/native/tts-lines.test.mjs && node web/native/tts-fallback.test.mjs",
     "test:curriculum": "node web/curriculum.test.mjs",
     "test:listenhint": "node web/listen-hint.test.mjs",
-    "test:review": "node web/review-store.test.mjs && node web/attempts-sync.test.mjs && node web/device-switch.test.mjs && node web/notices-store.test.mjs",
+    "test:review": "node web/review-store.test.mjs && node web/attempts-sync.test.mjs && node web/device-switch.test.mjs && node web/records-retest.test.mjs && node web/notices-store.test.mjs",
     "test:usage": "node web/usage-log.test.mjs && node web/attempt-work.test.mjs",
     "test:notify": "node web/notify-plan.test.mjs && node web/review-plan.test.mjs",
     "test:feedback": "node web/feedback-plan.test.mjs",
