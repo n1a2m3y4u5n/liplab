@@ -259,7 +259,7 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 .npl-order .npl-answers { --npl-ans: 82px; --npl-ans-t: 119px; }
 .npl-people { display: flex; align-items: flex-end; gap: 6px; height: 56px; }
 .npl-people > span { flex: 1 1 0; min-width: 0; max-width: 46px; height: 100%; color: var(--n-line); }
-.npl-people > span.is-on { color: var(--n-blue); }
+.npl-people > span.is-on { color: var(--n-blue-text); }
 .npl-people > b { flex: 0 0 4px; height: 100%; border-radius: 4px; background: var(--n-ink); }
 .npl-people svg { width: 100%; height: 100%; display: block; }
 .npl-people.has-prev > span { height: 84%; }

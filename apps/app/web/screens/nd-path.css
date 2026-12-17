@@ -1,17 +1,17 @@
 /* 내 길(6단계 × 4칸) — 연습 탭(t2-practice.js)·내 길 지도(path-map.js). 피그마 '13 단계표·연습·듣기 힌트' */
-.npa-page, .npm { --np-soon: #E4E7EC; --np-edge: #C9DCFF; --np-blue-edge: #1239B8; --np-soft-shadow: 0 6px 14px rgba(0, 0, 0, 0.06); }
+.npa-page, .npm { --np-soon: var(--n-soon); --np-edge: #C9DCFF; --np-blue-edge: #1239B8; --np-soft-shadow: 0 6px 14px rgba(0, 0, 0, 0.06); }
 
 /* ---------- 내 길 줄(연습 탭·오늘 탭) ---------- */
 .npa-path { margin-top: 16px; padding: 14px 16px 16px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: inset 0 -3px 0 var(--np-edge, #C9DCFF), var(--np-soft-shadow, 0 6px 14px rgba(0, 0, 0, 0.06)); }
 .npa-path__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .npa-path__h { margin: 0; font-size: var(--n-fs-body); font-weight: 800; line-height: 1.35; letter-spacing: -0.025em; word-break: keep-all; }
-.npa-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; white-space: nowrap; text-decoration: none; }
+.npa-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; white-space: nowrap; text-decoration: none; }
 .npa-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
 .npa-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 56px; margin: 0; padding: 4px 2px; border: 0; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF), inset 0 -3px 0 var(--np-edge, #C9DCFF); color: var(--n-ink); font: inherit; text-decoration: none; cursor: pointer; transition: var(--n-raise-move); }
 .npa-chip b { font-size: calc(19px * var(--n-ts)); font-weight: 800; line-height: 1.15; }
 .npa-chip span { font-size: calc(13px * var(--n-ts)); font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .npa-chip.is-passed { background: var(--n-blue); color: var(--n-ink-on); box-shadow: inset 0 -3px 0 var(--np-blue-edge, #1239B8); }
-.npa-chip.is-now { background: var(--n-ink); color: var(--n-ink-on); box-shadow: inset 0 -3px 0 #000; }
+.npa-chip.is-now { background: var(--n-ink); color: var(--n-ink-on); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--n-ink) 70%, black); }
 .npa-chip.is-view { outline: 3px solid var(--n-blue); outline-offset: 2px; }
 .npa-chip:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { .npa-chip:active { transform: none; } }
@@ -25,7 +25,7 @@
 .npa-tile.is-now { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue), 0 3px 0 var(--np-edge, #C9DCFF); }
 .npa-tile.is-soon { background: var(--np-soon, #E4E7EC); box-shadow: none; }
 .npa-tile.is-soon .npl-cell__pic, .npa-tile.is-na .npl-cell__pic { opacity: 0.35; filter: grayscale(1); }
-.npa-tile.is-na { background: transparent; box-shadow: none; border: 1.5px dashed #D0D5DD; }
+.npa-tile.is-na { background: transparent; box-shadow: none; border: 1.5px dashed var(--n-dash); }
 .npa-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .npa-foot .npl-cell__name { min-width: 0; word-break: keep-all; }
 @media (max-width: 599.98px) {
@@ -34,12 +34,12 @@
   .npa-foot .npl-cell__name { font-size: var(--n-fs-sub); }
   .npa-pill { padding: 2px 8px; font-size: calc(14px * var(--n-ts)); }
 }
-.npa-ok { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px; background: var(--n-blue-soft); color: var(--n-blue); }
+.npa-ok { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px; background: var(--n-blue-soft); color: var(--n-blue-text); }
 .npa-ok svg { width: 22px; height: 22px; }
 .npa-pill { flex: 0 0 auto; padding: 3px 10px; border-radius: 9px; font-size: calc(15px * var(--n-ts)); font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .npa-pill.is-now { background: var(--n-blue); color: var(--n-ink-on); }
 .npa-pill.is-red { background: var(--n-point); color: var(--n-ink-on); }
-.npa-pill.is-line { background: var(--n-screen); color: var(--n-blue); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF); }
+.npa-pill.is-line { background: var(--n-screen); color: var(--n-blue-text); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF); }
 .npa-pill.is-soon { background: var(--n-screen); color: var(--n-ink-sub); }
 .npa-long { display: none; }
 @media (min-width: 600px) { .npa-long { display: inline; } .npa-short { display: none; } }
@@ -75,7 +75,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-chips { grid-temp
 /* 지도 단계 고르기: 단계 이름이 눌리는 단추 */
 .npm-rowh.is-pick { color: var(--n-ink); text-decoration: none; min-height: 44px; border-radius: 8px; }
 .npm-rowh.is-pick:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
-@media (hover: hover) { .npm-rowh.is-pick:hover span:last-child { color: var(--n-blue); } }
+@media (hover: hover) { .npm-rowh.is-pick:hover span:last-child { color: var(--n-blue-text); } }
 
 /* ---------- 내 길 지도 ---------- */
 .app .n-page.npm { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; max-width: none; }
@@ -83,8 +83,8 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-chips { grid-temp
 .npm-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: var(--n-top) var(--n-pad-x) 20px; background: var(--n-card); }
 .npm-head .n-sq { grid-column: 1 / -1; justify-self: start; }
 .npm-title { margin: 4px 0 0; font-size: var(--n-fs-title); font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
-.npm-count { display: none; margin: 0; color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; }
-.npm-sub { grid-column: 1 / -1; margin: 0; color: var(--n-blue); font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.npm-count { display: none; margin: 0; color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; }
+.npm-sub { grid-column: 1 / -1; margin: 0; color: var(--n-blue-text); font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; word-break: keep-all; }
 .npm-board { padding: 16px var(--n-pad-x) 0; }
 .npm-grid { display: grid; grid-template-columns: minmax(64px, auto) repeat(4, minmax(0, 1fr)); gap: 10px 8px; align-items: center; }
 .npm-colh { min-width: 0; text-align: center; color: var(--n-ink); font-size: calc(14px * min(var(--n-ts), 1.3)); font-weight: 700; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
@@ -92,13 +92,13 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-chips { grid-temp
 .npm-num { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--np-edge, #C9DCFF); font-size: 16px; font-weight: 800; }
 .npm-num.is-passed { background: var(--n-blue); color: var(--n-ink-on); box-shadow: none; }
 .npm-num.is-now { background: var(--n-ink); color: var(--n-ink-on); box-shadow: none; }
-.npm-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; aspect-ratio: 1; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line), inset 0 -3px 0 var(--np-edge, #C9DCFF); color: var(--n-blue); text-decoration: none; transition: var(--n-raise-move); }
+.npm-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; aspect-ratio: 1; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line), inset 0 -3px 0 var(--np-edge, #C9DCFF); color: var(--n-blue-text); text-decoration: none; transition: var(--n-raise-move); }
 .npm-cell svg { width: 28px; height: 28px; }
 .npm-cell.is-passed { background: var(--n-blue-soft); box-shadow: none; }
 .npm-cell.is-now { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue), 0 3px 0 var(--np-edge, #C9DCFF); }
 .npm-cell.is-now svg { width: 24px; height: 24px; }
 .npm-cell.is-soon { background: var(--np-soon, #E4E7EC); box-shadow: none; color: var(--n-ink-sub); }
-.npm-cell.is-na { background: transparent; box-shadow: none; border: 1.5px dashed #D0D5DD; color: var(--n-ink-sub); }
+.npm-cell.is-na { background: transparent; box-shadow: none; border: 1.5px dashed var(--n-dash); color: var(--n-ink-sub); }
 .npm-cell.is-sel:not(.is-now) { outline: 3px solid var(--n-ink); outline-offset: 2px; }
 .npm-cell__t { font-size: calc(14px * var(--n-ts)); font-weight: 700; line-height: 1.2; white-space: nowrap; }
 a.npm-cell:active { transform: translateY(1px); }
@@ -152,7 +152,7 @@ a.npm-cell:active { transform: translateY(1px); }
   .npm-legend { margin-top: 24px; }
   .npm-side { flex: 0 0 38%; max-width: 600px; min-width: 0; padding: 32px 40px; overflow-y: auto; background: var(--n-screen); }
   .npm-info { display: flex; flex-direction: column; gap: 16px; }
-  .npm-info__row { margin: 0; color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; }
+  .npm-info__row { margin: 0; color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; }
   .npm-info__title { margin: 0 0 8px; font-size: var(--n-fs-title); font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
   .npm-box { padding: 16px 20px 20px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: inset 0 -3px 0 var(--np-edge, #C9DCFF), var(--np-soft-shadow, 0 6px 14px rgba(0, 0, 0, 0.06)); }
   .npm-box__h { margin: 0 0 12px; font-size: var(--n-fs-body); font-weight: 800; }
@@ -167,7 +167,7 @@ a.npm-cell:active { transform: translateY(1px); }
   .npm-conf li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: var(--n-fs-sub); font-weight: 700; }
   .npm-conf b { font-size: var(--n-fs-body); font-weight: 800; }
   .npm-conf span { color: var(--n-ink-sub); }
-  .npm-conf em { color: var(--n-point); font-style: normal; font-weight: 800; }
+  .npm-conf em { color: var(--n-point-text); font-style: normal; font-weight: 800; }
   .npm-acts { margin-top: auto; padding: 24px 0 0; }
   .npm-acts.has-two { flex-direction: column; }
   .npm-acts.has-two > * { flex: 0 0 auto; }
@@ -189,11 +189,10 @@ html[data-reduce-motion="true"] .npm-cover { display: none; }
 .nst-lesson__ok { display: inline-flex; color: var(--n-right); }
 .nst-lesson__ok svg { width: 20px; height: 20px; }
 .nst-lesson:disabled { color: var(--n-ink-sub); cursor: default; }
-@media (max-width: 599.98px) { .nst-stairs .npl-stair.is-passed:not(.is-me) .nst-stair__n { display: none; } }
 
 /* ───── PRACT3: 연습 ①②③④ 단계 화면(cell-stage.js) ───── */
 /* 해당 없음 단계(② 1·6단계): 흐린 점선 막대. 눌러도 빈 화면 없이 한 줄 + 가까운 단계 단추 */
-.nst-stairs .npl-stair.is-na .npl-stair__body { background: var(--n-screen); color: var(--n-ink-sub); outline: 2px dashed #D0D5DD; outline-offset: -2px; }
+.nst-stairs .npl-stair.is-na .npl-stair__body { background: var(--n-screen); color: var(--n-ink-sub); outline: 2px dashed var(--n-dash); outline-offset: -2px; }
 .nst-stairs .npl-stair.is-na:not(.is-on) .npl-stair__body { opacity: 0.55; }
 .nst-na { margin: 0; color: var(--n-ink); word-break: keep-all; }
 /* 단계 바꿀 때 선택 테두리가 옮겨 가는 동안: 진짜 테두리는 숨기고 떠 있는 테두리만 */
@@ -202,3 +201,71 @@ html[data-reduce-motion="true"] .npm-cover { display: none; }
 @media (prefers-reduced-motion: reduce) { .nst-ring { display: none; } }
 .npa-sub--top { margin-top: 4px; }
 .nst-na-go { margin-top: 14px; }
+
+/* ───── FIXB(12-17): 단계 화면 배치(QADESIGN 3·4, QAA11Y 6, QAFLOW 390 계단) ───── */
+/* 폰 계단: 통과한 단계도 숫자 + 체크(가로로 나란히, 좁은 막대에 맞게) */
+@media (max-width: 599.98px) {
+  .nst-stairs .npl-stair.is-passed:not(.is-me) .npl-stair__body { flex-direction: row; align-items: flex-end; justify-content: center; gap: 1px; padding: 10px 2px; }
+  .nst-stairs .npl-stair.is-passed:not(.is-me) .nst-stair__n { font-size: calc(19px * min(var(--n-ts-h), 1.2)); line-height: 22px; }
+  .nst-stairs .npl-stair.is-passed:not(.is-me) .nst-stair__ok svg { width: 18px; height: 18px; }
+}
+/* 과·짝 칩: 글자는 한 덩어리로(ㅁ·ㅅ·ㄷ 가 줄에서 끊기지 않게) */
+.nst-lessons .nst-lesson > span:last-child { white-space: nowrap; }
+/* 폰: 칩이 5개 넘으면 두 줄 가로 넘기기로 접어 시작 단추를 첫 화면에(360·375·390) */
+@media (max-width: 599.98px) {
+  .nst-lessons:has(> :nth-child(5)) { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-template-columns: none; grid-auto-columns: max-content; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 calc(-1 * var(--n-pad-x)); padding: 2px var(--n-pad-x) 6px; scroll-padding: 0 var(--n-pad-x); }
+  .nst-lessons:has(> :nth-child(5))::-webkit-scrollbar { display: none; }
+  .nst-lessons:has(> :nth-child(5)) > .nst-lesson { min-width: 132px; padding: 6px 14px; scroll-snap-align: start; }
+}
+/* 1024 가로·글자 크게: 한 줄 3칸이 좁으면 2칸 */
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) { .nst-pairs.npl-games.nst-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-text-scale="200"] .nst-pairs.npl-games.nst-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 599.98px) { html[data-text-scale="200"] .nst-lessons:has(> :nth-child(5)) { grid-template-columns: none; } }
+/* 글자 150·200%: 계단 막대 안 이름이 막대 밖으로 나가지 않게(흰 글자가 연한 바탕 위로 새던 것) */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-stairs .npl-stair__body { overflow: hidden; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-stairs .npl-stair__name { font-size: calc(15px * min(var(--n-ts), 1.25)); line-height: 1.2; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .nst-stairs .nst-stair__n { font-size: calc(23px * min(var(--n-ts-h), 1.2)); }
+
+/* ───── FIXB: 내 길 지도·연습 탭 ───── */
+/* 키보드: 지도 위 '고른 칸 시작 단추로 가기'(초점 받을 때만 보임) */
+.npm-skip { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.npm-skip:focus-visible { position: static; width: auto; height: auto; overflow: visible; align-self: flex-start; min-height: 44px; margin: 0 0 12px; padding: 8px 16px; border: 0; border-radius: var(--n-r-btn); background: var(--n-ink); color: var(--n-ink-on); font: inherit; font-weight: 700; outline: 3px solid var(--n-blue); outline-offset: 2px; }
+/* 통과까지 숫자는 쪼개지지 않게('9 / 12'·'89%') */
+.npm-stat__v, .npm-stat__l { white-space: nowrap; }
+/* 지금 칸 포커스 링은 진한 글자색(파란 3px 테두리와 겹쳐 안 보이던 것, QAA11Y 19) */
+.npm-cell.is-now:focus-visible { outline: 3px solid var(--n-ink); outline-offset: 3px; }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  /* 시작 단추를 카드 바로 아래로(가운데 큰 빈자리 없애기) */
+  .npm-acts { margin-top: 0; padding-top: 24px; }
+  .npm-soon { display: flex; flex-direction: column; gap: 10px; }
+  .npm-soon p { margin: 0; }
+  .npm-soon__line { color: var(--n-ink); }
+  .npm-soon__go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+  .npm-soon__go .npm-word { color: var(--n-ink); text-decoration: none; min-height: 48px; }
+  .npm-soon__go .npm-word:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+}
+/* 1024~1279 가로: 숫자 칸 셋이 좁아 줄로(이름 왼쪽 · 숫자 오른쪽) */
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+  .npm-stats { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .npm-stat { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; }
+  .npm-stat__v { font-size: var(--n-fs-body); }
+}
+html[data-text-scale="200"] .npm-stats { grid-template-columns: minmax(0, 1fr); }
+html[data-text-scale="200"] .npm-stat { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* 연습 탭 타일 라벨: 17px, 낱말 단위 줄바꿈, 넓은 4칸에서는 상태 칩이 이름 아래로 내려가도 되게(1024에서 '말/해/보/기'로 쪼개지던 것) */
+.npa-tile .npl-cell__name { font-size: calc(17px * var(--n-ts)); font-weight: 800; line-height: 1.3; word-break: keep-all; overflow-wrap: normal; }
+@media (min-width: 600px) { .npa-tile .npl-cell__name { font-size: calc(19px * var(--n-ts)); } }
+.npa-foot { flex-wrap: wrap; row-gap: 6px; }
+.npa-foot .npl-cell__name { flex: 1 1 auto; }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npa-foot .npl-cell__name { white-space: nowrap; } }
+/* 글자 150·200%: 칸 높이는 글자에 맞춰 늘어나고(고정 170px 아님), 칩은 이름 아래 줄 */
+html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-grid { grid-template-rows: none; grid-auto-rows: minmax(170px, auto); }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-tile { min-height: 170px; height: auto; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-foot { flex-direction: column; align-items: flex-start; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-foot .npl-cell__name { white-space: normal; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .npa-tile .npl-cell__pic { min-height: 64px; }
+/* 낱말 칩 한 모양(QADESIGN 어긋남): 과·짝 칩도 지도 '나오는 말' 칩과 같은 #C9DCFF 1.5px 테두리 + 3px 아래 테두리.
+   바탕만 놓인 자리를 따른다(흰 판 위 = 연한 파랑, 연한 파랑 카드 안 = 흰) */
+.nst-lessons .n-pick__opt:not([aria-pressed="true"]):not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--n-edge), inset 0 -3px 0 var(--n-edge); }
+.npm-word { box-shadow: inset 0 0 0 1.5px var(--n-edge), inset 0 -3px 0 var(--n-edge); }

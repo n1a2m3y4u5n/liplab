@@ -4,7 +4,7 @@
 // 이 화면에는 단계를 고르는 것이 없다(PRACT3, 사장님 지시 "안에서 바꾸게"). 칸을 누르면 그 연습의 단계 화면
 // (#/practice/stages?c=1..4, stage-page.js)이 지금 단계가 고른 상태로 열리고, 그 안의 계단(1~6)에서 단계를 바꾼다.
 // 예전 주소(#/practice?t=listen&n=4)는 단계 화면으로 돌려보낸다. 예전 #/practice?s=N 은 받기만 하고 무시한다.
-import { nHead, esc } from '../nd.js';
+import { nHead, esc, circleMarks } from '../nd.js';
 import { practiceArt } from './nd-practice-art.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
 import { THEMES } from '../curriculum.js';
@@ -71,6 +71,7 @@ export function render(ctx) {
 export function mount(root) {
   if (moveTo) { location.replace(moveTo); return () => {}; }
   const host = root.querySelector('#npa-body');
+  circleMarks(host);
   try { practiceMotion(host, reducedMotion()); } catch { /* 모션 없이 계속 */ }
   let off = () => {};
   try { off = reviewStore().subscribe(() => paintReview(host)); } catch { /* 계속 */ }

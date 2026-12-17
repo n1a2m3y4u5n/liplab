@@ -128,6 +128,7 @@ export function markRecheck(res) {
   after.parentNode.insertBefore(mark, after); node.nextSibling?.remove?.();
   return true;
 }
+const TTS_TAG = '<p class="nspk-tts"><span class="nk-tag n-t-sub n-c-sub">기계 생성 음성</span></p>'; // 본보기 소리 근처 표기(QAA11Y 17)
 const chipPlay = (id, label, aria, cls = '') => `<button type="button" class="nspk-chip${cls}" id="${id}" aria-label="${esc(aria)}">${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}<span>${esc(label)}</span></button>`;
 /** 들린 대로 카드: 앱이 짚은 글자 한 줄(참고) + [내 '천' 듣기](채점기가 글자 구간 t0·t1 을 줬을 때만) [본보기] [입 모양](대신 들린 소리가 있을 때만).
     글자를 못 짚었으면 그 사정 한 줄 + [본보기 듣기] */
@@ -136,10 +137,10 @@ function fbHTML(view, note, part) {
     return `<p class="nspk-c__line n-t-body-b">${esc(view.line)}</p><div class="nspk-chips">${
       part ? chipPlay('nspk-fb-mine', `내 ‘${view.ch}’ 듣기`, `‘${view.ch}’ 부분 내 목소리 듣기`) : ''}${
       chipPlay('nspk-fb-model', '본보기', `본보기 ‘${view.word}’ 듣기, 기계 생성 음성`)}${
-      view.altCh ? `<a class="nspk-chip" href="#/practice/lipread/compare?a=${encodeURIComponent(view.ch)}&amp;b=${encodeURIComponent(view.altCh)}" aria-label="${esc(`${view.ch}, ${view.altCh} 입 모양 견주기`)}">${nIcon('lips')}<span>입 모양</span></a>` : ''}</div>`;
+      view.altCh ? `<a class="nspk-chip" href="#/practice/lipread/compare?a=${encodeURIComponent(view.ch)}&amp;b=${encodeURIComponent(view.altCh)}" aria-label="${esc(`${view.ch}, ${view.altCh} 입 모양 견주기`)}">${nIcon('lips')}<span>입 모양</span></a>` : ''}</div>${TTS_TAG}`;
   }
   if (!note) return '';
-  return `<p class="nspk-c__line n-t-body-b">${esc(note)}</p><div class="nspk-chips">${chipPlay('nspk-fb-model', '본보기 듣기', '본보기 문장 듣기, 기계 생성 음성')}</div>`;
+  return `<p class="nspk-c__line n-t-body-b">${esc(note)}</p><div class="nspk-chips">${chipPlay('nspk-fb-model', '본보기 듣기', '본보기 문장 듣기, 기계 생성 음성')}</div>${TTS_TAG}`;
 }
 const meterRow = (name, b, aria) => (b ? `<li><span class="n-t-body-b">${name}</span><span class="nr-meter__bar" role="img" aria-label="${esc(aria || `${name} ${b.word}`)}"><i style="width:${Math.round(b.fill * 100)}%"></i></span><span class="n-t-body-b">${esc(b.word)}</span></li>` : '');
 /** 목소리 카드: 크기·높낮이·빠르기(잴 수 있는 줄만, speak-voice.js). 머리에 [내 목소리] 전체 듣기 */
@@ -167,7 +168,7 @@ function actHTML(st, last = false) {
   if (st === 'rec') return `<div class="nspk-mic">${nRound({ id: 'nspk-stop', label: '녹음 멈추기', icon: 'stop', kind: 'recording' })}</div>`;
   if (st === 'after') {
     return `<h2 class="nspk-res__h n-t-card">들린 대로</h2>
-      <section class="nspk-c is-said" id="nspk-fb" aria-label="들린 대로" hidden></section>
+      <section class="nspk-c is-said is-wait" id="nspk-fb" aria-label="들린 대로" aria-busy="true"></section>
       <section class="nspk-c" id="nspk-voice" aria-label="목소리"></section>
       <section class="nspk-c" id="nspk-sents" aria-label="문장별"></section>
       <div class="n-btns">${nButton({ label: '다시 말하기', id: 'nspk-again' })}${nButton({ label: last ? '결과 보기' : '다음 문장', kind: 'main', id: 'nspk-next' })}</div>`;
@@ -369,6 +370,7 @@ export function mount(root, ctx) {
       const part = !!shownView && typeof hit?.t0 === 'number' && typeof hit?.t1 === 'number' && hit.t1 > hit.t0; // 글자 구간을 알 때만 '내 ‘천’ 듣기'
       const fb = $('#nspk-fb');
       if (fb) {
+        fb.classList.remove('is-wait'); fb.removeAttribute('aria-busy');
         fb.innerHTML = fbHTML(shownView, note, part); fb.hidden = !fb.innerHTML.trim();
         if (!fb.hidden) {
           appear(fb, { y: 0, ms: 180 });
