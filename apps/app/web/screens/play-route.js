@@ -15,7 +15,12 @@ import {
   startFrame, boardLink, pick, wordRows, doneFrame, doneTitle, onSaveClick, fitLine,
 } from './nd-play2-parts.js';
 
+import { choiceReport, routeTip } from '../round-report.js';
+import { withRoundCard, bindRoundCard } from './nd-round-card.js';
+
 export const nd = true;
+/** 안내 방향(판 끝 분석 묶음). buildMapOptions 와 같은 낱말로 가른다 */
+const dirOf = (cue) => (/오른쪽|우회전/.test(cue) ? '오른쪽 안내' : /왼쪽|좌회전/.test(cue) ? '왼쪽 안내' : /직진|건너|올라/.test(cue) ? '곧장 가는 안내' : '그 밖의 안내');
 
 const PRACTICE_LEN = 5;
 const RANK_LEN = 8;
@@ -123,6 +128,7 @@ export function mount(view, ctx) {
   const total = rank ? RANK_LEN : PRACTICE_LEN;
   let how = ctx.query.get('sound') === '0' ? 'lips' : 'caption'; // caption 소리와 글 | lips 입 모양만(소리 없음)
   let show = true; let offset = 0; let items = []; let idx = 0; let oks = []; let missed = []; let now = null; let judged = false;
+  let trials = []; // 판 끝 분석(RESULT4): 문제마다 { answer: 가야 할 곳, picked, options, correct, group: 안내 방향 }
   let startedAt = 0; let sec = 0; let face = null; let timer = 0; let tick = 0;
 
   const silent = () => rank || how === 'lips';
@@ -153,7 +159,7 @@ export function mount(view, ctx) {
   const begin = () => {
     clear();
     items = rank ? WEEKLY_ROUTE_SET.slice() : pickSessionItems(POOL.length ? POOL : WAYFINDING_ITEMS, PRACTICE_LEN, offset);
-    idx = 0; oks = []; missed = []; judged = false; startedAt = performance.now(); sec = 0;
+    idx = 0; oks = []; missed = []; judged = false; startedAt = performance.now(); sec = 0; trials = [];
     show = rank || (how === 'caption' && textShown('route'));
     root.innerHTML = `<div class="n-focus np2 np2-route" data-phase="play">
       <section class="n-stage np2-route__face" aria-label="안내 보고 듣기">
@@ -201,7 +207,8 @@ export function mount(view, ctx) {
     judged = true;
     const it = items[idx]; const i = Number(el.dataset.i); const ok = i === now.target;
     oks.push(ok);
-    if (!ok) missed.push({ text: it.steps[1], note: `${eul(now.opts[i])} 골랐어요`, long: true });
+    trials.push({ answer: now.opts[now.target], picked: now.opts[i], options: [...now.opts], correct: ok, group: dirOf(it.steps.join(' ')) });
+    if (!ok) missed.push({ text: it.steps[1], note: `${eul(now.opts[i])} 골랐어요`, long: true, say: [...it.steps] });
     const tiles = [...root.querySelectorAll('#np2-map .np2-bldg')];
     tiles.forEach((t) => { t.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');
@@ -242,11 +249,12 @@ export function mount(view, ctx) {
       o = { title: doneTitle({ all, isNew, plain: '끝까지 잘 찾아갔어요!' }), best: line ? `지난 최고 기록 ${old}곳` : best ? `내 최고 기록 ${best}곳` : '', prev: line ? old : 0 };
     }
     const rows = missed.length ? missed.slice(0, rank ? 3 : total) : items.slice(0, 3).map((x) => ({ text: x.steps[1], long: true }));
-    root.innerHTML = doneFrame({
-      ...o, cls: 'np2-route', bestAt: 'big', big: `${n}곳`, unit: '찾았어요', sayMarks: `${total}곳 가운데 ${n}곳을 찾았어요`,
+    const rep = choiceReport(trials, { classes: false, groupTitle: '어느 방향 안내가 어려웠나', groupTip: routeTip }); // 건물 이름끼리의 소리 대비는 방향을 잘못 알아들은 것이라 계열로 세지 않는다
+    root.innerHTML = withRoundCard(doneFrame({
+      ...o, cls: 'np2-route', act: rep?.act || null, bestAt: 'big', big: `${n}곳`, unit: '찾았어요', sayMarks: `${total}곳 가운데 ${n}곳을 찾았어요`,
       marks: oks.map((ok) => ({ ok, html: nPin(ok ? 'found' : 'lost') })),
       sideTitle: missed.length ? '어려웠던 안내' : '이번에 맞힌 안내', side: wordRows(rows, { kind: '길 찾기' }),
-    });
+    }), rep, { place: 'side' });
   };
 
   const onClick = (e) => {
@@ -268,6 +276,7 @@ export function mount(view, ctx) {
   root.addEventListener('n-pick', onPick);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', onSize);
+  const offCard = bindRoundCard(root); // 끝 화면 다시 듣기(RESULT4)
   start();
-  return () => { clear(); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onSize); };
+  return () => { clear(); offCard(); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onSize); };
 }

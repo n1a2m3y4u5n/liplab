@@ -57,6 +57,7 @@ export const p9State = {
   level: 'auto',     // 'auto' 내 수준대로 | 'easy' | 'normal' | 'hard'
   mode: 'all',      // 'listen' | 'lips' | 'speak' | 'all'
   swapped: {},      // { [turnId]: boolean }
+  aids: {},         // 들을 차례마다 쓴 도움 { [차례 번호]: { again: 다시 듣기 수, text: 글자 봄, lips: 입 모양 봄 } } — 판 끝 분석(RESULT4)
   heard: {},        // 이번 대화에서 내 차례마다 어떻게 됐는지 { [차례 번호]: 'same'|'differ'|'typed'|'picked'|'skip' } — 끝 화면 제목이 결과와 맞게(12-15)
   bookmarked: new Set(), // 어려운 낱말
   completedOnce: false,

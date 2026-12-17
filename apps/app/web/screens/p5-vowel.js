@@ -10,6 +10,8 @@ import { stepTo, stepBusy } from './nd-step.js';
 import { stop as stopTts } from '../tts-play.js';
 import { openMic } from '../speak-rec.js';
 import { beginSession, logAttempt, finishSession } from '../learn-store.js';
+import { vowelReport, allGood } from '../round-report.js';
+import { withRoundCard } from './nd-round-card.js';
 import { logRound, readRounds } from '../curriculum.js';
 import { VOWELS, NEAR, HOLD_MS, K_DEFAULT, formantsOf, scaleFromA, norm, nearest, inTarget, toMap, planOf, holdStep, median, dist } from '../speak-vowel.js';
 
@@ -91,7 +93,9 @@ export function mount(root, ctx) {
   const preview = !!ctx.query.get('show');
   let plan = planOf(moreOpen()); let k = readK() || { ...K_DEFAULT }; let calibrating = !readK();
   let idx = 0; let st = calibrating ? 'cal' : 'ready'; let gone = false; let opening = false; let step = () => {};
-  let results = []; // [{ i, v, key, word }]
+  let results = []; // [{ i, v, key, word }] 모음마다 마지막 시도
+  const firsts = []; // 모음마다 첫 시도(판 끝 숫자·분석, RESULT4)
+  let meter = { voiced: 0, inside: 0, drift: {} }; // 이번 시도: 소리가 잡힌 칸·목표 칸 안·가까운 모음별 칸
   let ac = null; let an = null; let stream = null; let buf = null; let raf = 0;
   let held = 0; let best = 9; let t0 = 0; let last = 0; let frameN = 0; let lastVoice = 0; let hinted = false;
   const calF1 = []; const calF2 = []; const trail = [];
@@ -150,6 +154,7 @@ export function mount(root, ctx) {
     if (!ok || gone) return;
     try { await ac.resume?.(); } catch { /* 이미 켜짐 */ }
     held = 0; best = 9; frameN = 0; hinted = false; trail.length = 0; calF1.length = 0; calF2.length = 0;
+    meter = { voiced: 0, inside: 0, drift: {} };
     t0 = performance.now(); last = t0; lastVoice = t0;
     setAct('listen', { cue: calibrating ? '‘아—’ 하고 길게 내요' : `‘${VOWELS[target()].say}—’ 하고 길게 내요` });
     setRecording(true); tell('듣고 있어요');
@@ -172,6 +177,7 @@ export function mount(root, ctx) {
       const p = f ? norm(f, k) : null;
       putDot(p);
       if (p) { const d = dist(p, VOWELS[target()]); if (nearest(p, plan.set).v === target()) best = Math.min(best, d); }
+      if (p) { const nv = nearest(p, plan.set).v; meter.voiced += 1; meter.drift[nv] = (meter.drift[nv] || 0) + 1; if (inTarget(p, target(), plan.set)) meter.inside += 1; }
       held = holdStep(held, { inside: !!p && inTarget(p, target(), plan.set), voiced: !!p }, dt * 2);
       putRing(held / HOLD_MS);
       $('#nvow-board .nvow-zone.is-target')?.classList.toggle('is-in', !!p && inTarget(p, target(), plan.set));
@@ -199,8 +205,9 @@ export function mount(root, ctx) {
     if (st !== 'listen') return;
     stopLoop();
     const v = target(); const word = WORD[key];
-    const rec = { i: idx, v, key, word };
+    const rec = { i: idx, v, key, word, ...meter };
     const prev = results.findIndex((r) => r.i === idx); if (prev >= 0) results[prev] = rec; else results.push(rec);
+    if (!firsts.some((r) => r.i === idx)) firsts.push(rec);
     if (!preview) logAttempt({ kind: 'speak', item: VOWELS[v].say, ok: key === 'ok', ms: performance.now() - t0, where: '말하기', step: STEP, shown: v, answer: v, heard: word, extra: { sk: 'vowel' } });
     haptic(key === 'ok' ? 'ok' : 'select');
     setAct('after', { key, word }); tell(`${v} ${word}. 참고로만 봐요`);
@@ -227,13 +234,16 @@ export function mount(root, ctx) {
     stopLoop(); closeMic(); face.destroy(); st = 'done';
     const okN = results.filter((r) => r.key === 'ok').length;
     if (results.length && !preview) { logRound({ k: 'speak', s: 4, n: results.length, ok: okN }); finishSession('speak'); }
+    // 판 끝 숫자·막대·분석은 첫 시도만(RESULT4). 커리큘럼 기록(logRound)은 예전 그대로
+    const firstOk = firsts.filter((r) => r.key === 'ok').length; const rep = vowelReport(firsts);
     const rows = results.map((r) => `<li class="n-playline nrhy-row"><span class="n-t-title">${esc(r.v)}</span><span class="nrhy-row__r is-${r.key}">${esc(r.word)}</span></li>`).join('');
-    root.innerHTML = nDone({
+    root.innerHTML = withRoundCard(nDone({
       exit: EXIT, cls: 'nfin nrhy-done', title: results.length ? '모음을 끝까지 내 봤어요!' : '마이크가 되면 다시 해 봐요',
-      big: `${okN}개`, unit: '머물렀어요', art: nBars(results.map((r) => r.key === 'ok'), `${results.length}개 중 ${okN}개 머묾`),
-      sideTitle: results.length ? '참고로 본 모음' : '', side: rows ? `<ul class="nfin-list">${rows}</ul>` : '',
-      actions: [{ label: '한 번 더 하기', id: 'nvow-retry' }, { label: '나가기', href: EXIT }],
-    });
+      big: firsts.length ? `${firstOk} / ${firsts.length}` : '0개', unit: firsts.length ? '처음에 머묾' : '머물렀어요', art: nBars(firsts.map((r) => r.key === 'ok'), `${firsts.length}개 중 처음에 ${firstOk}개 머묾`),
+      sideTitle: results.length ? (results.some((r) => r !== firsts.find((f) => f.i === r.i)) ? '다시 해 본 뒤 모음' : '참고로 본 모음') : '', side: rows ? `<ul class="nfin-list">${rows}</ul>` : '',
+      // 다음에 할 것 하나: 모두 85% 이상이면 다음 단계(문장 읽기), 아니면 한 번 더
+      actions: rep && allGood(rep.rows) ? [{ label: '문장 읽기 하기', href: '#/practice/speak' }, { label: '한 번 더 하기', id: 'nvow-retry' }] : [{ label: '한 번 더 하기', id: 'nvow-retry' }, { label: '나가기', href: EXIT }],
+    }), rep);
     window.scrollTo(0, 0); appear(root.firstElementChild);
   };
   const retry = () => { haptic('select'); window.location.hash = `#/practice/speak/vowel?r=${Date.now() % 1e6}`; };
@@ -258,7 +268,7 @@ export function mount(root, ctx) {
     putRing(0.6); $('#nvow-board .nvow-zone.is-target')?.classList.add('is-in');
     if (show === 'after') { putRing(1); judge('ok'); }
   }
-  if (show === 'done') { results = [{ i: 0, v: 'ㅏ', key: 'ok', word: WORD.ok }, { i: 1, v: 'ㅣ', key: 'ok', word: WORD.ok }, { i: 2, v: 'ㅜ', key: 'near', word: WORD.near }]; done(); }
+  if (show === 'done') { results = [{ i: 0, v: 'ㅏ', key: 'ok', word: WORD.ok, voiced: 42, inside: 38, drift: { ㅏ: 40, ㅜ: 2 } }, { i: 1, v: 'ㅣ', key: 'ok', word: WORD.ok, voiced: 35, inside: 31, drift: { ㅣ: 33, ㅏ: 2 } }, { i: 2, v: 'ㅜ', key: 'near', word: WORD.near, voiced: 60, inside: 14, drift: { ㅜ: 20, ㅏ: 31, ㅣ: 9 } }]; firsts.push(...results); done(); } // 보기용 값(사진)
 
   return () => {
     gone = true; step(); stopLoop(); closeMic(); if (st !== 'done') face.destroy(); stopTts();

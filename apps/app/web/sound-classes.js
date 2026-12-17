@@ -301,6 +301,16 @@ export const jamoLabel = (row) => (row?.jamo || []).join('·');
  * 한 줄 풀이: 가장 약한 계열의 실제 틀린 예 + 그 계열 단서(+ 지난 7일 한 줄). 약한 계열이 없으면 잘한 것 한 줄
  * mode: listen|review|lips|speak, trend: trendLine() 이 돌려준 문장 또는 ''
  */
+const TIMES = ['', '한 번', '두 번', '세 번', '네 번', '다섯 번'];
+const times = (k) => TIMES[k] || `${k}번`;
+/** 줄마다 틀린 횟수: 'ㅅ·ㅈ 모두 한 번씩 헷갈렸어요.' / 'ㅜ·ㅠ 네 번, ㅂ·ㅁ 두 번 헷갈렸어요.' 이름은 보인 자모(없으면 계열 이름) */
+export function missLine(rows) {
+  const list = (rows || []).filter((r) => r.n > r.ok).slice(0, 3).map((r) => ({ label: jamoLabel(r) || r.name, k: r.n - r.ok }));
+  if (!list.length) return '';
+  if (list.length === 1) return `${list[0].label} ${times(list[0].k)} 헷갈렸어요.`;
+  if (list.every((x) => x.k === list[0].k)) return `${list.map((x) => x.label).join('·')} 모두 ${times(list[0].k)}씩 헷갈렸어요.`;
+  return `${list.map((x) => `${x.label} ${times(x.k)}`).join(', ')} 헷갈렸어요.`;
+}
 export function tipOf(res, mode = 'listen', trend = '') {
   if (!res?.rows?.length) return '';
   const verb = mode === 'lips' ? '봤어요' : '들었어요';
@@ -312,7 +322,8 @@ export function tipOf(res, mode = 'listen', trend = '') {
     // 약한 계열이 없는 건 '모두 같은 비율'이라서일 수도 있다(0/4·0/2·0/2). 모든 계열이 85% 이상일 때만 칭찬하고,
     // 아니면 고르게 어려웠다고 말한다(1/8 판에 '고르게 잘 봤어요'가 나오던 것, MERGE 12-17)
     if (res.rows.every((r) => r.pct >= 85)) return `${best}까지 고르게 잘 ${verb}.${tail}`;
-    return `${best} 모두 비슷하게 어려웠어요. 한 번 더 하면 익숙해져요.${tail}`;
+    // 85% 아래인데 약한 계열을 가를 수 없을 때(3/4·3/4, 0/4·0/2): 사실대로 틀린 횟수로 말한다(MERGE-fixb 12-17)
+    return `${missLine(res.rows)}${tail}`;
   }
   const clue = (CLUE[mode] || CLUE.listen)[w.id] || '';
   let ex = '';

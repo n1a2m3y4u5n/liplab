@@ -15,6 +15,9 @@ import {
   startFrame, boardLink, pick, wordRows, doneFrame, doneTitle, onSaveClick, fitLine,
 } from './nd-play2-parts.js';
 
+import { riddleReport } from '../round-report.js';
+import { withRoundCard, bindRoundCard } from './nd-round-card.js';
+
 export const nd = true;
 
 const PRACTICE_LEN = 6;
@@ -54,6 +57,7 @@ export function mount(view, ctx) {
   const total = rank ? RANK_LEN : PRACTICE_LEN;
   let filter = 'all'; let mute = ctx.query.get('sound') === '0';
   let offset = 0; let items = []; let idx = 0; let oks = []; let missed = [];
+  let trials = []; let textAll = true; // 판 끝 분석(RESULT4): 문제마다 한 번 고른 것, 문제 글을 늘 켜고 했나
   let judged = false; let sec = startSec; let startedAt = 0;
   let face = null; let timer = 0; let tick = 0;
 
@@ -93,7 +97,7 @@ export function mount(view, ctx) {
   const begin = () => {
     clear();
     items = rank ? WEEKLY_RIDDLE_SET.slice() : pickSessionItems(pool(), PRACTICE_LEN, offset);
-    idx = 0; oks = []; missed = []; judged = false; sec = startSec; startedAt = performance.now();
+    idx = 0; oks = []; missed = []; judged = false; trials = []; textAll = true; sec = startSec; startedAt = performance.now();
     root.innerHTML = `<div class="n-focus np2 np2-riddle" data-phase="play">
       <section class="n-stage" aria-label="문제 보고 듣기">
         ${topbar('<div data-np2-count="top"></div>')}
@@ -140,7 +144,8 @@ export function mount(view, ctx) {
     judged = true;
     const it = items[idx]; const i = Number(el.dataset.i); const ok = i === it.answerIndex;
     oks.push(ok);
-    if (!ok) missed.push({ text: isProverb(it) ? `${front(it)} ${answerOf(it)}` : answerOf(it), show: isProverb(it) ? [front(it), answerOf(it)] : answerOf(it), note: `${eulQuote(it.options[i])} 골랐어요` });
+    trials.push({ kind: it.subType, answer: answerOf(it), picked: it.options[i], ok, ...(isProverb(it) ? { front: front(it) } : {}) }); if (!rank && !textShown('riddle')) textAll = false; // 판 끝 분석(RESULT4)
+    if (!ok) missed.push({ text: isProverb(it) ? `${front(it)} ${answerOf(it)}` : answerOf(it), show: isProverb(it) ? [front(it), answerOf(it)] : answerOf(it), note: `${eulQuote(it.options[i])} 골랐어요`, say: isProverb(it) ? [`${front(it)} ${answerOf(it)}`] : [answerOf(it), it.options[i]] });
     const tiles = [...root.querySelectorAll('#np2-opts .n-answer')];
     tiles.forEach((t) => { t.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');
@@ -181,12 +186,12 @@ export function mount(view, ctx) {
     }
     const marks = Array.from({ length: total }, (_, i) => { const ok = !!oks[i]; return { ok, html: `<i class="np2-tile${ok ? ' is-on' : ''}"></i>` }; });
     const rows = missed.length
-      ? missed.slice(0, rank ? 3 : total)
+      ? missed.slice(0, rank ? 3 : 4) // 분석 카드가 오른쪽 열 위에 들어가 4줄까지(단추가 첫 화면 안에, RESULT4)
       : items.slice(0, 3).map((it) => ({ text: isProverb(it) ? `${front(it)} ${answerOf(it)}` : answerOf(it), show: isProverb(it) ? [front(it), answerOf(it)] : answerOf(it) }));
-    root.innerHTML = doneFrame({
+    root.innerHTML = withRoundCard(doneFrame({
       ...o, cls: `np2-riddle${rank ? ' is-rank' : ''}`, big: `${n}개`, unit: '한 번에 맞혔어요', marks, sayMarks: `${total}문제 가운데 ${n}개를 한 번에 맞혔어요`,
       sideTitle: missed.length ? '어려웠던 말' : '이번에 맞힌 말', side: wordRows(rows, { kind: '수수께끼·속담' }),
-    });
+    }), riddleReport(trials, { textOn: textAll }), { place: 'side' });
   };
 
   const onClick = (e) => {
@@ -195,7 +200,7 @@ export function mount(view, ctx) {
     if (t.id === 'np2-start') { haptic('select'); begin(); window.scrollTo(0, 0); }
     else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % Math.max(1, pool().length); begin(); window.scrollTo(0, 0); }
     else if (t.id === 'np2-finish') done();
-    else if (t.id === 'np2-skip') { if (!judged) { oks.push(false); next(); } }
+    else if (t.id === 'np2-skip') { if (!judged) { oks.push(false); const it = items[idx]; trials.push({ kind: it.subType, answer: answerOf(it), picked: '', ok: false, ...(isProverb(it) ? { front: front(it) } : {}) }); next(); } }
     else if (t.dataset.answer) judge(t);
   };
   const onPick = (e) => {
@@ -213,6 +218,7 @@ export function mount(view, ctx) {
   root.addEventListener('n-pick', onPick);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', onSize);
+  const offCard = bindRoundCard(root); // 끝 화면 다시 듣기(RESULT4)
   start();
-  return () => { clear(); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onSize); };
+  return () => { clear(); offCard(); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onSize); };
 }

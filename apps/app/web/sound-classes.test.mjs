@@ -126,7 +126,10 @@ console.log('sound-classes ok');
 {
   const tie = { rows: [{ id: 'a', name: '둥근 입 모음', pct: 0, n: 4, ok: 0 }, { id: 'b', name: '입술 닫는 소리', pct: 0, n: 2, ok: 0 }], weak: [] };
   const line = tipOf(tie, 'lips');
-  assert.doesNotMatch(line, /잘 봤어요/); assert.match(line, /비슷하게 어려웠어요/);
+  assert.doesNotMatch(line, /잘 봤어요/); assert.equal(line, '둥근 입 모음 네 번, 입술 닫는 소리 두 번 헷갈렸어요.');
+  // 3/4·3/4 같은 판: 사실대로 틀린 횟수(MERGE-fixb 12-17)
+  const sj = { rows: [{ id: 'fric', name: '갈이소리', jamo: ['ㅅ'], pct: 75, n: 4, ok: 3 }, { id: 'lax', name: '예사소리', jamo: ['ㅈ'], pct: 75, n: 4, ok: 3 }], weak: [] };
+  assert.equal(tipOf(sj, 'listen'), 'ㅅ·ㅈ 모두 한 번씩 헷갈렸어요.');
   const good = { rows: [{ id: 'a', name: '둥근 입 모음', pct: 100, n: 4, ok: 4 }, { id: 'b', name: '입술 닫는 소리', pct: 100, n: 2, ok: 2 }], weak: [] };
   assert.match(tipOf(good, 'lips'), /고르게 잘 봤어요/);
 }
