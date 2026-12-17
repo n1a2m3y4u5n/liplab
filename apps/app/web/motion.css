@@ -21,6 +21,8 @@
   --mo-shift: 28px;
   --mo-rise: 12px;
   --mo-pop: 0.6;
+  --mo-shake: 280ms;   /* 듣기 힌트(LISTENHINT): 틀린 보기 좌우 흔들림 */
+  --mo-dim: 400ms;     /* 듣기 힌트: 앞서 틀린 보기가 서서히 흐려짐 */
 }
 html.mo-rm {
   --mo-route-in: 140ms;

@@ -500,7 +500,8 @@ export function catalog() {
 
 /* ───── 칸 기록 모으기 ───── */
 const listenStageOfEvent = (e) => { const p = e.pid ? PAIRS.get(e.pid) : null; return p ? stageOfUnit(p.unit) : 0; };
-const isListenEv = (e) => (e.kind === 'listen' || e.kind === 'review') && e.pid && !e.retest;
+// ①③ 통과 집계는 소리만 첫 시도만 센다: LISTENHINT 의 ③ 재시험 기록(retest:true, hint:1, of=첫 시도 시각)은 뺀다. ② 힌트 단계 답은 기록되지 않는다
+const isListenEv = (e) => (e.kind === 'listen' || e.kind === 'review') && e.pid && !e.retest && !e.of;
 /** 칸 하나의 기록 { answers:[{t,ok,c}], rounds:[{t,n,ok,x}] } */
 export function cellRecords(cell, { events = readEvents(), rounds = readRounds() } = {}) {
   const out = { answers: [], rounds: [] };

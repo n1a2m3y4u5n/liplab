@@ -46,7 +46,15 @@ for (const [w, h, tag] of [[390, 844, 'phone'], [1440, 900, 'pc']]) {
   await go(page, '/practice/listen');
   await page.locator('#lq-answers .n-answer').first().click();
   await page.waitForTimeout(200);
-  if (await page.locator('.n-next').count()) await page.locator('.n-next').first().click(); else await page.waitForTimeout(1450);
+  // 틀리면 새 흐름(LISTENHINT): ② 입 모양 힌트에서 흐리지 않은 보기(정답) → ③ 소리만 다시에서 같은 보기 → '다음 문제'를 눌러야 전환
+  if (await page.locator('[data-lq-hint]').count()) {
+    await page.locator('[data-lq-hint]').click(); await page.waitForTimeout(600);
+    const right = await page.locator('#lq-answers .n-answer:not(.is-dim)').first().getAttribute('data-answer');
+    await page.locator(`#lq-answers .n-answer[data-answer="${right}"]`).click(); await page.waitForTimeout(300);
+    await page.locator('[data-lq-retest]').click(); await page.waitForTimeout(400);
+    await page.locator(`#lq-answers .n-answer[data-answer="${right}"]`).click(); await page.waitForTimeout(300);
+    await page.locator('.lq-go').click();
+  } else if (await page.locator('.n-next').count()) await page.locator('.n-next').first().click(); else await page.waitForTimeout(1450);
   await page.waitForTimeout(330); await shot(page, `${tag}-listen-step`);
   const busyClick = await page.evaluate(() => { const s = document.querySelector('.nd-step'); if (!s) return 'no-step'; s.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'ok'; });
   await page.waitForTimeout(800);
