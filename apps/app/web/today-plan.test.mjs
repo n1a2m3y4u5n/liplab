@@ -75,8 +75,11 @@ check('다음 단계로 건너뛴 줄은 「다음 단계 ·」 이름, 지금 �
   assert.ok(plain.items.some((x) => x.stage > cur), '지금 단계 ④가 곧 열려요라 다음 단계 줄이 있어야 함');
   const events = [{ t: NOW - DAY, kind: 'listen', pid: p0.id, item: it, ok: false, n: 2 }];
   const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  // SPEAK34 합친 뒤(MERGE 12-17): 3단계 ④가 열려 다음 단계 줄이 하나뿐이라, 틀린 기록이 있으면 todayPlan 이 먼저 지금 단계 '틀린 짝' 줄을
+  // 넣고 다음 단계 줄이 빠질 수 있다. 그때는 'wrongOnly' 대신 첫 줄이 지금 단계 틀림 줄이면 된다(지금 단계 틀린 것이 먼저라는 뜻은 같음)
   const w = c.items.find((x) => x.why === 'wrongOnly');
-  assert.ok(w); assert.equal(w.name, `${cur}단계 틀린 것만`); assert.equal(w.href, `#/practice/listen?wrong=${cur}`); assert.equal(w.left, '1문제');
+  if (w) { assert.equal(w.name, `${cur}단계 틀린 것만`); assert.equal(w.href, `#/practice/listen?wrong=${cur}`); assert.equal(w.left, '1문제'); }
+  else { assert.equal(c.items[0].stage, cur); assert.ok(['wrong', 'confused'].includes(c.items[0].why), c.items[0].why); assert.ok(!c.items.some((x) => x.stage > cur)); }
   assert.equal(c.items.length, 3);
   assert.ok(c.items.filter((x) => x.stage > cur).length < plain.items.filter((x) => x.stage > cur).length);
   assert.ok(c.why.length > 0);
