@@ -12,8 +12,8 @@ const DAY = 86_400_000;
 const NOW = new Date(2026, 11, 17, 15).getTime();
 let failed = 0;
 const check = (name, fn) => { try { store.clear(); fn(); console.log('ok  ', name); } catch (e) { failed += 1; console.log('FAIL', name, e.message); } };
-// 1·2단계 통과, 3단계 ①② 통과로 저장(curr6-shots 데모와 같은 모양)
-const passes = {}; const PASSES0 = passes; for (const id of ['s1.distinguish', 's1.listen-only', 's1.speak', 's2.distinguish', 's2.lips', 's2.listen-only', 's2.speak', 's3.distinguish', 's3.lips']) passes[id] = { t: NOW - 3 * DAY, by: 'rule' };
+// 1·2단계 통과, 3단계 입 모양 통과로 저장(6×3, CURR7) — 지금 칸 = 3단계 듣기
+const passes = {}; const PASSES0 = passes; for (const id of ['s1.listen', 's1.speak', 's2.listen', 's2.lips', 's2.speak', 's3.lips']) passes[id] = { t: NOW - 3 * DAY, by: 'rule' };
 const wrong = (t, a, b) => ({ t, kind: 'listen', pid: 'L3-4', item: '소리', ok: false, pair: [a, b], chosen: '조리', n: 2 });
 
 check('조사: 을/를, 횟수 말', () => {
@@ -24,13 +24,16 @@ check('때 말: 하루면 오늘·어제, 여러 날이면 최근', () => {
   assert.equal(whenWord([NOW - DAY], NOW), '어제'); assert.equal(whenWord([NOW], NOW), '오늘');
   assert.equal(whenWord([NOW - DAY, NOW - 3 * DAY], NOW), '최근');
 });
-check('어제 ㅅ을 ㅈ으로 세 번 → 맨 위 줄은 ㅅ·ㅈ 소리 구별, 이유는 기록 그대로', () => {
+check('어제 ㅅ을 ㅈ으로 세 번 → 맨 위 줄은 ㅅ·ㅈ 듣기, 이유는 기록 그대로', () => {
   const events = [wrong(NOW - DAY, 'ㅅ', 'ㅈ'), wrong(NOW - DAY + 1000, 'ㅅ', 'ㅈ'), wrong(NOW - DAY + 2000, 'ㅅ', 'ㅈ')];
   const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
   assert.equal(c.items.length, 3);
-  assert.equal(c.items[0].name, 'ㅅ·ㅈ 소리 구별');
-  assert.equal(c.why, '어제 ㅅ을 ㅈ으로 세 번 들어서 이 짝을 골랐어요');
-  assert.equal(c.items[0].next, true); assert.equal(c.items[0].right, '복습 시작'); // 3단계 ① 은 이미 통과한 칸이라 남은 수 대신 복습(FIXA)
+  assert.equal(c.items[0].name, 'ㅅ·ㅈ 듣기');
+  assert.equal(c.why, '어제 ㅅ을 ㅈ으로 세 번 들어서 이 짝을 골랐어요 · 통과까지 9문제');
+  assert.equal(c.items[0].next, true); assert.equal(c.items[0].right, '8문제 시작'); // 3단계 듣기는 아직 통과 전이라 한 판 문제 수
+  // 통과한 칸이면 남은 수 대신 복습(FIXA)
+  const done = planCard({ events, rounds: [], passes: { ...passes, 's3.listen': { t: NOW - 3 * DAY, by: 'rule' } }, profile: { startPoint: 1 }, now: NOW });
+  assert.equal(done.items[0].name, 'ㅅ·ㅈ 듣기'); assert.equal(done.items[0].right, '복습 시작');
   assert.equal(c.items.filter((x) => x.next).length, 1);
 });
 check('오늘 한 줄은 끝냄(체크), 파란 단추는 다음 줄로', () => {
@@ -49,21 +52,26 @@ check('기록이 없으면 지어낸 수 없이 시작 칸부터', () => {
 });
 check('통과한 칸이 있으면 통과 칸 수로', () => {
   const c = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
-  assert.equal(c.items[0].name, '3단계 소리만 듣기');
-  assert.equal(c.why, '9칸을 통과해서 다음 차례를 골랐어요 · 통과까지 12문제');
+  assert.equal(c.items[0].name, '3단계 듣기');
+  assert.equal(c.why, '6칸을 통과해서 다음 차례를 골랐어요 · 통과까지 12문제');
+});
+check('듣기: 문제 수를 다 채웠고 섞어서 판만 없으면 통과까지 섞어서 한 판(CURR7)', () => {
+  const events = Array.from({ length: 14 }, (_, i) => ({ t: NOW - 3 * DAY + (i % 2) * DAY + i * 1000, kind: 'listen', pid: 'L3-4', item: '사', ok: true, n: 2 }));
+  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
+  assert.equal(c.items[0].id, 's3.listen'); assert.match(c.why, / · 통과까지 섞어서 한 판$/);
 });
 check('판 칸 오른쪽 글은 한 판 수를 지어내지 않음(남은 수는 이유 줄)', () => {
-  const all = {}; for (const r of C.STAGES6) for (const x of r.cells) if ((x.n <= 4 || x.id === 's5.distinguish') && x.status === 'open') all[x.id] = { t: NOW - DAY, by: 'rule' };
+  const all = {}; for (const r of C.STAGES6) for (const x of r.cells) if ((x.n <= 4 || x.id === 's5.listen') && x.status === 'open') all[x.id] = { t: NOW - DAY, by: 'rule' };
   const c = planCard({ events: [], rounds: [], passes: all, profile: { startPoint: 1 }, now: NOW });
   const sp = c.items.find((x) => x.id === 's5.speak');
   assert.ok(sp, '5단계 말해 보기가 추천에 있어야 함'); assert.match(sp.right, /^(시작)?$/); assert.doesNotMatch(sp.right, /문장/);
 });
 check('코치에서 [적용]한 계획이 있으면 그 줄·수(3줄까지), 다음 날은 규칙 추천', () => {
   const rule = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
-  CP.applyPlan({ items: [{ cellId: 's3.distinguish', count: 4, reason: '' }, { cellId: 's5.speak', count: 6, reason: '' }, { cellId: 's2.lips', count: 2, reason: '' }, { cellId: 's1.speak', count: 3, reason: '' }] }, NOW);
+  CP.applyPlan({ items: [{ cellId: 's3.listen', count: 4, reason: '' }, { cellId: 's5.speak', count: 6, reason: '' }, { cellId: 's2.lips', count: 2, reason: '' }, { cellId: 's1.speak', count: 3, reason: '' }] }, NOW);
   const c = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
   assert.equal(c.coach, true);
-  assert.deepEqual(c.items.map((x) => [x.id, x.right]), [['s3.distinguish', '4문제 시작'], ['s5.speak', '6문장'], ['s2.lips', '2짝']]);
+  assert.deepEqual(c.items.map((x) => [x.id, x.right]), [['s3.listen', '4문제 시작'], ['s5.speak', '6문장'], ['s2.lips', '2짝']]);
   assert.equal(c.why, '코치와 정한 오늘 계획이에요 · 4개 중 3개');
   const d = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW + DAY });
   assert.deepEqual(d.items.map((x) => x.id), rule.items.map((x) => x.id));

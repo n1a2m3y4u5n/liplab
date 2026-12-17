@@ -21,7 +21,7 @@ import anthropic
 
 from ...config import Settings
 from ..gen.service import _s, clean, mask_pii
-from .schemas import ChatIn, ChatOut, CoachPlanItemOut as PlanItemOut, CoachPlanOut as PlanOut
+from .schemas import ChatIn, ChatOut, CoachPlanItemOut as PlanItemOut, CoachPlanOut as PlanOut, norm_cell_id
 
 CATALOG: list[dict[str, Any]] = json.loads((Path(__file__).parent / "catalog.json").read_text(encoding="utf-8"))
 CELLS: dict[str, dict[str, Any]] = {c["id"]: c for c in CATALOG}
@@ -54,7 +54,7 @@ def _catalog_text() -> str:
     return "\n".join(lines)
 
 
-SYSTEM = f"""너는 '립랩'의 연습 코치다. 립랩은 청각장애·난청이 있는 사람이 한국어 소리 구별·입 모양 읽기·말하기를 혼자 연습하는 앱이다.
+SYSTEM = f"""너는 '립랩'의 연습 코치다. 립랩은 청각장애·난청이 있는 사람이 한국어 소리 듣기·입 모양 읽기·말하기를 혼자 연습하는 앱이다.
 사용자와 짧게 이야기하고, 필요하면 오늘 연습 계획을 propose_plan 도구로 제안한다.
 
 말투
@@ -68,7 +68,7 @@ SYSTEM = f"""너는 '립랩'의 연습 코치다. 립랩은 청각장애·난청
 - 1문제는 30초, 1판은 1분으로 어림한다. 합계는 {MAX_MINUTES}분을 넘기지 않는다. 사용자가 '10분'이라 하면 합계를 10분 안팎으로 맞춘다.
 - reason 은 그 줄을 넣은 까닭 한 마디(20자 안팎, 기록에서 나온 말).
 - <plan> 은 지금 오늘 계획이다. 바꾸지 않을 줄은 같은 수로 그대로 둔다.
-- <record> 는 최근 기록 요약이다(칸 id: 푼 수·정답률, 헷갈린 짝 '들은 것→고른 것', 최근 7일 연습한 날 수, 지금 칸). 헷갈린 짝이 있으면 그 짝이 나오는 단계의 ① 소리 구별이나 ② 입 모양 보기를 먼저 권한다.
+- <record> 는 최근 기록 요약이다(칸 id: 푼 수·정답률, 헷갈린 짝 '들은 것→고른 것', 최근 7일 연습한 날 수, 지금 칸). 헷갈린 짝이 있으면 그 짝이 나오는 단계의 듣기나 입 모양 보기를 먼저 권한다. 듣기 칸은 짝 하나씩 듣는 판과 여러 짝을 섞어서 듣는 판을 함께 센다.
 
 지킬 것
 - 통과 판정 규칙(최근 12문제 이상·85% 이상·서로 다른 2일)과 점수는 네가 바꿀 수 없다. 바꿔 달라고 하면 "통과 판정은 규칙대로 해요"라고 답하고 연습 양·순서만 바꾼다.
@@ -164,7 +164,7 @@ def check_plan(raw: Any, current: dict[str, int]) -> tuple[PlanOut | None, str |
     for it in items:
         if not isinstance(it, dict):
             return None, "줄 모양이 틀렸어요."
-        cid = it.get("cellId")
+        cid = norm_cell_id(it.get("cellId"))  # 옛 듣기 칸 id 도 새 '듣기' 칸으로(CURR7)
         cell = CELLS.get(cid) if isinstance(cid, str) else None
         if cell is None:
             return None, f"{cid} 는 칸 목록에 없어요. 목록의 id 만 써 주세요."

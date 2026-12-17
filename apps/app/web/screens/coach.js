@@ -40,7 +40,7 @@ function freshState() {
 }
 
 /* ───── 그리기 ───── */
-/** 줄 이름: 헷갈린 짝이 있는 단계의 ①·② 칸은 짝을 붙인다("3단계 ㅅ·ㅈ 소리 구별") */
+/** 줄 이름: 헷갈린 짝이 있는 단계의 듣기·입 모양 칸은 짝을 붙인다("3단계 ㅅ·ㅈ 듣기") */
 function rowTitle(cellId) {
   const c = cellOf(cellId); const t = itemTitle(cellId);
   const pair = st?.pairs?.[c?.n];

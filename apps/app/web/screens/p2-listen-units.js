@@ -5,7 +5,7 @@ import { stageOfUnit } from '../curriculum.js';
 
 export const nd = true;
 
-/** 옛 주소의 unit·pair → 새 주소(① 소리 구별 단계 화면 #/practice/stages?c=1&n=단계&p=짝, PRACT3) */
+/** 옛 주소의 unit·pair → 새 주소(듣기 단계 화면 #/practice/stages?c=1&n=단계&p=짝, PRACT3·CURR7) */
 export function unitsTarget(query) {
   const n = stageOfUnit(query?.get('unit') || '');
   const pair = query?.get('pair') || '';

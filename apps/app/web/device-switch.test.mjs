@@ -1,5 +1,5 @@
 // 기기 바꿔 로그인 뒤 같은 진행(FIXA 12-17, QAPROD 심각 1).  node web/device-switch.test.mjs
-// 기기 A(따로 띄운 node)에서 듣기 판을 이틀 하고(③ 소리만 다시 포함), 서버가 돌려줄 모양(AttemptIn 필드만)으로 문항 기록을 넘긴다.
+// 기기 A(따로 띄운 node)에서 듣기 판(짝 판 + 섞어서 판)을 이틀 하고('소리만 다시' 포함), 서버가 돌려줄 모양(AttemptIn 필드만)으로 문항 기록을 넘긴다.
 // 기기 B(빈 저장소)는 syncAttempts 로 받기만 한다. 두 기기의 오늘 탭 추천·내 길 지도(칸 상태·통과까지 숫자)·복습·소리 지도가 같아야 한다.
 // 예전 서버 기록(pid·mix 표시 없음)으로도 같은 단계 칸이 나오는지 함께 본다.
 import assert from 'node:assert/strict';
@@ -94,7 +94,7 @@ if (role === 'A') {
   const B = run('B', { FIXA_IN: JSON.stringify({ attempts: A.attempts }) });
   const OLD = run('B', { FIXA_IN: JSON.stringify({ attempts: A.attempts, old: true }) });
   check('기기 A 기록이 실제로 진행을 만든다(시험 자체 확인)', () => {
-    assert.ok(A.view.cells.some((c) => c.startsWith('s3.distinguish:passed')), A.view.cells.join(' '));
+    assert.ok(A.view.cells.some((c) => c.startsWith('s3.listen:passed')), A.view.cells.join(' '));
     assert.ok(A.view.plan.length === 3);
   });
   check('새 기기 B: 받은 기록이 events 로 들어가고 겹치지 않음(첫 시도 21 + ③ 다시 1)', () => {
@@ -103,7 +103,7 @@ if (role === 'A') {
   check('새 기기 B: 내 길 지도 칸 상태·통과까지 숫자가 A 와 같음', () => { assert.deepEqual(B.view.cells, A.view.cells); assert.equal(B.view.cur, A.view.cur); });
   check('새 기기 B: 오늘 탭 추천 3줄(이름·주소·단추 글·끝냄)과 이유가 A 와 같음', () => { assert.deepEqual(B.view.plan, A.view.plan); assert.equal(B.view.why, A.view.why); });
   check('새 기기 B: 복습·소리 지도가 A 와 같음', () => { assert.deepEqual(B.view.review, A.view.review); assert.equal(B.view.phon, A.view.phon); });
-  check('새 기기 B: 통과 칸이 저장됨(기기를 바꿔도 사라지지 않음)', () => { assert.ok(B.passes['s3.distinguish'], JSON.stringify(B.passes)); });
+  check('새 기기 B: 통과 칸이 저장됨(기기를 바꿔도 사라지지 않음)', () => { assert.ok(B.passes['s3.listen'], JSON.stringify(B.passes)); });
   check('예전 서버 기록(pid 없음)도 낱말·보기로 같은 칸이 나옴', () => { assert.deepEqual(OLD.view.cells, A.view.cells); assert.deepEqual(OLD.view.plan.map((x) => x.split('|')[0]), A.view.plan.map((x) => x.split('|')[0])); });
   console.log(fail ? `\n${fail}개 실패` : '\n모두 통과');
   process.exit(fail ? 1 : 0);

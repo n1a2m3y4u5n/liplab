@@ -35,7 +35,7 @@ export function josa(word, withEnd, noEnd) {
 function exhibitRaw() {
   const J = ['ㅁ', 'ㄴ', 'ㅇ', 'ㅏ', 'ㅜ', 'ㄹ', 'ㅣ', 'ㅅ', 'ㅈ', 'ㅊ', 'ㅍ', 'ㅂ', 'ㄱ', 'ㄷ', 'ㅎ'];
   const W = [['사과', '자과'], ['공', '콩'], ['불', '풀'], ['밤', '맘'], ['소', '조'], ['달', '탈'], ['바다', '파다']];
-  const WHERE = { listen: '소리 구별', lips: '독화', speak: '말하기', review: '복습' };
+  const WHERE = { listen: '듣기', lips: '독화', speak: '말하기', review: '복습' };
   const now = new Date(); const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const raw = { events: [], sessions: [], efforts: [], attempts: [] };
   let seed = 7; const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };

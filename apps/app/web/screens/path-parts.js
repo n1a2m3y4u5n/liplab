@@ -1,4 +1,4 @@
-// 내 길(6단계 × 4칸) 화면 부품 — 연습 탭(t2-practice.js)·내 길 지도(path-map.js)가 같이 쓰고, 오늘 탭 '내 길 줄'도 pathRow() 로 쓸 수 있다.
+// 내 길(6단계 × 3칸) 화면 부품 — 연습 탭(t2-practice.js)·내 길 지도(path-map.js)가 같이 쓰고, 오늘 탭 '내 길 줄'도 pathRow() 로 쓸 수 있다.
 // 계산은 curriculum.js(mapOf·todayPlan), 여기는 그리기만.
 import { esc, nIcon } from '../nd.js';
 import { mapOf, migrateLegacy, notePasses, cellHref, confusedOf } from '../curriculum.js';
@@ -14,7 +14,7 @@ export function loadMap() {
 /** 줄(단계) 상태: 통과 · 지금 · 그 밖 */
 export const rowState = (map, r) => (r.passed ? 'passed' : r.n === map.curRow ? 'now' : 'open');
 export const curCell = (map) => map.cells.find((x) => x.id === map.cur) || null;
-/** 칸 시작 주소(듣기 ① 칸은 가장 많이 헷갈린 짝부터) */
+/** 칸 시작 주소(듣기 칸은 가장 많이 헷갈린 짝부터, 없으면 섞어서) */
 export function hrefOf(cell) {
   if (cell.c === 1 && cell.src[0]?.from === 'listen') {
     let pid = ''; try { pid = confusedOf(cell.n)[0]?.pid || ''; } catch { /* 기록 못 읽음 */ }
@@ -51,7 +51,7 @@ export function pathRow(map = loadMap(), { title = '내 길', on, count = false 
   </section>`;
 }
 
-/** ③ 소리만 듣기 그림: 스피커와 소리 물결(입 모양 없이 소리만). 연습 그림과 같은 306x200 판·같은 색 */
+/** 스피커와 소리 물결 그림(옛 ③ 소리만 듣기 타일, CURR7 부터 연습 탭은 듣기 물결 그림을 쓴다). 연습 그림과 같은 306x200 판·같은 색 */
 export const SOUND_ONLY_ART = '<svg class="np-art" viewBox="0 0 306 200" fill="none" aria-hidden="true"><path d="M84 74H110L152 36C156 32.5 162 35.3 162 40.6V159.4C162 164.7 156 167.5 152 164L110 126H84C79.6 126 76 122.4 76 118V82C76 77.6 79.6 74 84 74Z" fill="var(--n-ink)"/><path d="M188 66C196.5 75 201 87 201 100C201 113 196.5 125 188 134" stroke-width="13" stroke-linecap="round" stroke="var(--n-blue)"/><path d="M212 40C227 56 236 77 236 100C236 123 227 144 212 160" stroke-width="13" stroke-linecap="round" stroke="var(--n-blue-soft)"/></svg>';
 
 /** 칸 상태 표(그림 아래 작은 표): 통과 체크 · 지금 · 곧 열려요 · 해당 없음 */
@@ -70,9 +70,9 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'; // motion.css --mo-ease-out
 export function mapMotion(root, newIds = [], reduced = false) {
   if (reduced || !root?.animate && !root?.querySelector) return;
   const rows = [...root.querySelectorAll('.npm-grid > *')];
-  // 표는 머리줄 5칸 + 줄마다 5칸(이름 + 4칸)
+  // 표는 머리줄 4칸 + 줄마다 4칸(이름 + 3칸)
   rows.forEach((el, i) => {
-    const row = Math.floor(i / 5);
+    const row = Math.floor(i / 4);
     el.animate?.([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: row * 30, easing: EASE, fill: 'backwards' });
   });
   const after = 7 * 30 + 220;

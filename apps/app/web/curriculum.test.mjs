@@ -196,16 +196,28 @@ check('자동 섞기: 안 해 본 짝·자주 틀린 짝이 무겁고, 문항마
   assert.equal(lad.stages[3].stat.ever, 8);
 });
 
-/* ───── 6단계 × 4칸 지도(CURR6) ───── */
+/* ───── 6단계 × 3칸 지도(CURR6 → CURR7: 소리 구별 + 소리만 = 듣기) ───── */
 const M = (events = [], extra = {}) => C.mapOf({ events, rounds: [], profile: {}, now: NOW, passes: {}, ...extra });
 const ev = (pid, n, okRate, { mix = false, days = 2, t0 = NOW - 5 * DAY } = {}) => listen(pid, n, okRate, days, t0).map((e) => (mix ? { ...e, mix: 1 } : e));
 
-check('지도는 6단계 × 4칸, 칸 id 는 고유하고 s<단계>.<칸> 꼴', () => {
+check('지도는 6단계 × 3칸(듣기·입 모양 보기·말해 보기), 칸 id 는 고유하고 s<단계>.<칸> 꼴', () => {
   assert.equal(C.STAGES6.length, 6);
   const ids = C.STAGES6.flatMap((r) => r.cells.map((x) => x.id));
-  assert.equal(ids.length, 24); assert.equal(new Set(ids).size, 24);
-  assert.ok(ids.includes('s3.listen-only'));
-  for (const id of ids) assert.match(id, /^s[1-6]\.(distinguish|lips|listen-only|speak)$/);
+  assert.equal(ids.length, 18); assert.equal(new Set(ids).size, 18);
+  for (const id of ids) assert.match(id, /^s[1-6]\.(listen|lips|speak)$/);
+  assert.deepEqual(C.COLS6.map((c) => c.name), ['듣기', '입 모양 보기', '말해 보기']);
+});
+check('옛 칸 id(sN.distinguish·sN.listen-pair·sN.listen-only)는 새 듣기 칸으로 읽는다', () => {
+  for (const old of ['s3.distinguish', 's3.listen-pair', 's3.listen-only']) { assert.equal(C.normCellId(old), 's3.listen'); assert.equal(C.cellOf(old).id, 's3.listen'); }
+  assert.equal(C.normCellId('s3.lips'), 's3.lips'); assert.equal(C.normCellId('s2.speak'), 's2.speak');
+});
+check('단계 화면 주소 값: 새 ?c=1 듣기·2 입 모양·4 말해 보기, 옛 ?c=3(소리만)은 듣기 섞어서', () => {
+  assert.deepEqual(C.colOfParam('1'), { c: 1, pick: '' });
+  assert.deepEqual(C.colOfParam('2'), { c: 2, pick: '' });
+  assert.deepEqual(C.colOfParam('3'), { c: 1, pick: 'mix' });
+  assert.deepEqual(C.colOfParam('4'), { c: 3, pick: '' });
+  assert.equal(C.colOfParam('5'), null); assert.equal(C.colOfParam(null), null);
+  assert.deepEqual([1, 2, 3].map(C.colParam), [1, 2, 4], '타일 주소는 옛 ?c=3 과 겹치지 않게');
 });
 check('곧 열려요 칸은 이제 없고(3·4단계 ④ 열림, SPEAK34), 1·6단계 ② 해당 없음', () => {
   assert.equal(C.cellOf('s3.speak').status, 'open'); assert.equal(C.cellOf('s4.speak').status, 'open');
@@ -231,8 +243,8 @@ check('3단계 ④ 주소: 기본 ?w=3, 3단계 자음 짝을 주면 그 짝 판
   assert.equal(C.cellHref(C.cellOf('s4.speak')), '#/practice/speak?w=4');
   assert.deepEqual(C.cellWords(c), ['사자', '주사', '치마']);
 });
-check('지금 칸이 3단계 ④를 건너뛰지 않는다: 3단계 ①②③ 통과면 지금 = 3단계 ④, 오늘 추천에도 나온다', () => {
-  const passes = { 's3.distinguish': { t: NOW }, 's3.lips': { t: NOW }, 's3.listen-only': { t: NOW } };
+check('지금 칸이 3단계 말해 보기를 건너뛰지 않는다: 3단계 듣기·입 모양 통과면 지금 = 3단계 말해 보기, 오늘 추천에도 나온다', () => {
+  const passes = { 's3.listen': { t: NOW }, 's3.lips': { t: NOW } };
   const m = M([], { passes, profile: { startPoint: 1 } });
   assert.equal(m.cur, 's3.speak');
   const plan = C.todayPlan({ events: [], rounds: [], profile: { startPoint: 1 }, now: NOW, passes });
@@ -242,43 +254,98 @@ check('지금 칸이 3단계 ④를 건너뛰지 않는다: 3단계 ①②③ �
   const plan2 = C.todayPlan({ events: bad, rounds: [], profile: { startPoint: 1 }, now: NOW, passes });
   assert.ok(plan2.some((x) => x.id === 's3.speak' && x.href === '#/practice/speak?w=3&pair=L3-5'));
 });
-check('catalog(): 해당 없음은 빼고 22칸, 열린 칸은 시작 주소가 있다', () => {
+check('catalog(): 해당 없음은 빼고 16칸, 열린 칸은 시작 주소가 있다(듣기 칸 기본 = 섞어서 판)', () => {
   const cat = C.catalog();
-  assert.equal(cat.length, 22);
+  assert.equal(cat.length, 16);
   for (const x of cat) { assert.ok(x.id && x.title && x.name); if (x.status === 'open') assert.match(x.href, /^#\//); else assert.equal(x.href, ''); }
-  assert.equal(cat.find((x) => x.id === 's3.listen-only').href, '#/practice/listen?mix=3');
-  assert.match(cat.find((x) => x.id === 's3.distinguish').href, /^#\/practice\/listen\?unit=L3&pair=L3-/);
+  assert.equal(cat.find((x) => x.id === 's3.listen').href, '#/practice/listen?mix=3');
+  assert.equal(cat.find((x) => x.id === 's3.listen').title, '3단계 자음 · 듣기');
+  assert.equal(C.cellHref(C.cellOf('s3.listen'), { pid: 'L3-4' }), '#/practice/listen?unit=L3&pair=L3-4', '그 단계 짝을 주면 그 짝 판');
+  assert.equal(C.cellHref(C.cellOf('s3.listen'), { pid: 'L2-0' }), '#/practice/listen?mix=3', '다른 단계 짝은 무시');
 });
-check('듣기 기록: 짝 하나씩 = ① 칸, 섞기(mix) = ③ 칸으로 나눠 센다', () => {
+check('듣기 기록: 짝 판·섞어서 판 첫 시도 답을 한 칸(듣기)으로 모두 센다', () => {
   const m = M([...ev('L3-4', 6, 1), ...ev('L3-4', 4, 1, { mix: true })]);
-  const one = m.cells.find((x) => x.id === 's3.distinguish'); const three = m.cells.find((x) => x.id === 's3.listen-only');
-  assert.equal(one.stat.ever, 6); assert.equal(three.stat.ever, 4);
+  const st = m.cells.find((x) => x.id === 's3.listen').stat;
+  assert.equal(st.ever, 10); assert.equal(st.mix, 4);
 });
-check('칸 통과는 RULE 그대로(12답·85%·2일), 하루에 몰아서는 통과 아님', () => {
-  assert.equal(M(ev('L2-0', 14, 13 / 14)).cells.find((x) => x.id === 's2.distinguish').state, 'passed');
-  assert.notEqual(M(ev('L2-0', 14, 1, { days: 1 })).cells.find((x) => x.id === 's2.distinguish').state, 'passed');
-  assert.notEqual(M(ev('L2-0', 11, 1)).cells.find((x) => x.id === 's2.distinguish').state, 'passed');
+// 섞어서 판 한 판(8문제)을 기간 안 마지막 날에 더한 기록
+const mixRound = (pid = 'L2-1', ok = 1, t = NOW - DAY) => ev(pid, 8, ok, { mix: true, days: 1, t0: t });
+check('듣기 통과: RULE 그대로(12답·85%·2일) + 기간 안에 섞어서 판이 1판 이상', () => {
+  // 한 짝만 연습: 숫자는 다 채워도 섞어서 판이 없으면 통과 아님(한 짝만 연습해 통과하는 것 막기)
+  const pairOnly = M(ev('L2-0', 14, 13 / 14));
+  const c = pairOnly.cells.find((x) => x.id === 's2.listen');
+  assert.notEqual(c.state, 'passed'); assert.equal(c.stat.mixMissing, true);
+  assert.equal(C.passLine(c), '2단계 듣기 통과까지 섞어서 한 판 남았어요');
+  // 섞어서 판을 더하면 통과
+  assert.equal(M([...ev('L2-0', 14, 1, { t0: NOW - 10 * DAY }), ...mixRound()]).cells.find((x) => x.id === 's2.listen').state, 'passed');
+  // 섞어서만 해도 RULE 을 채우면 통과
+  assert.equal(M(ev('L2-0', 14, 1, { mix: true })).cells.find((x) => x.id === 's2.listen').state, 'passed');
+  // 하루에 몰아서·12답 미만은 그대로 통과 아님
+  assert.notEqual(M(ev('L2-0', 14, 1, { days: 1, mix: true })).cells.find((x) => x.id === 's2.listen').state, 'passed');
+  assert.notEqual(M(ev('L2-0', 11, 1, { mix: true })).cells.find((x) => x.id === 's2.listen').state, 'passed');
+  // 섞어서 판이 센 답(최근 20답) 밖으로 밀려나면 다시 필요
+  const old = [...mixRound('L2-1', 1, NOW - 20 * DAY), ...ev('L2-0', 20, 1, { t0: NOW - 6 * DAY })];
+  assert.equal(M(old).cells.find((x) => x.id === 's2.listen').stat.mixMissing, true);
   assert.deepEqual(C.RULE, { window: 20, recentDays: 30, passN: 12, passAcc: 0.85, passDays: 2, hardN: 8, hardMargin: 0.1, learnN: 5, ticks: 8, maxRounds: 400 });
 });
-check('지금 칸: 기록이 없으면 시작 단계(기본 4단계)의 ①, 소리 확인 시작점 2면 2단계 ①', () => {
-  assert.equal(M().cur, 's4.distinguish'); assert.equal(M().learning, true);
-  assert.equal(M([], { profile: { startPoint: 2 } }).cur, 's2.distinguish');
+check('듣기 통과: 남은 조건은 통과까지 문장에 사실대로', () => {
+  const few = M(ev('L3-4', 9, 1, { days: 1 })).cells.find((x) => x.id === 's3.listen');
+  assert.equal(C.passLine(few), '3단계 듣기 통과까지 3문제·1일·섞어서 한 판 더 남았어요');
+  const mixed = M(ev('L3-4', 9, 1, { days: 1, mix: true })).cells.find((x) => x.id === 's3.listen');
+  assert.equal(C.passLine(mixed), '3단계 듣기 통과까지 3문제·1일 더 남았어요');
+  const low = M(ev('L3-4', 14, 0.7)).cells.find((x) => x.id === 's3.listen');
+  assert.equal(C.passLine(low), '맞힌 비율이 85% 이상이고 섞어서 한 판을 하면 3단계 듣기 통과예요');
+  assert.deepEqual([C.cellProgress(few).needMix, C.cellProgress(few).mixLeft, C.cellProgress(mixed).mixLeft], [true, 1, 0]);
 });
-check('지금 칸은 단계 안에서 ①→②→③→④ 차례로, 통과한 칸은 건너뛴다', () => {
-  const passes = { 's3.distinguish': { t: NOW }, 's3.lips': { t: NOW } };
+check('1단계·6단계 듣기는 짝/섞기 구분 없이 그 단계 듣기 판으로만 센다(섞어서 조건 없음)', () => {
+  assert.equal(C.cellOf('s1.listen').needMix, false); assert.equal(C.cellOf('s6.listen').needMix, false);
+  for (const n of [2, 3, 4, 5]) assert.equal(C.cellOf(`s${n}.listen`).needMix, true);
+  assert.equal(M(ev('L0-1', 14, 1)).cells.find((x) => x.id === 's1.listen').state, 'passed');
+  assert.equal(M(ev('L6-1', 14, 1)).cells.find((x) => x.id === 's6.listen').state, 'passed');
+  assert.equal(C.passLine(M(ev('L6-1', 9, 1, { days: 1 })).cells.find((x) => x.id === 's6.listen')), '6단계 듣기 통과까지 3문제·1일 더 남았어요');
+});
+check('지금 칸: 기록이 없으면 시작 단계(기본 4단계)의 듣기, 소리 확인 시작점 2면 2단계 듣기', () => {
+  assert.equal(M().cur, 's4.listen'); assert.equal(M().learning, true);
+  assert.equal(M([], { profile: { startPoint: 2 } }).cur, 's2.listen');
+});
+check('지금 칸은 단계 안에서 듣기→입 모양→말해 보기 차례로, 통과한 칸은 건너뛴다', () => {
+  const passes = { 's3.listen': { t: NOW } };
   const m = M(ev('L3-4', 3, 0.6, { mix: true }), { passes, profile: { startPoint: 1 } });
   // 1·2단계는 기록이 없고 위(3단계)를 통과했으므로 건너뛴다
-  assert.equal(m.cur, 's3.listen-only'); assert.equal(m.curRow, 3);
-  assert.equal(m.cells.find((x) => x.id === 's3.listen-only').state, 'now');
+  assert.equal(m.cur, 's3.lips'); assert.equal(m.curRow, 3);
+  assert.equal(m.cells.find((x) => x.id === 's3.lips').state, 'now');
+  assert.equal(M(ev('L3-4', 3, 0.6), { profile: { startPoint: 1 }, passes: { 's2.listen': { t: NOW }, 's2.lips': { t: NOW }, 's2.speak': { t: NOW } } }).cur, 's3.listen');
 });
 check('통과 저장: 새로 통과한 칸을 날짜와 저장하고, 30일 지나 기록 창에서 빠져도 통과로 남는다', () => {
-  const events = ev('L2-0', 14, 1);
+  const events = [...ev('L2-0', 6, 1), ...ev('L2-1', 8, 1, { mix: true })];
   const m = C.mapOf({ events, rounds: [], profile: {}, now: NOW });
-  assert.deepEqual(C.notePasses(m, NOW), ['s2.distinguish']);
-  assert.ok(C.savedPasses()['s2.distinguish']);
+  assert.deepEqual(C.notePasses(m, NOW), ['s2.listen']);
+  assert.ok(C.savedPasses()['s2.listen']);
   const later = C.mapOf({ events, rounds: [], profile: {}, now: NOW + 60 * DAY });
-  assert.equal(later.cells.find((x) => x.id === 's2.distinguish').state, 'passed');
+  assert.equal(later.cells.find((x) => x.id === 's2.listen').state, 'passed');
   assert.deepEqual(C.notePasses(later, NOW + 60 * DAY), [], '두 번 저장하지 않는다');
+});
+check('저장소 이전 m7: 옛 소리만 통과 → 듣기 통과, 옛 소리 구별만 통과 → 통과 아님(기록으로 다시 셈), 6단계는 어느 쪽이든', () => {
+  const T1 = NOW - 9 * DAY; const T2 = NOW - 8 * DAY;
+  store.set('liplab.curr.v1', JSON.stringify({ m6: 1, rounds: [{ t: NOW - DAY, k: 'quiz', s: 1, n: 1, ok: 1 }], cells: {
+    's2.distinguish': { t: T1, by: 'rule' }, 's2.listen-only': { t: T2, by: 'rule' }, // 둘 다 → 통과(소리만 날짜)
+    's3.distinguish': { t: T1, by: 'rule' }, // 소리 구별만 → 통과 아님
+    's4.listen-only': { t: T2, by: 'old' }, // 소리만만 → 통과
+    's6.distinguish': { t: T1, by: 'rule' }, // 6단계 → 통과
+    's3.lips': { t: T1, by: 'rule' }, 's1.speak': { t: T1, by: 'old' },
+  } }));
+  const saved = C.savedPasses(); // 읽을 때 옮긴다
+  assert.deepEqual(Object.keys(saved).sort(), ['s1.speak', 's2.listen', 's3.lips', 's4.listen', 's6.listen']);
+  assert.equal(saved['s2.listen'].t, T2); assert.equal(saved['s4.listen'].by, 'old'); assert.equal(saved['s6.listen'].t, T1);
+  const raw = JSON.parse(store.get('liplab.curr.v1'));
+  assert.equal(raw.m7, 1); assert.equal(raw.rounds.length, 1, '판 기록은 그대로');
+  assert.ok(!Object.keys(raw.cells).some((id) => /distinguish|listen-only/.test(id)), '옛 id 는 지운다');
+  // 소리 구별만 통과였던 3단계: 기록(events)이 있으면 진행은 다시 센다(짝 판 14답 → 섞어서 한 판만 남음)
+  const m = C.mapOf({ events: ev('L3-4', 14, 1), rounds: [], profile: { startPoint: 1 }, now: NOW });
+  const c3 = m.cells.find((x) => x.id === 's3.listen');
+  assert.notEqual(c3.state, 'passed'); assert.equal(c3.stat.n, 14); assert.equal(C.passLine(c3), '3단계 듣기 통과까지 섞어서 한 판 남았어요');
+  // 한 번만 돈다
+  assert.deepEqual(C.migrateCells(), []);
 });
 check('옛 기록 옮기기: 옛 듣기 2단계·독화 1단계·상황 대화를 익혔으면 새 칸 통과로, 기록은 그대로', () => {
   const events = ev('L2-0', 14, 1);
@@ -288,35 +355,36 @@ check('옛 기록 옮기기: 옛 듣기 2단계·독화 1단계·상황 대화�
   store.set('liplab.curr.v1', JSON.stringify({ rounds }));
   const before = store.get('liplab.r5.learn.v1');
   const moved = C.migrateLegacy({ events, rounds, profile: { startPoint: 2 }, now: NOW });
-  for (const id of ['s2.distinguish', 's2.listen-only', 's2.lips', 's3.lips', 's6.listen-only']) assert.ok(moved.includes(id), id);
-  assert.ok(!moved.includes('s3.distinguish'));
+  for (const id of ['s2.listen', 's2.lips', 's3.lips', 's6.listen']) assert.ok(moved.includes(id), id);
+  assert.ok(!moved.includes('s3.listen'));
   assert.equal(store.get('liplab.r5.learn.v1'), before, '학습 기록은 건드리지 않는다');
   assert.equal(C.readRounds().length, rounds.length, '판 기록도 그대로');
   assert.deepEqual(C.migrateLegacy({ events, rounds, now: NOW }), [], '한 번만 돈다');
-  assert.equal(C.mapOf({ events: [], rounds: [], profile: {}, now: NOW }).cells.find((x) => x.id === 's2.listen-only').state, 'passed');
+  assert.equal(C.mapOf({ events: [], rounds: [], profile: {}, now: NOW }).cells.find((x) => x.id === 's2.listen').state, 'passed');
 });
-check('내 상황 대화(x: mine)는 6단계 ④ 칸에만, 옛 상황 대화 사다리에는 안 센다', () => {
+check('내 상황 대화(x: mine)는 6단계 말해 보기 칸에만, 옛 상황 대화 사다리·6단계 듣기에는 안 센다', () => {
   const rounds = [{ t: NOW - DAY, k: 'talk', s: 1, n: 1, ok: 1, x: 'mine' }, { t: NOW - 2 * DAY, k: 'talk', s: 1, n: 1, ok: 1, x: 'mine' }];
   const m = C.mapOf({ events: [], rounds, profile: {}, now: NOW, passes: {} });
   assert.equal(m.cells.find((x) => x.id === 's6.speak').state, 'passed');
-  assert.equal(m.cells.find((x) => x.id === 's6.listen-only').stat.tries, 0);
+  assert.equal(m.cells.find((x) => x.id === 's6.listen').stat.ever, 0);
   assert.equal(C.ladderOf('talk', { events: [], rounds, profile: {}, now: NOW }).stages[0].stat.tries, 0);
 });
-check('todayPlan: 3개, 틀린 짝이 있으면 그 짝(①)이 맨 앞, 그다음 지금 칸부터 ①→②→③', () => {
-  const passes = { 's3.distinguish': { t: NOW }, 's3.lips': { t: NOW } };
+check('todayPlan: 3개, 틀린 짝이 있으면 그 짝(듣기 칸, 짝 판)이 맨 앞, 그다음 지금 칸부터 입 모양→말해 보기', () => {
+  const passes = { 's3.lips': { t: NOW } };
   const events = [...ev('L3-4', 8, 0.5), ...ev('L3-1', 2, 0.5)];
   const plan = C.todayPlan({ events, rounds: [], profile: { startPoint: 1 }, now: NOW, passes });
   assert.equal(plan.length, 3);
-  assert.equal(plan[0].why, 'wrong'); assert.equal(plan[0].id, 's3.distinguish'); assert.equal(plan[0].pid, 'L3-4');
+  assert.equal(plan[0].why, 'wrong'); assert.equal(plan[0].id, 's3.listen'); assert.equal(plan[0].pid, 'L3-4');
   assert.equal(plan[0].href, '#/practice/listen?unit=L3&pair=L3-4');
-  assert.equal(plan[1].id, 's3.listen-only'); assert.equal(plan[1].why, 'now');
-  assert.equal(plan[2].id, 's3.speak'); // 3단계 ④가 열려서(SPEAK34) 건너뛰지 않는다. 틀린 짝 L3-4 낱말 판으로
-  assert.equal(plan[2].href, '#/practice/speak?w=3&pair=L3-4');
+  assert.equal(plan[1].id, 's3.speak'); // 듣기는 이미 1번 줄. 3단계 말해 보기는 틀린 짝 L3-4 낱말 판으로
+  assert.equal(plan[1].href, '#/practice/speak?w=3&pair=L3-4');
+  assert.equal(plan[2].stage, 4);
   const ids = C.catalog().map((x) => x.id); for (const p of plan) assert.ok(ids.includes(p.id), '카탈로그 id 만 쓴다');
 });
-check('todayPlan: 틀린 짝이 없으면 지금 칸 + 같은 단계 다음 칸', () => {
+check('todayPlan: 틀린 짝이 없으면 지금 칸(듣기, 섞어서 판) + 같은 단계 다음 칸', () => {
   const plan = C.todayPlan({ events: [], rounds: [], profile: { startPoint: 2 }, now: NOW, passes: {} });
-  assert.deepEqual(plan.map((x) => [x.id, x.why]), [['s2.distinguish', 'now'], ['s2.lips', 'next'], ['s2.listen-only', 'next']]);
+  assert.deepEqual(plan.map((x) => [x.id, x.why]), [['s2.listen', 'now'], ['s2.lips', 'next'], ['s2.speak', 'next']]);
+  assert.equal(plan[0].href, '#/practice/listen?mix=2');
 });
 check('자주 헷갈린 짝과 조사(ㅈ으로 · ㄹ로 · 사과로 · 선으로)', () => {
   const events = [{ kind: 'listen', pid: 'L3-4', ok: false, pair: ['ㅅ', 'ㅈ'], n: 2, t: NOW - DAY }, { kind: 'listen', pid: 'L3-4', ok: false, pair: ['ㅅ', 'ㅈ'], n: 2, t: NOW - DAY }, { kind: 'listen', pid: 'L3-4', ok: false, pair: ['ㅈ', 'ㅅ'], n: 2, t: NOW - DAY }];
@@ -326,7 +394,7 @@ check('자주 헷갈린 짝과 조사(ㅈ으로 · ㄹ로 · 사과로 · 선으
 });
 check('통과까지 숫자: 문제 칸은 푼 문제·맞힌 비율·연습한 날', () => {
   const m = M(ev('L3-4', 9, 0.78, { mix: true, days: 1 }));
-  const p = C.cellProgress(m.cells.find((x) => x.id === 's3.listen-only'));
+  const p = C.cellProgress(m.cells.find((x) => x.id === 's3.listen'));
   assert.deepEqual([p.n, p.needN, p.days, p.needDays, p.needAcc], [9, 12, 1, 2, 85]);
   assert.equal(p.acc, 78);
 });
@@ -343,7 +411,7 @@ check('틀린 것만: 최근 틀렸고 그 뒤 다시 맞히지 않은 실제 �
   assert.equal(w.length, a === b ? 0 : 1); if (a !== b) { assert.equal(w[0].answer, a); assert.equal(w[0].pid, p.id); }
   assert.deepEqual(C.wrongItems(2, { events, now: NOW }), []);
 });
-check('틀린 것만: ③ 소리만 다시에서 맞힌 문항은 빠지고, 통과 집계는 첫 시도만', () => {
+check('틀린 것만: 소리만 다시에서 맞힌 문항은 빠지고, 통과 집계는 첫 시도만', () => {
   const p = C.listenLessons(3)[0].p; const a = p.items[0].answer; const b = p.items[1]?.answer;
   assert.ok(b && a !== b);
   const first = (item, t) => ({ kind: 'listen', pid: p.id, item, ok: false, n: 2, t });
@@ -363,9 +431,9 @@ check('틀린 것만: ③ 소리만 다시에서 맞힌 문항은 빠지고, 통
 });
 check('통과까지 한 줄은 지도 칸 기준·실제 규칙 숫자', () => {
   const m = M(ev('L3-4', 9, 1, { mix: true, days: 1 }));
-  assert.equal(C.passLine(m.cells.find((x) => x.id === 's3.listen-only')), '3단계 소리만 듣기 통과까지 3문제·1일 더 남았어요');
-  const m2 = M([], { passes: { 's3.distinguish': { t: NOW } } });
-  assert.equal(C.passLine(m2.cells.find((x) => x.id === 's3.distinguish')), '3단계 소리 구별은 통과했어요');
+  assert.equal(C.passLine(m.cells.find((x) => x.id === 's3.listen')), '3단계 듣기 통과까지 3문제·1일 더 남았어요');
+  const m2 = M([], { passes: { 's3.listen': { t: NOW } } });
+  assert.equal(C.passLine(m2.cells.find((x) => x.id === 's3.listen')), '3단계 듣기는 통과했어요');
 });
 
 if (failed) { console.log(`${failed}개 실패`); process.exit(1); }

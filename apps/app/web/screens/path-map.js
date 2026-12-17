@@ -1,6 +1,6 @@
 // T2M · 내 길(단계표) — 피그마 '13 단계표·연습'의 map-phone·map-pc·map-tablet.
-// 6단계(소리·모음·자음·낱말·문장·대화) × 4칸(① 구별 ② 입 모양 ③ 소리만 ④ 말하기). 잠금 없음: 어느 칸이든 누르면 바로 그 칸 연습.
-// 폰·태블릿: 칸을 누르면 바로 시작, 아래 큰 단추는 지금 칸(또는 ?c= 로 고른 칸) 시작. 태블릿은 '입 모양 힌트부터'(같은 단계 ② 칸)도 함께.
+// 6단계(소리·모음·자음·낱말·문장·대화) × 3칸(듣기 · 입 모양 · 말해 보기, CURR7). 잠금 없음: 어느 칸이든 누르면 바로 그 칸 연습.
+// 폰·태블릿: 칸을 누르면 바로 시작, 아래 큰 단추는 지금 칸(또는 ?c= 로 고른 칸) 시작. 태블릿은 '입 모양 힌트부터'(같은 단계 입 모양 칸)도 함께.
 // PC: 왼쪽 연한 파란 판에 표, 오른쪽 흰 판에 고른 칸 설명(나오는 말·통과까지 숫자·자주 헷갈린 짝) + 시작 단추. 칸을 누르면 오른쪽 판이 바뀐다.
 // 내 길 보기용. 단계 고르기는 하지 않는다(PRACT3: 단계는 각 연습 안의 계단에서 고른다, POLISH1 의 ?pick=1 고르기 모드는 뺌).
 // 진입: 오늘 탭 '내 길' 줄(path-parts.js pathRow).
@@ -29,7 +29,7 @@ function cellHtml(cell, sel) {
 function board(map, sel) {
   const heads = `<span class="npm-corner" aria-hidden="true"></span>${COLS6.map((c) => `<span class="npm-colh" aria-hidden="true">${esc(c.short)}</span>`).join('')}`;
   const rows = map.rows.map((r) => `<span class="npm-rowh"><span class="npm-num n-num is-${rowState(map, r)}" aria-hidden="true">${r.n}</span><span>${esc(r.name)}</span></span>${r.cells.map((x) => cellHtml(x, sel)).join('')}`).join('');
-  return `<div class="npm-grid" role="group" aria-label="6단계 4칸 지도">${heads}${rows}</div>`;
+  return `<div class="npm-grid" role="group" aria-label="6단계 3칸 지도">${heads}${rows}</div>`;
 }
 
 // '곧 열려요'는 그런 칸이 있을 때만 보인다(SPEAK34로 3·4단계 ④가 열려 지금은 없음)
@@ -54,14 +54,14 @@ function confused(cell) {
   return `<section class="npm-box"><h3 class="npm-box__h">자주 헷갈린 짝</h3><ul class="npm-conf">${list.map((x) => `<li><b>${esc(x.heard)}</b><span>${esc(x.as)}${roParticle(x.as)} 들음</span><em class="n-num">${x.n}번</em></li>`).join('')}</ul></section>`;
 }
 
-/** 시작 단추들: 고른 칸 시작 + ③ 소리만 칸일 때만 '입 모양 힌트부터'(같은 단계 ② 칸이 열려 있으면). ①·②·④ 칸은 맞는 두 번째 기능이 없어 하나만 둔다 */
+/** 시작 단추들: 고른 칸 시작 + 듣기 칸일 때만 '입 모양 힌트부터'(같은 단계 입 모양 칸이 열려 있으면). 입 모양·말해 보기 칸은 맞는 두 번째 기능이 없어 하나만 둔다 */
 function acts(map, cell) {
   if (!cell) return '';
   const main = cell.status === 'open'
-    ? nButton({ label: `${cell.n}단계 ${cellLabel(cell)}`, kind: 'main', href: hrefOf(cell), block: true, attrs: { 'data-go': cell.id } }) // 몇 단계를 시작하는지 단추에(QAFLOW: ?r=5 로 와도 '① 소리 구별 시작'만 보였다)
+    ? nButton({ label: `${cell.n}단계 ${cellLabel(cell)}`, kind: 'main', href: hrefOf(cell), block: true, attrs: { 'data-go': cell.id } }) // 몇 단계를 시작하는지 단추에(QAFLOW: ?r=5 로 와도 '소리 구별 시작'만 보였다)
     : nButton({ label: '곧 열려요', kind: 'main', block: true, disabled: true });
   const lips = map.cells.find((x) => x.n === cell.n && x.c === 2);
-  const second = cell.c === 3 && lips && lips.status === 'open' ? nButton({ label: '입 모양 힌트부터', href: hrefOf(lips), block: true, cls: 'npm-hint' }) : '';
+  const second = cell.c === 1 && lips && lips.status === 'open' ? nButton({ label: '입 모양 힌트부터', href: hrefOf(lips), block: true, cls: 'npm-hint' }) : '';
   return `<div class="npm-acts${second ? ' has-two' : ''}">${main}${second}</div>`;
 }
 
@@ -69,7 +69,7 @@ function acts(map, cell) {
 function soonBox(map, cell) {
   if (cell.status === 'open') return '';
   const near = map.rows[cell.n - 1].cells.filter((x) => x.status === 'open' && x.state !== 'passed');
-  return `<section class="npm-box npm-soon"><h3 class="npm-box__h">곧 열려요</h3><p class="n-t-body">준비가 끝나면 이 칸이 열려요. 그때까지 다른 칸을 먼저 해요.</p>${cell.line ? `<p class="npm-soon__line n-t-body-b">${esc(cell.line)}</p>` : ''}${near.length ? `<div class="npm-soon__go">${near.map((x) => `<a class="npm-word" href="#/practice/map?c=${x.id}" data-cell="${x.id}">${esc(x.short === '구별' ? '소리 구별' : x.short === '말하기' ? '말해 보기' : x.name)}</a>`).join('')}</div>` : ''}</section>`;
+  return `<section class="npm-box npm-soon"><h3 class="npm-box__h">곧 열려요</h3><p class="n-t-body">준비가 끝나면 이 칸이 열려요. 그때까지 다른 칸을 먼저 해요.</p>${cell.line ? `<p class="npm-soon__line n-t-body-b">${esc(cell.line)}</p>` : ''}${near.length ? `<div class="npm-soon__go">${near.map((x) => `<a class="npm-word" href="#/practice/map?c=${x.id}" data-cell="${x.id}">${esc(x.name)}</a>`).join('')}</div>` : ''}</section>`;
 }
 
 function side(map, cell) {

@@ -35,7 +35,7 @@ export function minutesOf(items) {
   const m = items.reduce((a, it) => a + (it.count || 0) * PER_MIN[kindOf(it.cellId)], 0);
   return Math.max(1, Math.round(m));
 }
-/** 계획 줄 이름: "3단계 ㅅ·ㅈ 소리 구별"이 아니라 칸 이름 그대로 "3단계 자음 · ① 소리 구별" */
+/** 계획 줄 이름: "3단계 ㅅ·ㅈ 듣기"가 아니라 칸 이름 그대로 "3단계 듣기" */
 export const itemTitle = (cellId) => { const c = cellOf(cellId); return c ? `${c.n}단계 ${c.name}` : cellId; };
 
 /** 규칙 추천(todayPlan 결과) → 계획 { items:[{cellId,count,reason,href}], minutes } */

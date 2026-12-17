@@ -19,6 +19,7 @@ from liplab_api.modules.coach.service import (
     SYSTEM,
     build_messages,
     check_plan,
+    record_text,
     safe_reply,
 )
 from liplab_api.modules.coach.schemas import ChatIn
@@ -74,7 +75,7 @@ def _agree(u: User, granted: bool = True) -> None:
 
 
 GOOD_ITEMS = [
-    {"cellId": "s3.distinguish", "count": 4, "minutes": None, "reason": "ㅅ·ㅈ을 줄였어요"},
+    {"cellId": "s3.listen", "count": 4, "minutes": None, "reason": "ㅅ·ㅈ을 줄였어요"},
     {"cellId": "s3.lips", "count": 2, "minutes": None, "reason": "입 모양으로 확인"},
     {"cellId": "s5.speak", "count": None, "minutes": 6, "reason": "말하기를 늘렸어요"},
 ]
@@ -82,12 +83,12 @@ BODY = {
     "message": "오늘은 10분만, 말하기 위주로 할래",
     "history": [{"role": "coach", "text": "어제 ㅅ을 ㅈ으로 세 번 들었어요. 오늘은 그 짝부터 할까요?"}],
     "summary": {
-        "cells": [{"id": "s3.distinguish", "n": 12, "acc": 67, "passed": False}, {"id": "s1.speak", "n": 4, "acc": None, "passed": True}],
+        "cells": [{"id": "s3.listen", "n": 12, "acc": 67, "passed": False}, {"id": "s1.speak", "n": 4, "acc": None, "passed": True}],
         "confused": [{"heard": "ㅅ", "as": "ㅈ", "n": 3}],
         "days7": 3,
-        "cur": "s3.distinguish",
+        "cur": "s3.listen",
     },
-    "plan": [{"cellId": "s3.distinguish", "count": 8}, {"cellId": "s3.lips", "count": 4}, {"cellId": "s5.speak", "count": 3}],
+    "plan": [{"cellId": "s3.listen", "count": 8}, {"cellId": "s3.lips", "count": 4}, {"cellId": "s5.speak", "count": 3}],
 }
 
 
@@ -100,14 +101,14 @@ def test_plan_ok_and_request_shape(h: Harness) -> None:
     assert b["source"] == "ai" and b["model"] == "claude-haiku-5-5"
     assert b["reply"] == "좋아요. 듣기는 줄이고 말하기를 늘렸어요."
     items = b["plan"]["items"]
-    assert [(x["cellId"], x["prev"], x["count"]) for x in items] == [("s3.distinguish", 8, 4), ("s3.lips", 4, 2), ("s5.speak", 3, 6)]
+    assert [(x["cellId"], x["prev"], x["count"]) for x in items] == [("s3.listen", 8, 4), ("s3.lips", 4, 2), ("s5.speak", 3, 6)]
     assert b["plan"]["changed"] == 3 and b["plan"]["minutes"] == 10  # 4문제×0.5분 + 2짝×1분 + 6문장×1분
     kw = fake.calls[0]
     assert kw["model"] == "claude-haiku-5-5" and kw["output_config"]["effort"] == "low"
     assert kw["system"][0]["cache_control"] == {"type": "ephemeral"} and kw["tools"][0]["strict"] is True
     assert kw["tool_choice"] == {"type": "auto"} and "temperature" not in kw and "thinking" not in kw
     last = kw["messages"][-1]["content"]
-    assert "<record>" in last and "s3.distinguish: 12문제, 정답률 67%" in last and "헷갈린 짝: ㅅ→ㅈ 3번" in last
+    assert "<record>" in last and "s3.listen: 12문제, 정답률 67%" in last and "헷갈린 짝: ㅅ→ㅈ 3번" in last
     assert "<message>오늘은 10분만, 말하기 위주로 할래</message>" in last
     assert kw["messages"][0]["role"] == "user"  # 앱이 만든 첫 말(coach)은 빼고 user 부터
 
@@ -132,7 +133,7 @@ def test_bad_plan_is_asked_again_once(h: Harness) -> None:
 
 
 def test_bad_plan_twice_falls_back_to_rule(h: Harness) -> None:
-    too_many = [{"cellId": "s3.distinguish", "count": 99, "minutes": None, "reason": ""}]
+    too_many = [{"cellId": "s3.listen", "count": 99, "minutes": None, "reason": ""}]
     fake = FakeClient(_resp(_tool(too_many), stop="tool_use"))
     u = _setup(h, fake)
     b = u.post("/coach/chat", BODY).json()
@@ -229,30 +230,30 @@ def test_pii_masked_before_sending(h: Harness) -> None:
 
 
 def test_check_plan_rules() -> None:
-    cur = {"s3.distinguish": 8}
+    cur = {"s3.listen": 8}
     ok, err = check_plan({"items": GOOD_ITEMS}, cur)
     assert err is None and ok and ok.items[2].count == 6
     assert check_plan({"items": []}, cur)[1]
     assert check_plan({"items": GOOD_ITEMS * 2}, cur)[1]  # 6줄 > 5줄
     assert "두 번" in (check_plan({"items": [GOOD_ITEMS[0], GOOD_ITEMS[0]]}, cur)[1] or "")
-    # 지금은 22칸이 모두 열려 있어, 한 칸을 잠시 '곧 열려요'로 바꿔 본다
+    # 지금은 16칸이 모두 열려 있어, 한 칸을 잠시 '곧 열려요'로 바꿔 본다
     CELLS["s6.speak"]["status"] = "soon"
     try:
         assert "열리지" in (check_plan({"items": [{"cellId": "s6.speak", "count": 4, "minutes": None, "reason": ""}]}, cur)[1] or "")
     finally:
         CELLS["s6.speak"]["status"] = "open"
-    assert check_plan({"items": [{"cellId": "s3.distinguish", "count": 1, "minutes": None, "reason": ""}]}, cur)[1]  # 문제 칸 2 미만
+    assert check_plan({"items": [{"cellId": "s3.listen", "count": 1, "minutes": None, "reason": ""}]}, cur)[1]  # 문제 칸 2 미만
     assert check_plan({"items": [{"cellId": "s1.speak", "count": 9, "minutes": None, "reason": ""}]}, cur)[1]  # 판 칸 8 초과
     assert check_plan({"items": [{"cellId": "s1.speak", "count": None, "minutes": None, "reason": ""}]}, cur)[1]
     assert check_plan({"items": [{"cellId": "s1.speak", "count": True, "minutes": None, "reason": ""}]}, cur)[1]
-    many = [{"cellId": i, "count": 20, "minutes": None, "reason": ""} for i in ("s2.distinguish", "s3.distinguish", "s4.distinguish", "s5.distinguish")]
+    many = [{"cellId": i, "count": 20, "minutes": None, "reason": ""} for i in ("s2.listen", "s3.listen", "s4.listen", "s5.listen")]
     assert "30분" in (check_plan({"items": many}, cur)[1] or "")  # 40분 > 30분
     p, _ = check_plan({"items": [{"cellId": "s3.lips", "count": 3, "minutes": None, "reason": "치료에 좋아요"}]}, cur)
     assert p and p.items[0].reason == ""  # 금지 표현은 이유에서도 지운다
 
 
 def test_catalog_and_prompt() -> None:
-    assert len(CELLS) == 22 and OPEN_IDS == [i for i, c in CELLS.items() if c["status"] == "open"]
+    assert len(CELLS) == 16 and OPEN_IDS == [i for i, c in CELLS.items() if c["status"] == "open"]
     assert PLAN_TOOL["input_schema"]["properties"]["items"]["items"]["properties"]["cellId"]["enum"] == OPEN_IDS
     assert "12문제" in SYSTEM and "치료" in SYSTEM and "s6.speak" in SYSTEM
     assert len(SYSTEM) > 1500  # 캐시 최소 길이(Haiku 5.5: 512토큰)를 넘게
@@ -288,3 +289,24 @@ def test_no_key_still_asks_for_consent_first(h: Harness) -> None:
     u = User(h)
     assert u.signup().status_code == 201
     assert u.post("/coach/chat", BODY).status_code == 403  # 키가 없어도 동의 카드가 먼저
+
+
+def test_old_listen_cell_ids_are_moved() -> None:
+    """CURR7: 옛 앱이 보내는 옛 듣기 칸 id(s3.distinguish·s3.listen-only)는 새 '듣기' 칸 s3.listen 으로 옮겨 받는다."""
+    assert all(not i.endswith((".distinguish", ".listen-only")) for i in CELLS)
+    assert {"s1.listen", "s6.listen"} <= set(CELLS)
+    body = ChatIn(
+        message="오늘 뭐 할까요",
+        summary={
+            "cells": [{"id": "s3.distinguish", "n": 5, "acc": 60, "passed": False}, {"id": "s3.listen-only", "n": 9, "acc": 80, "passed": True}],
+            "cur": "s3.listen-only",
+        },
+        plan=[{"cellId": "s3.distinguish", "count": 8}, {"cellId": "s3.listen-only", "count": 6}, {"cellId": "s3.lips", "count": 3}],
+    )
+    assert [(c.id, c.n, c.passed) for c in body.summary.cells] == [("s3.listen", 9, True)]
+    assert body.summary.cur == "s3.listen"
+    assert [(p.cellId, p.count) for p in body.plan] == [("s3.listen", 8), ("s3.lips", 3)]
+    text = record_text(body)
+    assert "s3.listen: 9문제, 정답률 80%, 통과" in text and "지금 칸: s3.listen" in text
+    ok, err = check_plan({"items": [{"cellId": "s4.listen-only", "count": 6, "minutes": None, "reason": ""}]}, {})
+    assert err is None and ok and ok.items[0].cellId == "s4.listen" and ok.items[0].title == "4단계 낱말 · 듣기"

@@ -40,15 +40,16 @@ export function doneToday(cell, now = Date.now()) {
   return rec.answers.some((a) => dayKey(a.t) === k) || rec.rounds.some((r) => dayKey(r.t) === k);
 }
 
-/** 오른쪽 글: 문제 칸은 통과까지 남은 문제 수, 판 칸은 남은 판(문장·짝·번) 수. 다 채웠으면 '' */
+/** 오른쪽 글: 문제 칸은 통과까지 남은 문제 수(듣기는 문제 수를 채웠으면 '섞어서 한 판'), 판 칸은 남은 판(문장·짝·번) 수. 다 채웠으면 '' */
 export function leftOf(cell) {
   const st = cell?.stat; if (!st) return '';
   if (cell.kind === 'rounds') { const left = cell.enough - Math.min(st.tries || 0, cell.enough); return left > 0 ? `${left}${cell.word}` : ''; }
   const left = RULE.passN - Math.min(st.n || 0, RULE.passN);
-  return left > 0 ? `${left}문제` : '';
+  // 듣기 칸(CURR7): 문제 수를 다 채웠는데 섞어서 판이 없으면 그것만 남았다고. 문제가 남았을 땐 한 줄이 길어지지 않게 문제 수만(계단 화면 통과 줄에 전부 나온다)
+  return left > 0 ? `${left}문제` : st.mixMissing ? '섞어서 한 판' : '';
 }
 
-/** 그 칸 한 판의 문제 수(시작 단추 'N문제 시작'). 듣기 ①③ 한 판 8문제(p1-listen TOTAL_PAIR), 독화 낱말 8문제(p3-lipread TOTAL). 모르면 0 */
+/** 그 칸 한 판의 문제 수(시작 단추 'N문제 시작'). 듣기 한 판 8문제(p1-listen TOTAL_PAIR), 독화 낱말 8문제(p3-lipread TOTAL). 모르면 0 */
 const ROUND_N = { 's4.lips': 8 };
 export function roundSize(cell) {
   if (!cell) return 0;
@@ -76,7 +77,7 @@ function confusedTimes(stage, heard, as, events, now) {
 /**
  * 한 줄 이유(왜 골랐는지). 실제 기록·지도에서 나온 말만 쓴다(지어낸 수 없음).
  *  wrong: '어제 ㅅ을 ㅈ으로 세 번 들어서 이 짝을 골랐어요'
- *  now:   '3단계 소리만 듣기를 9문제 풀어서 이어서 골랐어요' / '9칸을 통과해서 다음 차례를 골랐어요' / '아직 기록이 없어서 4단계 소리 구별부터 골랐어요'
+ *  now:   '3단계 듣기를 9문제 풀어서 이어서 골랐어요' / '9칸을 통과해서 다음 차례를 골랐어요' / '아직 기록이 없어서 4단계 듣기부터 골랐어요'
  *  next:  '지금 단계를 다 통과해서 복습으로 골랐어요'
  */
 export function whyOf(item, { map, events, now, profile = null }) {
@@ -108,7 +109,7 @@ export function whyOf(item, { map, events, now, profile = null }) {
 /**
  * 코치 추천 카드 값.
  * 돌려주는 값: { items:[{ id, href, name, right, done, next, why }], why, allDone }
- *  name: 헷갈린 짝 줄은 'ㅅ·ㅈ 소리 구별', 그 밖은 '3단계 소리만 듣기'
+ *  name: 헷갈린 짝 줄은 'ㅅ·ㅈ 듣기', 그 밖은 '3단계 듣기'
  *  next: 아직 안 끝낸 첫 줄(파란 단추 줄). right: next 줄은 '4문제 시작', 다른 줄은 '4문제'
  * state: { events, map, now } (없으면 저장소에서)
  */
@@ -126,7 +127,7 @@ export function planCard(state = {}) {
     if (p.why === 'wrong') {
       // 이름·이유·주소가 같은 짝이 되게: 주소의 짝(p.pid) 안에서 가장 많이 헷갈린 방향을 고른다(QADATA 심각 1)
       confused = (p.pid && confusedOf(p.stage, { events, now, max: 1, pid: p.pid })[0]) || confusedOf(p.stage, { events, now, max: 1 })[0] || null;
-      if (confused) name = `${confused.heard}·${confused.as} 소리 구별`;
+      if (confused) name = `${confused.heard}·${confused.as} 듣기`;
     }
     const left = coach ? countText(p.id, p.count) : leftOf(cell);
     return { id: p.id, href: p.href, name, why: p.why, stage: p.stage, confused, left, done: doneToday(cell, now), cell };

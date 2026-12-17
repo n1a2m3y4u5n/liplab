@@ -42,7 +42,7 @@ export const sayStep = (text) => async () => {
 };
 
 /* ───────── 글 만들기 ───────── */
-/** 한 줄 설명. 남은 것: '3번 틀림 · 듣기 > 소리 구별 · 12월 14일' (여러 날에 걸치면 12월 10일부터) */
+/** 한 줄 설명. 남은 것: '3번 틀림 · 독화 > 독화 퀴즈 · 12월 14일' (여러 날에 걸치면 12월 10일부터) */
 export function metaText(it, view, now = Date.now()) {
   const where = whereText(it);
   if (view === 'solved') return `${it.wrong}번 틀렸다가 맞힘 · ${where} · ${dayText(it.statusAt, now)}`;
