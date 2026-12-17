@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><body>
+<script type=module>
+async function toWav16k(blob){const ctx=new AudioContext();let d;try{d=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{ctx.close()}
+const len=Math.max(1,Math.ceil(d.duration*16000));const off=new OfflineAudioContext(1,len,16000);const s=off.createBufferSource();s.buffer=d;s.connect(off.destination);s.start();
+const o=await off.startRendering();return Array.from(o.getChannelData(0))}
+window.run=async(constraints,ms,codec)=>{const stream=await navigator.mediaDevices.getUserMedia({audio:constraints});
+ const tr=stream.getAudioTracks()[0];const settings=tr.getSettings();
+ if(codec==='pcm'){const ctx=new AudioContext({sampleRate:48000});const src=ctx.createMediaStreamSource(stream);const proc=ctx.createScriptProcessor(4096,1,1);const buf=[];
+  proc.onaudioprocess=e=>buf.push(...e.inputBuffer.getChannelData(0));src.connect(proc);proc.connect(ctx.destination);await new Promise(r=>setTimeout(r,ms));ctx.close();stream.getTracks().forEach(t=>t.stop());
+  return {settings,rate:48000,data:buf}}
+ const rec=new MediaRecorder(stream,{mimeType:'audio/webm;codecs=opus'});const ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.start(250);
+ await new Promise(r=>setTimeout(r,ms));await new Promise(r=>{rec.onstop=r;rec.stop()});stream.getTracks().forEach(t=>t.stop());
+ return {settings,rate:16000,data:await toWav16k(new Blob(ch,{type:rec.mimeType}))}}
+window.ready=true;
+</script>
