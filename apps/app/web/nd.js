@@ -391,12 +391,12 @@ function openOver(html, { cls, onClose, closeOnBack = true }) {
 }
 /** 듣기·보기 설정 창. anchor(톱니바퀴)를 주면 태블릿·PC에서는 그 옆에, 휴대폰은 아래쪽에 뜬다.
     place: 'above' 단추 위쪽 오른쪽 맞춤 | 'beside' 단추 오른쪽. body 는 문자열. 돌려주는 값 {win, close} */
-export function openPanel({ title, body, anchor, width = 360, place = 'above', dim, onClose } = {}) {
+export function openPanel({ title, body, anchor, width = 360, place = 'above', dim, onClose, cls = '' } = {}) { // cls: 창 바깥(n-over)에 붙일 이름(예: 소리 지도의 아래 창 sm-sheet)
   const phone = window.matchMedia('(max-width: 599.98px)').matches;
   const useDim = dim ?? phone;
   const id = `n-win-${Date.now()}`;
   const o = openOver(`<section class="n-win" role="dialog" aria-modal="true" aria-labelledby="${id}" tabindex="-1" style="--n-win-w:${width}px"><div class="n-win__head"><h2 class="n-t-card" id="${id}">${esc(title)}</h2><button type="button" class="n-win__close" data-close aria-label="닫기">${nIcon('close')}</button></div>${body}</section>`, {
-    cls: `is-panel${useDim ? ' has-dim' : ''}${anchor && !phone ? ' is-placed' : ''}`,
+    cls: `is-panel${useDim ? ' has-dim' : ''}${anchor && !phone ? ' is-placed' : ''}${cls ? ` ${cls}` : ''}`,
     onClose: () => { anchor?.setAttribute('aria-expanded', 'false'); onClose?.(); },
   });
   anchor?.setAttribute('aria-expanded', 'true');

@@ -1,0 +1,155 @@
+/* 기록 · 소리 지도 (SOUNDMAP 12-18, 예전 LipLab-New 피그마 '기록 / 소리 지도' 모양). 값은 nd.css 의 --n-* 만 쓴다.
+   폰: 묶음을 위아래로(이름 옆 작은 물결), 칸을 누르면 아래에서 창. 태블릿·PC: 맨 위 긴 물결 + 묶음 가로 한 줄 + 지도 아래 넓은 판.
+   다크 모드 없음, 그라데이션 없음(물결 색은 두 색 나눔). 움직임은 transform·opacity 150~260ms, 움직임 줄이기면 끈다. */
+.sm-page { gap: 20px; }
+.sm-top { display: flex; flex-direction: column; gap: 20px; }
+.sm-top .n-head__title { font-size: calc(30px * var(--n-ts)); font-weight: 800; letter-spacing: -0.03em; }
+
+/* 듣기·입 모양·말하기 단추 */
+.sm-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sm-modes button { min-height: 56px; padding: 6px 10px; border-radius: var(--n-r-btn); background: var(--n-card); color: var(--n-ink); font-size: calc(18px * var(--n-ts)); font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; text-align: center; box-shadow: inset 0 0 0 2.5px transparent; transition: box-shadow 150ms var(--n-ease), background-color 150ms var(--n-ease); }
+.sm-modes button[aria-pressed="true"] { background: var(--n-screen); box-shadow: inset 0 0 0 2.5px var(--n-blue); }
+.sm-modes button:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+@media (hover: hover) { .sm-modes button[aria-pressed="false"]:hover { background: var(--n-line); } }
+
+.sm-body { display: flex; flex-direction: column; gap: 20px; }
+
+/* 맨 위 긴 물결(태블릿·PC): 낮은 → 높은 소리로 촘촘, 높은 쪽 파랑 */
+.sm-chirp { display: none; width: 100%; height: 88px; overflow: visible; }
+.sm-chirp path { fill: none; stroke: var(--n-ink); stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.sm-chirp path.is-hi { stroke: var(--n-blue); stroke-width: 3.5px; }
+
+/* 묶음 */
+.sm-groups { display: flex; flex-direction: column; gap: 20px; }
+.sm-group { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.sm-group__name { margin: 0; display: flex; align-items: center; gap: 12px; min-height: 28px; font-size: calc(17px * var(--n-ts)); font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; color: var(--n-ink); }
+.sm-group__name > span { flex-shrink: 0; word-break: keep-all; }
+.sm-bandwave { flex: 1; min-width: 40px; height: 28px; overflow: visible; }
+.sm-bandwave path { fill: none; stroke: var(--n-ink); stroke-width: 2.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.sm-group__cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+
+/* 입 모양 묶음: 폰은 묶음을 칸 수만큼의 폭으로 줄 바꿈해 놓는다(작은 입 그림 + 이름) */
+.sm-groups.is-lips { flex-direction: row; flex-wrap: wrap; gap: 16px 8px; --sm-cell: calc((100% - 32px) / 5); }
+.sm-groups.is-lips .sm-group { flex: 0 0 calc(var(--c) * var(--sm-cell) + (var(--c) - 1) * 8px); }
+.sm-groups.is-lips .sm-group__cells { grid-template-columns: repeat(var(--c), minmax(0, 1fr)); }
+.sm-groups.is-lips .sm-group__name { flex-direction: column; align-items: flex-start; gap: 4px; font-size: calc(15px * var(--n-ts)); }
+.sm-groups.is-lips .sm-group__name > span { flex-shrink: 1; }
+.sm-group__mouth { display: none; }
+.sm-mini, .sm-group__mini { width: 40px; height: 32px; }
+.sm-mouth { fill: var(--n-ink); overflow: visible; }
+.sm-mouth .is-in { fill: var(--n-blue-soft); }
+.sm-mouth .is-white { fill: var(--n-screen); }
+.sm-mouth .is-line { fill: none; stroke: var(--n-ink); stroke-width: 2.4px; stroke-linecap: round; }
+.sm-mouth .is-dash { fill: none; stroke: var(--n-ink-sub); stroke-width: 2.4px; stroke-dasharray: 5 4; stroke-linecap: round; }
+
+/* 칸 */
+.sm-cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 56px; padding: 4px; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line); color: var(--n-ink); transition: background-color 150ms var(--n-ease), box-shadow 150ms var(--n-ease), color 150ms var(--n-ease), transform 150ms var(--n-ease); }
+.sm-cell > b { font-size: calc(19px * var(--n-ts)); font-weight: 800; line-height: 1.2; }
+.sm-cell.is-familiar { background: var(--n-blue-soft); box-shadow: none; }
+.sm-cell.is-practicing { box-shadow: inset 0 0 0 2px var(--n-blue); }
+.sm-cell__mark { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; }
+.sm-cell.is-familiar .sm-cell__mark { color: var(--n-ink); }
+.sm-cell.is-practicing .sm-cell__mark { color: var(--n-blue); width: 15px; height: 15px; }
+.sm-cell.is-sel { background: var(--n-blue); box-shadow: none; color: var(--n-ink-on); }
+.sm-cell.is-sel .sm-cell__mark { color: var(--n-ink-on); }
+.sm-cell:active { transform: scale(0.96); }
+.sm-cell:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+@media (hover: hover) { .sm-cell:not(.is-sel):hover { box-shadow: inset 0 0 0 2px var(--n-blue); } }
+
+/* 범례 */
+.sm-key { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: calc(16px * var(--n-ts)); font-weight: 700; letter-spacing: -0.02em; color: var(--n-ink); }
+.sm-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.sm-key__box { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-ink-sub); flex-shrink: 0; }
+.sm-key__box.is-familiar { background: var(--n-blue-soft); box-shadow: none; color: var(--n-ink); }
+.sm-key__box.is-practicing { box-shadow: inset 0 0 0 1.5px var(--n-blue); color: var(--n-blue); }
+.sm-key__box .n-ico { width: 14px; height: 14px; }
+
+/* 자세히 판 */
+.sm-panel { display: none; }
+.sm-detail { display: grid; gap: 16px 32px; padding: 24px; border-radius: var(--n-r-card); background: var(--n-card); color: var(--n-ink); }
+.sm-detail.is-in { animation: sm-in 220ms var(--n-ease) both; }
+@keyframes sm-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.sm-detail__top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.sm-detail__j { font-size: calc(56px * var(--n-ts)); font-weight: 800; line-height: 1; letter-spacing: -0.02em; min-width: 1.2em; text-align: center; }
+.sm-play { position: relative; flex-shrink: 0; width: 84px; height: 84px; border-radius: var(--n-r-full); display: grid; place-items: center; background: var(--n-blue); color: var(--n-ink-on); transition: transform 150ms var(--n-ease); }
+.sm-play .n-ico { width: 30px; height: 30px; grid-area: 1 / 1; transition: opacity 150ms var(--n-ease); }
+.sm-play .sm-play__go { margin-left: 4px; }
+.sm-play__stop { opacity: 0; }
+.sm-play.is-playing .sm-play__go { opacity: 0; }
+.sm-play.is-playing .sm-play__stop { opacity: 1; }
+.sm-play:active { transform: scale(0.95); }
+.sm-play:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 3px; }
+.sm-detail__sound { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sm-detail__look { min-height: 80px; display: flex; align-items: center; }
+.sm-detail__look .n-wave { max-width: 420px; }
+.sm-detail__look.is-mouth .sm-mouth { width: 150px; height: 120px; }
+.sm-detail__stats { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sm-detail__title { margin: 0; font-size: calc(24px * var(--n-ts)); font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+.sm-detail__line { margin: 0; font-size: calc(17px * var(--n-ts)); font-weight: 600; letter-spacing: -0.02em; line-height: 1.45; color: var(--n-ink); }
+.sm-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.sm-dots > i { width: 28px; height: 28px; border-radius: var(--n-r-full); display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--n-ink-sub); }
+.sm-dots > i.is-ok { background: var(--n-blue); box-shadow: none; color: var(--n-ink-on); }
+.sm-dots > i.is-none { box-shadow: inset 0 0 0 1.5px var(--n-edge); }
+.sm-dots .n-ico { width: 15px; height: 15px; }
+.sm-detail__go { min-width: 0; }
+.sm-detail__go .n-btn { width: 100%; }
+
+/* 폰: 아래에서 올라오는 창(가장자리에 붙고 위만 둥글게). 제목은 읽기 프로그램용으로만 */
+.n-over.is-panel.sm-sheet { padding: 0; }
+.n-over.is-panel.sm-sheet .n-win { max-width: none; border-radius: 24px 24px 0 0; padding: 20px 20px calc(var(--n-safe-b) + 28px); gap: 0; }
+.sm-sheet .n-win__head { position: absolute; top: 20px; right: 20px; min-height: 0; }
+.sm-sheet .n-win__head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sm-sheet .n-win__close { width: 48px; height: 48px; margin: 0; border-radius: var(--n-r-btn); box-shadow: inset 0 0 0 1.5px var(--n-edge); background: var(--n-screen); }
+.sm-sheet .n-win { position: relative; }
+.sm-detail.is-sheet { padding: 64px 0 0; background: none; border-radius: 0; gap: 20px; }
+
+/* 태블릿·PC */
+@media (min-width: 600px) {
+  .sm-page { gap: 28px; }
+  .sm-top { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
+  .sm-top .n-head { flex: 1; min-width: 0; }
+  .sm-top .n-head__title { font-size: calc(40px * var(--n-ts)); }
+  .sm-modes { grid-template-columns: repeat(3, 112px); }
+  .sm-chirp { display: block; }
+  .sm-body { gap: 28px; }
+  .sm-groups, .sm-groups.is-lips { display: grid; grid-template-columns: var(--sm-cols); gap: 32px; align-items: end; }
+  .sm-groups.is-lips .sm-group { flex: none; }
+  .sm-group { gap: 14px; }
+  .sm-group__cells { grid-template-columns: repeat(var(--c), minmax(0, 1fr)); }
+  .sm-bandwave { display: none; }
+  .sm-cell { min-height: 96px; border-radius: 16px; }
+  .sm-cell > b { font-size: calc(22px * var(--n-ts)); }
+  .sm-groups.is-lips { gap: 32px 24px; }
+  .sm-groups.is-lips .sm-group__mini { display: none; }
+  .sm-groups.is-lips .sm-group__name { font-size: calc(17px * var(--n-ts)); white-space: nowrap; }
+  .sm-group__mouth { display: block; width: 80px; max-width: 100%; height: 64px; margin-bottom: 20px; }
+  .sm-panel { display: block; }
+  .sm-detail { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "top sound" "stats stats" "go go"; align-items: center; padding: 36px 32px; }
+  .sm-detail__top { grid-area: top; justify-content: flex-start; }
+  .sm-detail__sound { grid-area: sound; }
+  .sm-detail__stats { grid-area: stats; }
+  .sm-detail__go { grid-area: go; justify-self: end; width: 280px; max-width: 100%; }
+  .sm-play { background: var(--n-screen); color: var(--n-ink); }
+  .sm-detail__j { font-size: calc(64px * var(--n-ts)); }
+}
+@media (min-width: 1024px) {
+  .sm-cell { min-height: 104px; }
+  .sm-detail { grid-template-columns: auto minmax(0, 1fr) minmax(0, 340px); grid-template-areas: "top sound stats" "go go go"; padding: 36px 44px; gap: 24px 48px; }
+}
+/* 글자를 크게 하면(150·200%) 묶음을 위아래로 쌓고, 칸은 다섯 줄로 */
+html[data-text-scale="150"] .sm-groups, html[data-text-scale="200"] .sm-groups { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
+html[data-text-scale="150"] .sm-groups.is-lips, html[data-text-scale="200"] .sm-groups.is-lips { flex-direction: column; }
+html[data-text-scale="150"] .sm-group__cells, html[data-text-scale="200"] .sm-group__cells { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+html[data-text-scale="150"] .sm-groups.is-lips .sm-group, html[data-text-scale="200"] .sm-groups.is-lips .sm-group { flex: none; }
+html[data-text-scale="150"] .sm-group__mouth, html[data-text-scale="200"] .sm-group__mouth { display: none; }
+html[data-text-scale="150"] .sm-groups.is-lips .sm-group__mini, html[data-text-scale="200"] .sm-groups.is-lips .sm-group__mini { display: block; }
+html[data-text-scale="150"] .sm-groups.is-lips .sm-group__name, html[data-text-scale="200"] .sm-groups.is-lips .sm-group__name { flex-direction: row; align-items: center; white-space: normal; }
+html[data-text-scale="150"] .sm-top, html[data-text-scale="200"] .sm-top { flex-direction: column; align-items: stretch; }
+html[data-text-scale="150"] .sm-modes, html[data-text-scale="200"] .sm-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html[data-text-scale="150"] .sm-detail, html[data-text-scale="200"] .sm-detail { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "sound" "stats" "go"; }
+html[data-text-scale="200"] .sm-cell { min-height: 72px; }
+@media (prefers-reduced-motion: reduce) {
+  .sm-detail.is-in { animation: none; }
+  .sm-cell, .sm-play, .sm-modes button { transition: none; }
+  .sm-cell:active, .sm-play:active { transform: none; }
+}
