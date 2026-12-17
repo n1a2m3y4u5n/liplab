@@ -84,7 +84,7 @@ check('[적용]만 저장, 오늘 날짜만 유효, 오늘 탭은 coachToday 로
   assert.equal(P.coachToday(rule, NOW + DAY), rule, '다음 날에는 규칙으로 돌아간다');
 });
 check('저장소가 손상되거나 잘못된 줄이어도 깨지지 않는다', () => {
-  assert.equal(P.applyPlan({ items: [{ cellId: 's9.x', count: 4 }, { cellId: 's3.speak', count: 2 }] }, NOW), null, '없는 칸·곧 열려요 칸은 버림');
+  assert.equal(P.applyPlan({ items: [{ cellId: 's9.x', count: 4 }, { cellId: 's3.lips', count: 99 }] }, NOW), null, '없는 칸·범위 밖 수는 버림');
   store.set(P.COACH_KEY, '{망가짐'); assert.equal(P.appliedToday(NOW), null);
   store.set(P.COACH_KEY, JSON.stringify({ day: P.dayKey(NOW), plan: { items: [{ cellId: 's3.distinguish', count: 99 }, { cellId: 's2.lips', count: 2 }] } }));
   assert.deepEqual(P.appliedToday(NOW).items.map((x) => x.cellId), ['s2.lips']);

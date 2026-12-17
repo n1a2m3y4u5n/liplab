@@ -72,9 +72,9 @@
  {
   "id": "s3.speak",
   "title": "3단계 자음 · ④ 말해 보기",
-  "kind": "answers",
-  "status": "soon",
-  "line": ""
+  "kind": "rounds",
+  "status": "open",
+  "line": "자음 짝이 든 낱말 소리 내어 읽기"
  },
  {
   "id": "s4.distinguish",
@@ -100,9 +100,9 @@
  {
   "id": "s4.speak",
   "title": "4단계 낱말 · ④ 말해 보기",
-  "kind": "answers",
-  "status": "soon",
-  "line": ""
+  "kind": "rounds",
+  "status": "open",
+  "line": "생활 낱말 소리 내어 읽기"
  },
  {
   "id": "s5.distinguish",

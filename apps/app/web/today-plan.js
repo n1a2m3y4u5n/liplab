@@ -1,10 +1,14 @@
 // 오늘 탭 '코치 추천' 카드에 보일 값(TODAY2). 고르는 규칙은 curriculum.js todayPlan 그대로, 여기서는
-// 줄 이름·오른쪽 글(4문제·3문장)·오늘 끝냈는지·한 줄 이유(실제 기록에서 나온 말만)·바꾸기(순서 돌리기)를 만든다.
+// 줄 이름·오른쪽 글(4문제·3문장)·오늘 끝냈는지·한 줄 이유(실제 기록에서 나온 말만)를 만든다.
+// COACH: AI 코치에서 [적용]한 오늘 계획이 있으면(coach-plan.js coachToday) 그 줄·수를 쓰고, 없으면 규칙 추천 그대로.
+// 예전 '바꾸기'(순서 돌리기, liplab.today.rot)는 없앴다 — 순서·양은 코치 대화에서 정한다.
 import { todayPlan, mapOf, confusedOf, roParticle, RULE, wrongItems } from './curriculum.js';
+import { coachToday, countText } from './coach-plan.js';
 
 const DAY = 86_400_000;
 const EVENTS_KEY = 'liplab.r5.learn.v1';
-const ROT_KEY = 'liplab.today.rot';
+const OLD_ROT_KEY = 'liplab.today.rot'; // 없앤 '바꾸기' 저장값(남아 있으면 지운다)
+const SHOW_N = 3; // 오늘 탭은 한 화면(TODAY3)이라 코치 계획도 3줄까지만
 const SEEN_KEY = 'liplab.today.seen';
 
 const readEvents = () => { try { const v = JSON.parse(localStorage.getItem(EVENTS_KEY) || 'null'); return Array.isArray(v?.events) ? v.events : []; } catch { return []; } };
@@ -84,28 +88,21 @@ export function whyOf(item, { map, events, now }) {
   return '';
 }
 
-/** 오늘 '바꾸기' 횟수(하루 지나면 0) */
-export function readRot(now = Date.now()) {
-  try { const v = JSON.parse(localStorage.getItem(ROT_KEY) || 'null'); return v && v.day === dayKey(now) ? v.n | 0 : 0; } catch { return 0; }
-}
-export function bumpRot(now = Date.now()) {
-  const n = readRot(now) + 1;
-  try { localStorage.setItem(ROT_KEY, JSON.stringify({ day: dayKey(now), n })); } catch { /* 못 적으면 이번 화면만 */ }
-  return n;
-}
-
 /**
  * 코치 추천 카드 값.
  * 돌려주는 값: { items:[{ id, href, name, right, done, next, why }], why, allDone }
  *  name: 헷갈린 짝 줄은 'ㅅ·ㅈ 소리 구별', 그 밖은 '3단계 소리만 듣기'
  *  next: 아직 안 끝낸 첫 줄(파란 단추 줄). right: next 줄은 '4문제 시작', 다른 줄은 '4문제'
- * state: { events, map, now, rot } (없으면 저장소에서)
+ * state: { events, map, now } (없으면 저장소에서)
  */
 export function planCard(state = {}) {
   const now = state.now ?? Date.now();
   const events = state.events ?? readEvents();
   const map = state.map ?? mapOf({ ...state, events, now });
-  const raw = todayPlan({ ...state, events, map, now });
+  try { localStorage.removeItem(OLD_ROT_KEY); } catch { /* 없어도 된다 */ }
+  const all = coachToday(todayPlan({ ...state, events, map, now }), now);
+  const coach = all.length > 0 && all[0].why === 'coach';
+  const raw = coach ? all.slice(0, SHOW_N) : all;
   const items = raw.map((p) => {
     const cell = map.cells.find((x) => x.id === p.id);
     let name = `${p.stage}단계 ${cell?.name || p.name}`; let confused = null;
@@ -113,8 +110,15 @@ export function planCard(state = {}) {
       confused = confusedOf(p.stage, { events, now, max: 1 })[0] || null;
       if (confused) name = `${confused.heard}·${confused.as} 소리 구별`;
     }
-    return { id: p.id, href: p.href, name, why: p.why, stage: p.stage, confused, left: leftOf(cell), done: doneToday(cell, now) };
+    const left = coach ? countText(p.id, p.count) : leftOf(cell);
+    return { id: p.id, href: p.href, name, why: p.why, stage: p.stage, confused, left, done: doneToday(cell, now) };
   });
+  if (coach) { // 코치 계획은 고친 그대로(건너뛰기·틀린 것만 바꿔 넣기 없음)
+    const nextIdx = items.findIndex((x) => !x.done);
+    const out = items.map((x, i) => ({ ...x, next: i === nextIdx, right: i === nextIdx ? `${x.left} 시작` : x.left }));
+    const why = all.length > SHOW_N ? `코치와 정한 오늘 계획이에요 · ${all.length}개 중 ${SHOW_N}개` : '코치와 정한 오늘 계획이에요';
+    return { items: out, why, allDone: !!out.length && nextIdx < 0, map, coach: true };
+  }
   // POLISH1: 지금 단계 칸이 '곧 열려요'라 다음 단계 칸으로 건너뛸 때 — 지금 단계에 아직 못 맞힌 문제(틀린 것만)가 있으면 그걸 먼저,
   // 그래도 남는 다음 단계 줄은 이름 앞에 '다음 단계 ·' 를 붙여 왜 건너뛰었는지 보이게 한다
   const cur = map.curRow;
@@ -124,8 +128,7 @@ export function planCard(state = {}) {
     if (wrongN > 0) items.splice(jump, 1, { id: `wrong.s${cur}`, href: `#/practice/listen?wrong=${cur}`, name: `${cur}단계 틀린 것만`, why: 'wrongOnly', stage: cur, wrongN, confused: null, left: `${wrongN}문제`, done: false });
   }
   for (const x of items) if (x.stage > cur) x.name = `다음 단계 · ${x.name}`;
-  const rot = items.length ? (state.rot ?? readRot(now)) % items.length : 0;
-  const order = [...items.slice(rot), ...items.slice(0, rot)];
+  const order = items;
   const nextIdx = order.findIndex((x) => !x.done);
   const out = order.map((x, i) => ({ ...x, next: i === nextIdx, right: i === nextIdx ? (x.left ? `${x.left} 시작` : '시작') : x.left }));
   return { items: out, why: whyOf(order[0], { map, events, now }), allDone: !!out.length && nextIdx < 0, map };

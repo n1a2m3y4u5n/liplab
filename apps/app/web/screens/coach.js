@@ -66,7 +66,7 @@ function planCard(m, { side = false } = {}) {
   const title = m.state === 'rule' ? '기록으로 정한 오늘 계획' : '오늘 계획';
   return `<section class="nco-card${side ? ' is-side' : ''}" aria-label="${esc(`${title} ${p.minutes}분`)}">
     <header class="nco-card__top"><h3 class="nco-card__h">${title} · <span class="n-num">${p.minutes}</span>분</h3>${changed}</header>
-    <ol class="nco-rows">${rows}</ol>${side ? '' : `<p class="nco-card__rule">${nIcon('check')}<span>${esc(RULE_LINE)}</span></p>`}${acts}</section>`;
+    <ol class="nco-rows">${rows}</ol>${acts}</section>`;
 }
 
 function msgHtml(m) {

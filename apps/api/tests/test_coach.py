@@ -228,8 +228,12 @@ def test_check_plan_rules() -> None:
     assert check_plan({"items": []}, cur)[1]
     assert check_plan({"items": GOOD_ITEMS * 2}, cur)[1]  # 6줄 > 5줄
     assert "두 번" in (check_plan({"items": [GOOD_ITEMS[0], GOOD_ITEMS[0]]}, cur)[1] or "")
-    soon = next(i for i, c in CELLS.items() if c["status"] == "soon")
-    assert "열리지" in (check_plan({"items": [{"cellId": soon, "count": 4, "minutes": None, "reason": ""}]}, cur)[1] or "")
+    # 지금은 22칸이 모두 열려 있어, 한 칸을 잠시 '곧 열려요'로 바꿔 본다
+    CELLS["s6.speak"]["status"] = "soon"
+    try:
+        assert "열리지" in (check_plan({"items": [{"cellId": "s6.speak", "count": 4, "minutes": None, "reason": ""}]}, cur)[1] or "")
+    finally:
+        CELLS["s6.speak"]["status"] = "open"
     assert check_plan({"items": [{"cellId": "s3.distinguish", "count": 1, "minutes": None, "reason": ""}]}, cur)[1]  # 문제 칸 2 미만
     assert check_plan({"items": [{"cellId": "s1.speak", "count": 9, "minutes": None, "reason": ""}]}, cur)[1]  # 판 칸 8 초과
     assert check_plan({"items": [{"cellId": "s1.speak", "count": None, "minutes": None, "reason": ""}]}, cur)[1]
@@ -241,7 +245,7 @@ def test_check_plan_rules() -> None:
 
 
 def test_catalog_and_prompt() -> None:
-    assert len(CELLS) == 22 and "s3.speak" in CELLS and "s3.speak" not in OPEN_IDS
+    assert len(CELLS) == 22 and OPEN_IDS == [i for i, c in CELLS.items() if c["status"] == "open"]
     assert PLAN_TOOL["input_schema"]["properties"]["items"]["items"]["properties"]["cellId"]["enum"] == OPEN_IDS
     assert "12문제" in SYSTEM and "치료" in SYSTEM and "s6.speak" in SYSTEM
     assert len(SYSTEM) > 1500  # 캐시 최소 길이(Haiku 5.5: 512토큰)를 넘게

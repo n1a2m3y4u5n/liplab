@@ -5,7 +5,8 @@ const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear() };
 const P = await import('./today-plan.js');
 const C = await import('./curriculum.js');
-const { planCard, eul, times, whenWord, newlyDone, readRot, bumpRot } = P;
+const { planCard, eul, times, whenWord, newlyDone } = P;
+const CP = await import('./coach-plan.js');
 
 const DAY = 86_400_000;
 const NOW = new Date(2026, 11, 17, 15).getTime();
@@ -25,7 +26,7 @@ check('때 말: 하루면 오늘·어제, 여러 날이면 최근', () => {
 });
 check('어제 ㅅ을 ㅈ으로 세 번 → 맨 위 줄은 ㅅ·ㅈ 소리 구별, 이유는 기록 그대로', () => {
   const events = [wrong(NOW - DAY, 'ㅅ', 'ㅈ'), wrong(NOW - DAY + 1000, 'ㅅ', 'ㅈ'), wrong(NOW - DAY + 2000, 'ㅅ', 'ㅈ')];
-  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
   assert.equal(c.items.length, 3);
   assert.equal(c.items[0].name, 'ㅅ·ㅈ 소리 구별');
   assert.equal(c.why, '어제 ㅅ을 ㅈ으로 세 번 들어서 이 짝을 골랐어요');
@@ -34,34 +35,43 @@ check('어제 ㅅ을 ㅈ으로 세 번 → 맨 위 줄은 ㅅ·ㅈ 소리 구별
 });
 check('오늘 한 줄은 끝냄(체크), 파란 단추는 다음 줄로', () => {
   const events = [wrong(NOW - DAY, 'ㅅ', 'ㅈ'), { t: NOW - 3600e3, kind: 'listen', pid: 'L3-4', item: '사과', ok: true, n: 2 }];
-  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
   assert.equal(c.items[0].done, true); assert.equal(c.items[0].next, false);
   assert.equal(c.items[1].next, true); assert.match(c.items[1].right, /시작$/);
   assert.doesNotMatch(c.items[0].right, /시작/);
 });
 check('기록이 없으면 지어낸 수 없이 시작 칸부터', () => {
-  const c = planCard({ events: [], rounds: [], passes: {}, profile: {}, now: NOW, rot: 0 });
+  const c = planCard({ events: [], rounds: [], passes: {}, profile: {}, now: NOW });
   assert.ok(c.items.length >= 1);
   assert.match(c.why, /^아직 기록이 없어서 \d단계 .+부터 골랐어요$/);
   assert.equal(c.items[0].right, '12문제 시작');
 });
 check('통과한 칸이 있으면 통과 칸 수로', () => {
-  const c = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const c = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
   assert.equal(c.items[0].name, '3단계 소리만 듣기');
   assert.equal(c.why, '9칸을 통과해서 다음 차례를 골랐어요');
 });
 check('판 칸 오른쪽 글은 남은 판 수(문장)', () => {
   const all = {}; for (const r of C.STAGES6) for (const x of r.cells) if ((x.n <= 4 || x.id === 's5.distinguish') && x.status === 'open') all[x.id] = { t: NOW - DAY, by: 'rule' };
-  const c = planCard({ events: [], rounds: [], passes: all, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const c = planCard({ events: [], rounds: [], passes: all, profile: { startPoint: 1 }, now: NOW });
   const sp = c.items.find((x) => x.id === 's5.speak');
   assert.ok(sp, '5단계 말해 보기가 추천에 있어야 함'); assert.match(sp.right, /^6문장/);
 });
-check('바꾸기: 하루 동안 순서가 돌아가고 다음 날 0', () => {
-  assert.equal(readRot(NOW), 0); bumpRot(NOW); bumpRot(NOW); assert.equal(readRot(NOW), 2); assert.equal(readRot(NOW + DAY), 0);
-  const a = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
-  const b = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 1 });
-  assert.equal(b.items[0].id, a.items[1].id); assert.equal(b.items[2].id, a.items[0].id);
-  assert.equal(b.items[0].next, true);
+check('코치에서 [적용]한 계획이 있으면 그 줄·수(3줄까지), 다음 날은 규칙 추천', () => {
+  const rule = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
+  CP.applyPlan({ items: [{ cellId: 's3.distinguish', count: 4, reason: '' }, { cellId: 's5.speak', count: 6, reason: '' }, { cellId: 's2.lips', count: 2, reason: '' }, { cellId: 's1.speak', count: 3, reason: '' }] }, NOW);
+  const c = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
+  assert.equal(c.coach, true);
+  assert.deepEqual(c.items.map((x) => [x.id, x.right]), [['s3.distinguish', '4문제 시작'], ['s5.speak', '6문장'], ['s2.lips', '2짝']]);
+  assert.equal(c.why, '코치와 정한 오늘 계획이에요 · 4개 중 3개');
+  const d = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW + DAY });
+  assert.deepEqual(d.items.map((x) => x.id), rule.items.map((x) => x.id));
+  CP.clearApplied();
+});
+check('없앤 바꾸기 저장값(liplab.today.rot)은 지운다', () => {
+  localStorage.setItem('liplab.today.rot', '{"day":"x","n":2}');
+  planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
+  assert.equal(localStorage.getItem('liplab.today.rot'), null);
 });
 check('새로 끝낸 줄·오늘 칸은 한 번만 팝', () => {
   const x = newlyDone(['a'], true, NOW); assert.deepEqual(x.ids, ['a']); assert.equal(x.week, true);
@@ -71,12 +81,12 @@ check('다음 단계로 건너뛴 줄은 「다음 단계 ·」 이름, 지금 �
   const p0 = C.listenLessons(3)[0].p; const it = p0.items[0].answer;
   // SPEAK34 로 3단계 ④가 열려 있으므로, 다음 단계 줄이 생기게 3단계 ④를 통과로 둔다(PRACT3 합치기)
   const passes = { ...PASSES0, 's3.speak': { t: NOW - 3 * DAY, by: 'rule' } };
-  const plain = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const plain = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
   const cur = plain.map.curRow;
   for (const x of plain.items) { if (x.stage > cur) assert.match(x.name, /^다음 단계 · \d단계 /); else assert.doesNotMatch(x.name, /^다음 단계/); }
   assert.ok(plain.items.some((x) => x.stage > cur), '지금 단계 ③만 남아 다음 단계 줄이 있어야 함');
   const events = [{ t: NOW - DAY, kind: 'listen', pid: p0.id, item: it, ok: false, n: 2 }];
-  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW });
   // SPEAK34 합친 뒤(MERGE 12-17): 3단계 ④가 열려 다음 단계 줄이 하나뿐이라, 틀린 기록이 있으면 todayPlan 이 먼저 지금 단계 '틀린 짝' 줄을
   // 넣고 다음 단계 줄이 빠질 수 있다. 그때는 'wrongOnly' 대신 첫 줄이 지금 단계 틀림 줄이면 된다(지금 단계 틀린 것이 먼저라는 뜻은 같음)
   const w = c.items.find((x) => x.why === 'wrongOnly');
