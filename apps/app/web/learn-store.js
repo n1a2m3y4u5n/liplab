@@ -183,7 +183,7 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
   cur.n += 1;
   if (ok) cur.ok += 1;
   cur.jamo.push(...ev.jamo);
-  if (options && options.length >= 2) cur.trials.push({ at: now, answer: item, picked: chosen || item, options, correct: !!ok, ms, hinted });
+  if (options && options.length >= 2) cur.trials.push({ at: now, answer: item, picked: chosen || item, options, correct: !!ok, ms, hinted, ...(extra?.pid ? { pid: extra.pid } : {}) });
   // 틀린 말은 '어려웠던 말 모음'에 넣는다
   if (!ok && kind !== 'speak' && chosen) {
     const text = `${item} / ${chosen}`;
@@ -240,7 +240,8 @@ export function finishSession(kind = null) {
   const now = Date.now();
   const fam1 = familiarSet();
   const newly = [...fam1].filter((j) => !cur.familiar0.has(j));
-  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid };
+  // key: 같은 판끼리 '지난번'을 견주는 열쇠(한 짝이면 짝 id, 섞기면 mix:<단계>). 판 끝 화면(p8)이 currentSession().key 로 미리 적어 둔다
+  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid, ...(cur.key ? { key: cur.key } : {}) };
   s.sessions.push(rec);
   save();
   const summary = {
@@ -271,6 +272,8 @@ export function setEffort(value) {
 }
 
 export function currentSession() { return cur; }
+/** 지난 회차 요약들(오래된 것부터). 판 끝 화면의 '지난번 n개'에 쓴다 */
+export function pastSessions() { return (load().sessions || []).slice(); }
 
 /* ───────── 서버 연습 기록 (로그인했을 때만) ───────── */
 // 인터넷이 끊겼거나 서버가 안 될 때 못 올린 회차는 기기에 모아 두었다가(보낼 칸) 다시 연결되면 올린다.
