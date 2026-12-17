@@ -91,10 +91,12 @@ export const dotLine = () => '';
 /* ═════════ 날마다 한 일 ═════════ */
 const QUIZ = new Set(['listen', 'lips', 'review']);
 /** 날짜 → { n, q, ok, s, talk, kinds }. q 는 문항(듣기·입 모양·복습), s 는 말한 문장, talk 는 대화 */
+/** 보류된 말하기(다른 문장·무음 등, events 의 hold)의 문항 id — '문장 N개를 말했어요' 셈에서 뺀다(메인 운영 검수 12-17) */
+export const heldIds = (raw = learnRaw()) => new Set((raw.events || []).filter((e) => e.kind === 'speak' && e.hold && e.aid).map((e) => e.aid));
 export function dayCounts(raw = learnRaw()) {
-  const by = new Map();
+  const by = new Map(); const held = heldIds(raw);
   const put = (src, pick) => { const tmp = new Map(); for (const e of src) { const k = keyOf(new Date(e.t)); const o = tmp.get(k) || {}; const c = o[e.kind] || (o[e.kind] = { n: 0, ok: 0 }); c.n += pick(e); if (e.ok) c.ok += 1; tmp.set(k, o); } return tmp; };
-  const ev = put(raw.events, () => 1); const se = put(raw.sessions, (r) => Number(r.count) || 0); const atp = put(raw.attempts, () => 1);
+  const ev = put(raw.events, (e) => (e.hold ? 0 : 1)); const se = put(raw.sessions, (r) => Number(r.count) || 0); const atp = put(raw.attempts || [], (a) => (held.has(a.id) ? 0 : 1));
   for (const k of new Set([...ev.keys(), ...se.keys(), ...atp.keys()])) {
     const kinds = {}; let q = 0; let ok = 0; let s = 0; let talk = 0;
     for (const kind of new Set([...Object.keys(ev.get(k) || {}), ...Object.keys(se.get(k) || {}), ...Object.keys(atp.get(k) || {})])) {
@@ -202,11 +204,12 @@ function okMarks(ok, n) {
   if (n > 12) return `<span class="nr-okbar" aria-hidden="true"><i style="width:${Math.round((ok / n) * 100)}%"></i></span>`;
   return `<span class="nr-okdots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i < ok ? ' class="is-on"' : ''}></i>`).join('')}</span>`;
 }
+let HELD = new Set(); // sessionHtml 이 쓰는 보류 문항 id(그리는 때마다 새로)
 function sessionHtml(g) {
   const name = KIND_NAME[g.kind] || g.kind;
   const gw = newWhere(g.where);
   const where = [gw && gw !== name ? gw : '', g.step].filter(Boolean).join(' · ');
-  const n = g.items.length; const okN = g.items.filter((x) => x.ok).length;
+  const n = g.kind === 'speak' ? g.items.filter((x) => !HELD.has(x.id)).length : g.items.length; const okN = g.items.filter((x) => x.ok).length;
   const res = g.kind === 'speak' ? (g.step === '길이와 박자' ? `박자 ${n}개를 해 봤어요` : g.step === '모음 만들기' ? `모음 ${n}개를 내 봤어요` : `문장 ${n}개를 말했어요`) : g.kind === 'talk' ? `대화 ${n}번을 주고받았어요` : `${n}문항 중 ${okN}개 맞혔어요`;
   const verb = g.kind === 'lips' ? '봤어요' : '들었어요';
   const miss = QUIZ.has(g.kind) ? [...new Map(g.items.filter((x) => !x.ok && x.picked && x.picked !== x.answer).map((x) => [`${x.answer}/${x.picked}`, x])).values()].slice(0, 3) : [];
@@ -231,9 +234,9 @@ export function dayDetail(d, state = 'normal') {
   const rec = dayCounts().get(keyOf(d)); const list = attemptsOfDay(d0);
   if (!rec && !list.length) return `${head('')}<p class="nr-day__none n-t-body-b">${isToday ? '오늘은 아직 연습하지 않았어요' : '이날은 쉬었어요'}</p>${practiceRows(true)}`;
   if (!list.length) return `${head(amount(rec, minutesOn(d0)))}<p class="nr-day__none n-t-body">문항마다의 기록은 이 기기에서 새로 연습한 날부터 보여요</p>`;
-  const groups = groupAttempts(list);
+  HELD = heldIds(); const groups = groupAttempts(list);
   const more = isToday && groups.length < 3 ? `<p class="nr-day__next n-t-body-b">이어서 해 볼 연습</p>${practiceRows()}` : '';
-  return `${head(amount(rec || dayCounts({ events: [], sessions: [], attempts: list }).get(keyOf(d)), minutesOn(d0)))}<div class="nr-day__list">${groups.map(sessionHtml).join('')}</div>${more}`;
+  return `${head(amount(rec || dayCounts({ events: learnRaw().events, sessions: [], attempts: list }).get(keyOf(d)), minutesOn(d0)))}<div class="nr-day__list">${groups.map(sessionHtml).join('')}</div>${more}`;
 }
 
 /* ═════════ 4. 타일 셋: 실제 그림 + 한 줄 ═════════ */

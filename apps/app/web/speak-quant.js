@@ -84,7 +84,7 @@ export function pitchQ(mineSemis, goalSemis) {
   if (!num(mineSemis) || mineSemis < 0 || !(goalSemis > 0)) return null;
   const lo = r1(goalSemis * PITCH_FLAT); const hi = r1(goalSemis * PITCH_WIDE);
   const r = mineSemis / goalSemis;
-  const base = { semi: r1(mineSemis), goal: r1(goalSemis), lo, hi, fill: Math.max(0, Math.min(1, r / 2)) };
+  const base = { semi: r1(mineSemis), goal: r1(goalSemis), lo, hi, r, fill: Math.max(0, Math.min(1, r / 2)) };
   if (r < PITCH_FLAT) return { ...base, key: 'flat', word: '조금 평평' };
   if (r > PITCH_WIDE) return { ...base, key: 'wide', word: '많이 오르내려요' };
   return { ...base, key: 'ok', word: '알맞아요' };
@@ -96,7 +96,7 @@ export function paceQ(mineSec, modelSec, syllables) {
   const sps = syllables / mineSec; const model = syllables / modelSec;
   const lo = r1(model / PACE_SLOW); const hi = r1(model / PACE_FAST);
   const r = mineSec / modelSec;
-  const base = { sps: r1(sps), lo, hi, fill: Math.max(0, Math.min(1, (1 / r) / 2)) };
+  const base = { sps: r1(sps), lo, hi, r, fill: Math.max(0, Math.min(1, (1 / r) / 2)) };
   if (r > PACE_SLOW) return { ...base, key: 'slow', word: '조금 느려요' };
   if (r < PACE_FAST) return { ...base, key: 'fast', word: '조금 빨라요' };
   return { ...base, key: 'ok', word: '알맞아요' };
@@ -149,16 +149,26 @@ export function roundSummary(log) {
   const scores = list.map((x) => (num(x.score) ? x.score : null));
   const got = scores.filter((v) => v != null);
   const avg = got.length ? Math.round(mean(got)) : null;
+  // 목소리 평균(메인 운영 검수 12-17): 보류 문장(hold: 다른 문장·무음 등)은 뺀다. 줄마다 평균값 + 그 평균의 판정 말(key·word)과 막대 채움(fill)
+  const voiced = list.filter((x) => !x.hold);
   const voiceOf = (k, f) => {
-    const vs = list.map((x) => x.voice?.[k]).filter(Boolean);
+    const vs = voiced.map((x) => x.voice?.[k]).filter(Boolean);
     if (!vs.length) return null;
-    return { value: r1(mean(vs.map(f))), inside: vs.filter((v) => v.key === 'ok').length, n: vs.length, lo: vs[0].lo, hi: vs[0].hi };
+    return { value: r1(mean(vs.map(f))), inside: vs.filter((v) => v.key === 'ok').length, n: vs.length, lo: vs[0].lo, hi: vs[0].hi, fill: mean(vs.map((v) => v.fill || 0)), vs };
   };
-  const loud = voiceOf('loud', (v) => v.db); if (loud) { loud.value = Math.round(loud.value); loud.word = loudWord(loud.value); } // 평균도 기준과의 차이 말로
+  const judge = (o, q) => { if (o && q) { o.key = q.key; o.word = q.word; } if (o) delete o.vs; return o; };
+  const loud = voiceOf('loud', (v) => v.db);
+  if (loud) { loud.value = Math.round(loud.value); const lq = loudQ(loud.value, { clipped: loud.vs.some((v) => v.word === '너무 커서 깨졌어요') && loud.vs.every((v) => v.key === 'loud') }); loud.fill = lq.fill; judge(loud, lq); }
   const pitch = voiceOf('pitch', (v) => v.semi);
-  if (pitch) { pitch.lo = null; pitch.hi = null; } // 문장마다 본보기 폭이 달라 기준 범위를 하나로 말할 수 없다(범위 안 비율만)
+  // 높낮이: 문장마다 본보기 폭이 달라, 본보기 대비 배율(r)의 평균으로 판정한다
+  if (pitch) { pitch.lo = null; pitch.hi = null; const r = mean(pitch.vs.map((v) => (num(v.r) ? v.r : v.semi / v.goal))); judge(pitch, r < PITCH_FLAT ? { key: 'flat', word: '조금 평평' } : r > PITCH_WIDE ? { key: 'wide', word: '많이 오르내려요' } : { key: 'ok', word: '알맞아요' }); }
   const pace = voiceOf('pace', (v) => v.sps);
-  if (pace) { const ls = list.map((x) => x.voice?.pace).filter(Boolean); pace.lo = r1(Math.min(...ls.map((v) => v.lo))); pace.hi = r1(Math.max(...ls.map((v) => v.hi))); }
+  if (pace) {
+    pace.lo = r1(Math.min(...pace.vs.map((v) => v.lo))); pace.hi = r1(Math.max(...pace.vs.map((v) => v.hi)));
+    const rs = pace.vs.map((v) => v.r).filter(num); const r = rs.length ? mean(rs) : null;
+    judge(pace, r == null ? (pace.value < pace.lo ? { key: 'slow', word: '조금 느려요' } : pace.value > pace.hi ? { key: 'fast', word: '조금 빨라요' } : { key: 'ok', word: '알맞아요' })
+      : r > PACE_SLOW ? { key: 'slow', word: '조금 느려요' } : r < PACE_FAST ? { key: 'fast', word: '조금 빨라요' } : { key: 'ok', word: '알맞아요' });
+  }
   const hits = hitCounts(list);
   return { scores, avg, scored: got.length, loud, pitch, pace, hits, weak: hits[0] || null };
 }

@@ -193,6 +193,7 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
   ev.aid = rec.id; // 서버에서 같은 기록을 다시 받아도 겹치지 않게
   cur.n += 1;
   if (ok) cur.ok += 1;
+  if (kind === 'speak' && extra?.hold) cur.held = (cur.held || 0) + 1; // 보류 문장은 회차 '문장 N개' 에서 뺀다
   cur.jamo.push(...ev.jamo);
   if (options && options.length >= 2) cur.trials.push({ at: now, answer: item, picked: chosen || item, options, correct: !!ok, ms, hinted, ...(extra?.pid ? { pid: extra.pid } : {}) });
   // 틀린 말은 '어려웠던 말 모음'에 넣는다
@@ -253,7 +254,7 @@ export function finishSession(kind = null) {
   const newly = [...fam1].filter((j) => !cur.familiar0.has(j));
   // key: 같은 판끼리 '지난번'을 견주는 열쇠(한 짝이면 짝 id, 섞기면 mix:<단계>). 판 끝 화면(p8)이 currentSession().key 로 미리 적어 둔다
   // avg: 말하기 판 평균 참고 점수(SPEAKQ, 다음 판 '지난번보다 +N점'). 판 끝 화면(p8)이 currentSession().avg 로 미리 적어 둔다
-  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid, ...(cur.key ? { key: cur.key } : {}), ...(typeof cur.avg === 'number' ? { avg: cur.avg } : {}) };
+  const rec = { t: now, kind: cur.kind, count: cur.n - (cur.held || 0), wrong: cur.n - cur.ok, minutes, id: cur.sid, ...(cur.key ? { key: cur.key } : {}), ...(typeof cur.avg === 'number' ? { avg: cur.avg } : {}) };
   s.sessions.push(rec);
   save();
   const summary = {

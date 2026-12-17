@@ -103,3 +103,19 @@ html[data-text-scale="150"] .nr-home .nr-hub, html[data-text-scale="200"] .nr-ho
 @keyframes nq-dot { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
 /* 짚힌 소리 한 줄(메인 검수 12-17: % 대신 횟수) */
 .nq-hits { margin: 0; color: var(--n-ink); overflow-wrap: anywhere; }
+/* 범위 밖이면 막대 채움도 글자와 같은 빨강(메인 운영 검수 12-17: '너무 커서 깨졌어요' 빨강 글자 + 파랑 꽉 찬 막대가 서로 다른 말을 했다) */
+.nspk-m.is-off .nr-meter__bar > i { background: var(--n-point-text); }
+.nq .nr-cls__row.is-weak .nr-cls__bar > i { background: var(--n-point-text); }
+.nq .nr-cls__row.is-weak .nr-cls__n { color: var(--n-point-text); }
+/* 기록 탭 '오늘' 카드(태블릿·PC 한 화면): 칸이 낮으면 '이어서 해 볼 연습'이 자리를 차지해 회차 목록이 한 줄도 안 되게 눌려 잘렸다
+   (메인 운영 검수 12-17, 1440×900 '말하기 오후 6:26' 줄). 카드 높이로 판단해, 낮으면 이어서 할 연습을 접고 회차 목록을 다 보인다 */
+@media (min-width: 768px) {
+  .nr-home .nr-day:has(> .nr-day__list) { container: nrday / size; }
+}
+@container nrday (max-height: 520px) {
+  /* 낮은 칸: 머리글은 접고 이어서 할 연습 셋을 카드 아래 한 줄 단추로(빈자리 없이) */
+  .nr-day > .nr-day__next { display: none; }
+  .nr-day > .nr-go:not(.is-big) { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .nr-day > .nr-go:not(.is-big) > .nr-go__row { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 6px; border: 0; border-radius: 14px; background: var(--n-card-hi, #fff); text-align: center; }
+  .nr-day > .nr-go:not(.is-big) .nr-go__more { display: none; }
+}
