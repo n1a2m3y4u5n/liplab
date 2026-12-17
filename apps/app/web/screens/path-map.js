@@ -33,7 +33,8 @@ function board(map, sel, pick = false) {
   return `<div class="npm-grid" role="group" aria-label="6단계 4칸 지도">${heads}${rows}</div>`;
 }
 
-const LEGEND = `<ul class="npm-legend" aria-label="칸 표시"><li><i class="is-passed"></i>통과</li><li><i class="is-now"></i>지금</li><li><i class="is-open"></i>열림</li><li><i class="is-soon"></i>곧 열려요</li></ul>`;
+// '곧 열려요'는 그런 칸이 있을 때만 보인다(SPEAK34로 3·4단계 ④가 열려 지금은 없음)
+const LEGEND = (map) => `<ul class="npm-legend" aria-label="칸 표시"><li><i class="is-passed"></i>통과</li><li><i class="is-now"></i>지금</li><li><i class="is-open"></i>열림</li>${map.cells.some((x) => x.state === 'soon') ? '<li><i class="is-soon"></i>곧 열려요</li>' : ''}</ul>`;
 
 function stats(cell) {
   const p = cellProgress(cell); if (!p) return '';
@@ -90,7 +91,7 @@ function html() {
         <p class="npm-count">6단계 중 ${r.n}단계</p>
         <p class="npm-sub">${esc(sub)}</p>
       </header>
-      <div class="npm-board">${board(map, sel, st.pick)}${LEGEND}</div>
+      <div class="npm-board">${board(map, sel, st.pick)}${LEGEND(map)}</div>
     </div>
     <aside class="npm-side" aria-labelledby="npm-sel-h" id="npm-side">${side(map, cell)}</aside>`;
 }
