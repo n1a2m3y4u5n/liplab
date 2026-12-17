@@ -104,3 +104,17 @@ def test_never_quietly_dev(tmp_path, monkeypatch) -> None:
     monkeypatch.delenv("WEB_CONCURRENCY")
     make_settings(tmp_path / "a.db", env="prod", **PROD_ORIGINS).validate_runtime()
     make_settings(tmp_path / "a.db", env="dev", dev_keys=True).validate_runtime()
+
+
+def test_form_pages_use_same_origin_referrer_policy_everything_else_no_referrer(h: Harness) -> None:
+    """Server-rendered form screens need Chrome to post a real Origin (no-referrer makes it ``null`` → 403), the rest do not."""
+    for path in ("/contact", "/account/delete", "/account/page.css"):
+        r = h.client.get(path)
+        assert r.status_code == 200 and r.headers["referrer-policy"] == "same-origin", path
+        assert r.headers["x-frame-options"] == "DENY" and r.headers["x-content-type-options"] == "nosniff", path  # rest unchanged
+    for path in ("/terms", "/privacy", "/api/v1/health", "/api/v1/nope"):
+        assert h.client.get(path).headers["referrer-policy"] == "no-referrer", path
+    from liplab_api.security.edge import is_form_page
+
+    assert is_form_page("/contact") and is_form_page("/account/delete") and is_form_page("/api/v1/auth/oauth/dev/kakao/authorize")
+    assert not is_form_page("/contactx") and not is_form_page("/accounts") and not is_form_page("/api/v1/auth/oauth/kakao/callback")
