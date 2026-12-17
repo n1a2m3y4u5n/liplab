@@ -5,7 +5,7 @@
 // 진입: 연습 탭 '전체 지도 ›', 오늘 탭 '내 길' 줄(path-parts.js pathRow). 옛 단계 화면 주소(#/practice/stages?t=lips 등)도 여기로 온다.
 import { esc, nIcon, nButton } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
-import { COLS6, cellOf, cellLabel, cellWords, cellProgress, confusedOf, roParticle } from '../curriculum.js';
+import { COLS6, savedPasses, cellOf, cellLabel, cellWords, cellProgress, confusedOf, roParticle } from '../curriculum.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
 import { loadMap, rowState, hrefOf, STATE_SR, mapMotion } from './path-parts.js';
 
@@ -35,6 +35,9 @@ const LEGEND = `<ul class="npm-legend" aria-label="칸 표시"><li><i class="is-
 
 function stats(cell) {
   const p = cellProgress(cell); if (!p) return '';
+  // 저장된 통과(예전 기록 옮김·30일 지남)는 지금 숫자가 0일 수 있어 날짜로 보인다
+  const saved = savedPasses()[cell.id];
+  if (cell.state === 'passed' && saved && !cell.stat?.passed) { const d = new Date(saved.t); return `<section class="npm-box"><h3 class="npm-box__h">통과했어요</h3><p class="npm-done n-t-body">${d.getMonth() + 1}월 ${d.getDate()}일에 통과했어요</p></section>`; }
   const box = (label, v) => `<div class="npm-stat"><span class="npm-stat__l">${esc(label)}</span><b class="npm-stat__v n-num">${esc(v)}</b></div>`;
   const inner = p.kind === 'rounds'
     ? box(p.word === '짝' ? '본 짝' : p.word === '문장' ? '말한 문장' : `한 ${p.word === '판' ? '판' : '번'}`, `${p.tries} / ${p.enough}`)
@@ -49,14 +52,14 @@ function confused(cell) {
   return `<section class="npm-box"><h3 class="npm-box__h">자주 헷갈린 짝</h3><ul class="npm-conf">${list.map((x) => `<li><b>${esc(x.heard)}</b><span>${esc(x.as)}${roParticle(x.as)} 들음</span><em class="n-num">${x.n}번</em></li>`).join('')}</ul></section>`;
 }
 
-/** 시작 단추들: 고른 칸 시작 + (② 칸이 열려 있고 고른 칸이 ②가 아니면) '입 모양 힌트부터' */
+/** 시작 단추들: 고른 칸 시작 + ③ 소리만 칸일 때만 '입 모양 힌트부터'(같은 단계 ② 칸이 열려 있으면). ①·②·④ 칸은 맞는 두 번째 기능이 없어 하나만 둔다 */
 function acts(map, cell) {
   if (!cell) return '';
   const main = cell.status === 'open'
     ? nButton({ label: cellLabel(cell), kind: 'main', href: hrefOf(cell), block: true, attrs: { 'data-go': cell.id } })
     : nButton({ label: '곧 열려요', kind: 'main', block: true, disabled: true });
   const lips = map.cells.find((x) => x.n === cell.n && x.c === 2);
-  const second = lips && lips.status === 'open' && lips.id !== cell.id ? nButton({ label: '입 모양 힌트부터', href: hrefOf(lips), block: true, cls: 'npm-hint' }) : '';
+  const second = cell.c === 3 && lips && lips.status === 'open' ? nButton({ label: '입 모양 힌트부터', href: hrefOf(lips), block: true, cls: 'npm-hint' }) : '';
   return `<div class="npm-acts${second ? ' has-two' : ''}">${main}${second}</div>`;
 }
 

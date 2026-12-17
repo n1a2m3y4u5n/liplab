@@ -14,7 +14,7 @@ const SCALE = arg('scale', '100');
 fs.mkdirSync(OUT, { recursive: true });
 
 const ROUTES = [
-  ['practice', '/practice'], ['map', '/practice/map'], ['map-cell', '/practice/map?c=s2.speak'],
+  ['practice', '/practice'], ['map', '/practice/map'], ['map-cell', '/practice/map?c=s2.speak'], ['map-lips', '/practice/map?c=s3.lips'], ['st-listen3', '/practice/stages?t=listen&n=3'],
   ['st-listen', '/practice/stages?t=listen'], ['st-lips', '/practice/stages?t=lips'], ['today', '/today'],
 ].filter(([k]) => !ONLY || ONLY.split(',').includes(k));
 const H = { 390: 844, 375: 667, 360: 780, 834: 1194, 1024: 768, 1280: 800, 1440: 900 };

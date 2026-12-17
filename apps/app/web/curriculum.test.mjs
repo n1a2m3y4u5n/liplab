@@ -300,5 +300,24 @@ check('통과까지 숫자: 문제 칸은 푼 문제·맞힌 비율·연습한 �
   assert.equal(p.acc, 78);
 });
 
+check('듣기 과 번호: 자료 순서대로 3-1, 3-2 …, 이름은 실제 짝', () => {
+  const ls = C.listenLessons(3);
+  assert.ok(ls.length >= 2); assert.equal(ls[0].no, '3-1'); assert.match(ls[0].label, /^3-1 /);
+  for (const l of ls) assert.equal(C.stageOfUnit(l.p.unit), 3);
+});
+check('틀린 것만: 최근 틀렸고 그 뒤 다시 맞히지 않은 실제 문항만', () => {
+  const p = C.listenLessons(3)[0].p; const a = p.items[0].answer; const b = p.items[1]?.answer || a;
+  const events = [{ kind: 'listen', pid: p.id, item: a, ok: false, n: 2, t: NOW - 3 * DAY }, { kind: 'listen', pid: p.id, item: b, ok: false, n: 2, t: NOW - 2 * DAY }, { kind: 'listen', pid: p.id, item: b, ok: true, n: 2, t: NOW - DAY }, { kind: 'listen', pid: p.id, item: a, ok: false, n: 2, t: NOW - 40 * DAY }];
+  const w = C.wrongItems(3, { events, now: NOW });
+  assert.equal(w.length, a === b ? 0 : 1); if (a !== b) { assert.equal(w[0].answer, a); assert.equal(w[0].pid, p.id); }
+  assert.deepEqual(C.wrongItems(2, { events, now: NOW }), []);
+});
+check('통과까지 한 줄은 지도 칸 기준·실제 규칙 숫자', () => {
+  const m = M(ev('L3-4', 9, 1, { mix: true, days: 1 }));
+  assert.equal(C.passLine(m.cells.find((x) => x.id === 's3.listen-only')), '3단계 ③ 소리만 듣기 통과까지 3문제·1일 더 남았어요');
+  const m2 = M([], { passes: { 's3.distinguish': { t: NOW } } });
+  assert.equal(C.passLine(m2.cells.find((x) => x.id === 's3.distinguish')), '3단계 ① 소리 구별은 통과했어요');
+});
+
 if (failed) { console.log(`${failed}개 실패`); process.exit(1); }
 console.log('curriculum: 모두 통과');

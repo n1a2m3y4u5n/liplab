@@ -698,3 +698,38 @@ export function todayPlan(state = {}) {
   for (const x of map.cells.filter((y) => y.n === curRow)) push(x, 'next'); // 다 통과했으면 지금 단계 복습
   return out;
 }
+
+/* ───── 듣기 단계 화면(stage-*): 과 번호 · 틀린 것만 · 통과까지 ───── */
+/** 듣기 n단계의 과(소리 짝) 목록과 번호: [{ p, no:'3-1', label:'3-1 ㅂ·ㅍ' }] — 번호는 자료 순서 */
+export function listenLessons(n) {
+  return STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === n).map((p, i) => ({ p, no: `${n}-${i + 1}`, label: `${n}-${i + 1} ${p.set.slice(0, 3).join('·')}` }));
+}
+/**
+ * 듣기 n단계 '틀린 것만' 문항: 최근 30일 그 단계에서 틀렸고 그 뒤로 다시 맞히지 않은 문항(짝 자료의 실제 문항만, 지어내지 않음).
+ * 돌려주는 값: [{...문항, pid, chip}] (없으면 빈 목록)
+ */
+export function wrongItems(n, { events = readEvents(), now = Date.now(), max = 8 } = {}) {
+  const since = now - RULE.recentDays * DAY; const last = new Map();
+  for (const e of events) {
+    if (!isListenEv(e) || e.t < since || listenStageOfEvent(e) !== n) continue;
+    last.set(`${e.pid}|${e.item}`, { ok: !!e.ok, t: e.t, pid: e.pid, item: e.item });
+  }
+  const out = [];
+  for (const x of [...last.values()].filter((v) => !v.ok).sort((a, b) => b.t - a.t)) {
+    const p = PAIRS.get(x.pid); const it = p?.items?.find((i) => i.answer === x.item);
+    if (it && out.length < max) out.push({ ...it, pid: p.id, chip: p.chip || '' });
+  }
+  return out;
+}
+/** 칸 하나의 통과까지 한 줄(실제 규칙 RULE 숫자로). cell: mapOf 의 칸 */
+export function passLine(cell) {
+  if (!cell || cell.status !== 'open') return '';
+  const head = `${cell.n}단계 ${cell.mark} ${cell.name}`;
+  if (cell.state === 'passed') return `${head}은 통과했어요`;
+  const st = cell.stat; if (!st) return '';
+  const unit = { 판: '판', 짝: '짝', 문장: '문장' }[cell.word] || '번';
+  if (st.kind === 'rounds') return `${head} 통과까지 ${Math.max(0, cell.enough - st.tries)}${unit} 더 남았어요`;
+  const q = Math.max(0, RULE.passN - st.n); const d = Math.max(0, RULE.passDays - st.days);
+  if (q || d) return `${head} 통과까지 ${[q ? `${q}문제` : '', d ? `${d}일` : ''].filter(Boolean).join('·')} 더 남았어요`;
+  return `맞힌 비율이 ${Math.round(RULE.passAcc * 100)}%를 넘으면 ${head} 통과예요`;
+}

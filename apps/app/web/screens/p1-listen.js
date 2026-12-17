@@ -10,7 +10,7 @@ import { preload } from '../tts-play.js';
 import { beginSession, logAttempt } from '../learn-store.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
 import { vibrateFor } from '../learner.js';
-import { mixItems } from '../curriculum.js';
+import { mixItems, wrongItems } from '../curriculum.js';
 import { hapticOn } from '../motion.js';
 import { mountReportCorner } from '../feedback-ui.js';
 import { questionId } from '../feedback-plan.js';
@@ -120,6 +120,12 @@ function quizFor(ctx) {
       items.mix = true;
       return createListenQuiz({ kind: 'listen', items, exit: `#/practice/stages?t=listen&n=${mixN}`, done: '#/practice/complete' });
     }
+  }
+  // 단계 화면 '틀린 것만'(?wrong=3): 그 단계에서 최근 틀리고 아직 다시 못 맞힌 문항만(CURR6)
+  const wrongN = Number(ctx?.query?.get('wrong')) || 0;
+  if (wrongN) {
+    const items = wrongItems(wrongN);
+    if (items.length) return createListenQuiz({ kind: 'listen', items, exit: `#/practice/stages?t=listen&n=${wrongN}`, done: '#/practice/complete' });
   }
   const pair = STAGES.pairs.find((p) => p.id === ctx?.query?.get('pair'));
   if (pair?.ready) {

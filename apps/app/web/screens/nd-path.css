@@ -169,3 +169,12 @@ a.npm-cell:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { .npa-tile:active { transform: none; } .npm-cover { display: none; } }
 html[data-reduce-motion="true"] .npa-tile:active { transform: none; }
 html[data-reduce-motion="true"] .npm-cover { display: none; }
+
+/* ---------- 듣기 단계 화면(stage-page.js, 피그마 stage-*): 계단 통과 체크 · 과 칩 체크 · 틀린 것 없을 때 ---------- */
+.nst-stair__ok { display: inline-flex; color: currentColor; }
+.nst-stair__ok svg { width: 22px; height: 22px; }
+.nst-lessons .nst-lesson { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.nst-lesson__ok { display: inline-flex; color: var(--n-right); }
+.nst-lesson__ok svg { width: 20px; height: 20px; }
+.nst-lesson:disabled { color: var(--n-ink-sub); cursor: default; }
+@media (max-width: 599.98px) { .nst-stairs .npl-stair.is-passed:not(.is-me) .nst-stair__n { display: none; } }
