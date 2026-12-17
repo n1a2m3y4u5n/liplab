@@ -49,6 +49,14 @@ class AttemptIn(ApiModel):
     slow: StrictBool | None = None  # listened at a slower speed than normal
     cams: StrictInt | None = Field(default=None, ge=0, le=99)  # how many times the mouth/face view was switched
     edits: StrictInt | None = Field(default=None, ge=0, le=99)  # how many times the answer was changed before it counted
+    # added for restoring progress on another device (FIXA 12-17): which step cell an answer counts toward, all optional
+    pid: str | None = Field(default=None, pattern=ID, max_length=40)  # listening sound-pair id (data/listen-stages.json)
+    mix: StrictBool | None = None  # answered in a mixed round (③ listen-only) rather than a one-pair round (①)
+    first_try: StrictBool | None = None  # listen hint flow: result of the first, sound-only try
+    hint_used: StrictBool | None = None  # listen hint flow: the mouth-shape hint was opened
+    retest: StrictBool | None = None  # listen hint flow: result of the sound-only retest (absent if no retest)
+    sent: StrictBool | None = None  # lip-reading: a sentence item (not a word)
+    sk: str | None = Field(default=None, max_length=12)  # speaking drill kind (rhythm, vowel, words)
 
 
 class AttemptsIn(ApiModel):

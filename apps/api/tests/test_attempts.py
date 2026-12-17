@@ -101,3 +101,16 @@ def test_sealed_at_rest_exported_and_deleted_with_the_account(h: Harness) -> Non
     exp = u.post("/me/export").json()
     recs = exp["learners"][0]["attempt_records"]
     assert recs[0]["shown"] == "봉봉마커문장" and recs[0]["heard"] == "들린마커글"
+
+
+def test_progress_fields_round_trip_for_another_device(h: Harness) -> None:
+    """FIXA: the step-cell fields (pid, mix, first-try/hint/retest, sent, sk) come back so another device can rebuild progress."""
+    u, lid = setup(h)
+    extra = {"pid": "L3-4", "mix": True, "firstTry": False, "hintUsed": True, "retest": True}
+    r = u.post(url(lid), {"attempts": [rec("p-1", **extra), rec("p-2", kind="lips", sent=True), rec("p-3", kind="speak", sk="rhythm")]})
+    assert r.status_code == 200 and r.json()["created"] == 3, r.text
+    got = {x["id"]: x for x in u.get(url(lid)).json()["items"]}
+    assert all(got["p-1"][k] == v for k, v in extra.items())
+    assert got["p-2"]["sent"] is True and got["p-3"]["sk"] == "rhythm"
+    assert got["p-2"].get("pid") is None  # absent fields come back empty, like the other optional fields
+    assert u.post(url(lid), {"attempts": [rec("p-4", pid="bad id!")]}).status_code == 422

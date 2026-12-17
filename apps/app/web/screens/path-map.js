@@ -58,7 +58,7 @@ function confused(cell) {
 function acts(map, cell) {
   if (!cell) return '';
   const main = cell.status === 'open'
-    ? nButton({ label: cellLabel(cell), kind: 'main', href: hrefOf(cell), block: true, attrs: { 'data-go': cell.id } })
+    ? nButton({ label: `${cell.n}단계 ${cellLabel(cell)}`, kind: 'main', href: hrefOf(cell), block: true, attrs: { 'data-go': cell.id } }) // 몇 단계를 시작하는지 단추에(QAFLOW: ?r=5 로 와도 '① 소리 구별 시작'만 보였다)
     : nButton({ label: '곧 열려요', kind: 'main', block: true, disabled: true });
   const lips = map.cells.find((x) => x.n === cell.n && x.c === 2);
   const second = cell.c === 3 && lips && lips.status === 'open' ? nButton({ label: '입 모양 힌트부터', href: hrefOf(lips), block: true, cls: 'npm-hint' }) : '';

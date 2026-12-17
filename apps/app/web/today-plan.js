@@ -1,6 +1,6 @@
 // 오늘 탭 '코치 추천' 카드에 보일 값(TODAY2). 고르는 규칙은 curriculum.js todayPlan 그대로, 여기서는
 // 줄 이름·오른쪽 글(4문제·3문장)·오늘 끝냈는지·한 줄 이유(실제 기록에서 나온 말만)·바꾸기(순서 돌리기)를 만든다.
-import { todayPlan, mapOf, confusedOf, roParticle, RULE, wrongItems } from './curriculum.js';
+import { todayPlan, mapOf, confusedOf, roParticle, RULE, wrongItems, startReason } from './curriculum.js';
 
 const DAY = 86_400_000;
 const EVENTS_KEY = 'liplab.r5.learn.v1';
@@ -44,6 +44,21 @@ export function leftOf(cell) {
   return left > 0 ? `${left}문제` : '';
 }
 
+/** 그 칸 한 판의 문제 수(시작 단추 'N문제 시작'). 듣기 ①③ 한 판 8문제(p1-listen TOTAL_PAIR), 독화 낱말 8문제(p3-lipread TOTAL). 모르면 0 */
+const ROUND_N = { 's4.lips': 8 };
+export function roundSize(cell) {
+  if (!cell) return 0;
+  if (cell.src?.[0]?.from === 'listen') return 8;
+  return ROUND_N[cell.id] || 0;
+}
+/** 오른쪽 글(QAFLOW·QAPROD): 통과한 칸은 '복습', 문제 칸은 실제 한 판 문제 수, 판 칸은 비움(남은 수는 이유 줄에) */
+export function rightOf(x, cell, next) {
+  if (cell?.state === 'passed' && x.why !== 'wrongOnly') return next ? '복습 시작' : '복습';
+  const n = x.why === 'wrongOnly' ? x.wrongN : roundSize(cell);
+  if (n) return next ? `${n}문제 시작` : `${n}문제`;
+  return next ? '시작' : '';
+}
+
 /** 헷갈린 짝 하나가 나온 때들(confusedOf 와 같은 기준: 그 단계 듣기 기록 중 틀린 답, 최근 30일) */
 function confusedTimes(stage, heard, as, events, now) {
   const since = now - RULE.recentDays * DAY;
@@ -60,7 +75,7 @@ function confusedTimes(stage, heard, as, events, now) {
  *  now:   '3단계 소리만 듣기를 9문제 풀어서 이어서 골랐어요' / '9칸을 통과해서 다음 차례를 골랐어요' / '아직 기록이 없어서 4단계 소리 구별부터 골랐어요'
  *  next:  '지금 단계를 다 통과해서 복습으로 골랐어요'
  */
-export function whyOf(item, { map, events, now }) {
+export function whyOf(item, { map, events, now, profile = null }) {
   if (!item) return '';
   const cell = map.cells.find((x) => x.id === item.id);
   if (item.why === 'wrong' && item.confused) {
@@ -79,7 +94,9 @@ export function whyOf(item, { map, events, now }) {
     if (st && cell.kind !== 'rounds' && st.n > 0) return `${name}${eul(cell.name)} ${st.n}문제 풀어서 이어서 골랐어요`;
     const passed = map.cells.filter((x) => x.state === 'passed').length;
     if (passed) return `${passed}칸을 통과해서 다음 차례를 골랐어요`;
-    return `아직 기록이 없어서 ${name}부터 골랐어요`;
+    // '기록이 없어서'는 기록이 전혀 없을 때만(QADATA). 새로 시작한 사람은 왜 이 단계부터인지(시작 단계 계산은 그대로)
+    if (map.learning && !events.length) return item.stage === map.start ? startReason(profile ?? undefined) : `아직 기록이 없어서 ${name}부터 골랐어요`;
+    return `다음 차례라서 ${name}${eul(cell?.name || '')} 골랐어요`;
   }
   return '';
 }
@@ -110,10 +127,11 @@ export function planCard(state = {}) {
     const cell = map.cells.find((x) => x.id === p.id);
     let name = `${p.stage}단계 ${cell?.name || p.name}`; let confused = null;
     if (p.why === 'wrong') {
-      confused = confusedOf(p.stage, { events, now, max: 1 })[0] || null;
+      // 이름·이유·주소가 같은 짝이 되게: 주소의 짝(p.pid) 안에서 가장 많이 헷갈린 방향을 고른다(QADATA 심각 1)
+      confused = (p.pid && confusedOf(p.stage, { events, now, max: 1, pid: p.pid })[0]) || confusedOf(p.stage, { events, now, max: 1 })[0] || null;
       if (confused) name = `${confused.heard}·${confused.as} 소리 구별`;
     }
-    return { id: p.id, href: p.href, name, why: p.why, stage: p.stage, confused, left: leftOf(cell), done: doneToday(cell, now) };
+    return { id: p.id, href: p.href, name, why: p.why, stage: p.stage, confused, left: leftOf(cell), done: doneToday(cell, now), cell };
   });
   // POLISH1: 지금 단계 칸이 '곧 열려요'라 다음 단계 칸으로 건너뛸 때 — 지금 단계에 아직 못 맞힌 문제(틀린 것만)가 있으면 그걸 먼저,
   // 그래도 남는 다음 단계 줄은 이름 앞에 '다음 단계 ·' 를 붙여 왜 건너뛰었는지 보이게 한다
@@ -127,8 +145,12 @@ export function planCard(state = {}) {
   const rot = items.length ? (state.rot ?? readRot(now)) % items.length : 0;
   const order = [...items.slice(rot), ...items.slice(0, rot)];
   const nextIdx = order.findIndex((x) => !x.done);
-  const out = order.map((x, i) => ({ ...x, next: i === nextIdx, right: i === nextIdx ? (x.left ? `${x.left} 시작` : '시작') : x.left }));
-  return { items: out, why: whyOf(order[0], { map, events, now }), allDone: !!out.length && nextIdx < 0, map };
+  const out = order.map(({ cell, ...x }, i) => ({ ...x, next: i === nextIdx, passed: cell?.state === 'passed', right: rightOf(x, cell, i === nextIdx) }));
+  // 이유 한 줄은 파란 단추 줄 기준(바꾸기 뒤에도), 통과까지 남은 수는 이 줄에 붙인다
+  const lead = order[nextIdx] || order[0];
+  let why = whyOf(lead, { map, events, now, profile: state.profile });
+  if (lead && lead.why !== 'wrongOnly' && lead.cell?.state !== 'passed' && lead.left) why = `${why} · 통과까지 ${lead.left}`;
+  return { items: out, why, allDone: !!out.length && nextIdx < 0, map };
 }
 
 /** 지난번에 이 화면에서 본 '끝낸 줄'·'오늘 한 날' → 이번에 새로 생긴 것만 팝(한 번만) */

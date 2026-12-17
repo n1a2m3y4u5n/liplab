@@ -10,7 +10,7 @@ import { haptic, setRecording } from '../motion.js';
 import { stepTo, stepBusy } from './nd-step.js';
 import { SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { stop as stopTts, preload, getKnownDuration, say } from '../tts-play.js';
-import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot, RETRY_WAIT_MS, RETRY_MAX } from '../speak-rec.js';
+import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot, RETRY_WAIT_MS, RETRY_MAX, downResult } from '../speak-rec.js';
 import { beginSession, logAttempt, recordVoice } from '../learn-store.js';
 import { mountReportCorner } from '../feedback-ui.js';
 import { questionId } from '../feedback-plan.js';
@@ -80,6 +80,7 @@ function lineHTML(it) {
 }
 
 /* ───────── 말하기 자리 ───────── */
+const LOWER = { high: 'mid', mid: 'low' }; // 글자를 짚었을 때 머리글 띠
 /* 한 문장 직후(RESULT2, 피그마 speak-after-*): 점수 숫자는 없다(채점기는 띠 셋만 준다, 07-ml-avatar §2). 띠 이름을 크게 + '참고' */
 function scoreHTML(r) {
   if (!r) return '';
@@ -354,11 +355,15 @@ export function mount(root, ctx) {
       commit(mine);
       if (take === mine) said[idx] = BAND_LABEL[res.band] ? res.band : 'none';
       if (take !== mine || st !== 'after') return;
-      const html = scoreHTML(res);
-      paintScore(res);
       // 어느 글자·어느 소리(참고): 문장에서 그 글자를 찾았을 때만 말한다
       const view = recheckView(text, res.recheck?.[0]);
       const shownView = view && markRecheck(res) ? view : null;
+      // 앱이 글자를 짚었으면 머리글을 한 단계 낮춘다('아주 가까워요'와 빨간 글자가 같이 나오지 않게, MERGE-scorer·QAPROD). 기록(logAttempt)은 채점기 띠 그대로
+      const shown = shownView && LOWER[res.band] ? { ...res, band: LOWER[res.band] } : res;
+      if (shown !== res && (take === mine || entry.url === got.url)) entry.band = shown.band;
+      if (take === mine) said[idx] = shown.band;
+      const html = scoreHTML(shown);
+      paintScore(shown);
       const note = shownView ? '' : (noMarkLine(res) || res.text || '');
       mine.view = shownView;
       if (take === mine || entry.url === got.url) { entry.re = shownView ? shownView.line : ''; entry.note = note; entry.tok = shownView ? res.recheck[0].token : ''; entry.alt = shownView && typeof res.recheck[0].alt === 'string' ? res.recheck[0].alt : ''; } // tok·alt: 판 끝 계열 카드(RESULT3)
@@ -380,7 +385,7 @@ export function mount(root, ctx) {
         }
       }
       const reMsg = shownView?.line || note;
-      if (html) { haptic(res.band === 'low' ? 'select' : 'ok'); tell(`참고 결과 ${BAND_LABEL[res.band]}${reMsg ? `. ${reMsg}` : ''}`); return; }
+      if (html) { haptic(shown.band === 'low' ? 'select' : 'ok'); tell(`참고 결과 ${BAND_LABEL[shown.band]}${reMsg ? `. ${reMsg}` : ''}`); return; }
       tell(res.text || '');
       // 이유와 할 일은 '들린 대로' 카드에 그대로 남는다(RESULT2). 카드가 없을 때만 알림으로
       if (res.text && fb?.hidden) toast(res.text, { icon: 'info' });
@@ -395,9 +400,10 @@ export function mount(root, ctx) {
     // 높낮이: 내 선의 세로 폭(10~90 백분위, 1반음 = SEMI px) ÷ 본보기 선의 폭. 빠르기: 본보기 길이 대비 말한 길이
     mine.voice.pitch = pitchBar(ysSpanSemis(pts.map((q) => q[1]), SEMI), pathSpanSemis(ITEMS[idx].targetPath, SEMI));
     // 낱말은 1초도 안 돼 빠르기 비율이 흔들린다(같은 본보기 소리를 넣어도 '빠르게'로 나옴): 낱말 판(BOARD)에서는 빠르기 줄을 빼기(SPEAK34)
-    mine.voice.pace = BOARD ? null : paceBar(spoken.length / 16000, getKnownDuration(text), sylCount(text));
+    // 아무 소리도 안 잡힌 녹음은 말한 길이를 잴 수 없다: 빠르기 줄을 숨긴다(SPEAKSHOT 065: 무음인데 '조금 느려요')
+    mine.voice.pace = BOARD || spoken === wav.samples ? null : paceBar(spoken.length / 16000, getKnownDuration(text), sylCount(text));
     if (!gone && take === mine && st === 'after') paintVoice(mine);
-    const ask = async () => { try { return await checkSentence(wav.bytes, text); } catch { return { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' }; } };
+    const ask = async () => { try { return await checkSentence(wav.bytes, text); } catch { return downResult(); } };
     let res = await ask();
     // 채점기가 막 켜지는 중이거나 바쁠 때: 같은 녹음으로 잠시 뒤 다시 물어본다(점수 자리에는 '살펴보는 중'이 이어진다)
     for (let n = 0; n < RETRY_MAX && res.retry; n += 1) {

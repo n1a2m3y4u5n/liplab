@@ -3,6 +3,13 @@
 import { api, ensureLearner } from './api-client.js';
 import { keepAwake, haptic } from './native/native.js'; // 앱에서만 동작(웹은 조용히 무시)
 
+/** 채점을 못 받았을 때: 인터넷 끊김과 서버 오류를 다른 말로(SPEAKSHOT: 둘이 같은 문구였다). 끊겼으면 다시 묻지 않는다 */
+export const OFFLINE_TEXT = '인터넷이 끊겨서 보내지 못했어요. 녹음은 그대로 들어 볼 수 있어요.';
+export const SERVER_DOWN_TEXT = '서버가 지금 답하지 않아요. 잠시 뒤 다시 말해 봐요. 녹음은 그대로 들어 볼 수 있어요.';
+export function downResult(retry = false) {
+  const off = typeof navigator !== 'undefined' && navigator.onLine === false;
+  return off ? { kind: 'offline', text: OFFLINE_TEXT } : { kind: 'down', retry, text: SERVER_DOWN_TEXT };
+}
 const MAX_MS = 12000; // 서버 제한 15초보다 짧게 끊는다
 
 export function micSupported() {
@@ -197,7 +204,7 @@ export const BAND_TEXT = {
 export async function checkSentence(wav, text) {
   const who = await ensureLearner();
   if (!who.id) {
-    if (who.reason === 'down') return { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' };
+    if (who.reason === 'down') return downResult();
     return { kind: 'login', text: '로그인하면 발음 참고 결과를 받을 수 있어요. 녹음은 지금도 들어 볼 수 있어요.' };
   }
   const ctl = new AbortController();
@@ -208,7 +215,7 @@ export async function checkSentence(wav, text) {
   });
   clearTimeout(to);
   if (res.code === 'ABORTED') return { kind: 'abstain', reason: 'busy', text: ABSTAIN_TEXT.busy };
-  if (res.down) return { kind: 'down', retry: typeof navigator === 'undefined' || navigator.onLine !== false, text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' };
+  if (res.down) return downResult(true);
   if (res.status === 401) return { kind: 'login', text: '로그인하면 발음 참고 결과를 받을 수 있어요. 녹음은 지금도 들어 볼 수 있어요.' };
   if (res.status === 429) return { kind: 'rate', text: '오늘은 참고 결과를 많이 받았어요. 잠시 뒤에 다시 해 보세요.' };
   if (res.status === 422) return { kind: 'invalid', text: '녹음을 읽지 못했어요. 한 번 더 말해 볼까요?' };

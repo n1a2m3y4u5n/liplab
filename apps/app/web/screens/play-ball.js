@@ -206,6 +206,13 @@ export function mount(root, ctx) {
     };
 
     const voice = Array(BARS).fill(0.08); let voiceAt = 0; let last = performance.now();
+    // 마이크가 소리를 못 잡으면(5초 동안 거의 0) 이유 한 줄로 바꾼다. 소리가 들어오면 원래 말로(SPEAKSHOT 10)
+    const MUTE_RMS = 0.004; const t0 = performance.now(); let heardAny = false; let muteShown = false;
+    const voiceLine = () => slot.querySelector('.npl-voice > p');
+    const noteMute = (rms, now) => {
+      if (rms > MUTE_RMS) { heardAny = true; if (muteShown) { muteShown = false; const p = voiceLine(); if (p) p.textContent = '소리를 내면 공이 올라가요'; } return; }
+      if (!heardAny && !muteShown && now - t0 > 5000) { muteShown = true; const p = voiceLine(); if (p) { p.textContent = '마이크에 소리가 안 들어와요. 마이크가 가려졌거나 다른 앱이 쓰고 있는지 봐 주세요'; p.setAttribute('role', 'status'); } }
+    };
     const paintVoice = (lift, now) => {
       if (now - voiceAt < 70) return; voiceAt = now;
       voice.shift(); voice.push(Math.max(0.08, lift));
@@ -220,6 +227,7 @@ export function mount(root, ctx) {
       if (analyser && micBuf) {
         analyser.getFloatTimeDomainData(micBuf);
         const { rms, hz } = estimatePitchHz(micBuf, audioCtx?.sampleRate || 44100);
+        noteMute(rms, now);
         const vol = Math.min(1, rms * 8.5); const pitch = hz > 0 ? Math.max(0, Math.min(1, (hz - 110) / 260)) : 0;
         lift = Math.min(1, vol * 0.65 + pitch * 0.45);
       }

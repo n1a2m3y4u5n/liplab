@@ -158,10 +158,14 @@ export function recordsOf(key, { events = readEvents(), rounds = readRounds() } 
   return by;
 }
 
+/** 기기(한국) 날짜 번호: 2026-12-17 → 20261117 꼴(달은 0부터). 같은 날이면 같은 수 */
+export const localDay = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
+const nextMidnight = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); };
+
 /** 한 단계의 최근 기록 요약 */
 export function stageStats(st, rec = { answers: [], rounds: [] }, now = Date.now()) {
   const since = now - RULE.recentDays * DAY;
-  const dayOf = (t) => Math.floor(t / DAY);
+  const dayOf = localDay; // '서로 다른 2일'은 기기 날짜로 센다(오늘 탭 dayKey·서버 kst_date 와 같게). 세계 표준시로 세면 한국 오전 9시가 날짜 경계였다
   if (kindOf(st) === 'rounds') {
     const xs = rec.rounds.filter((r) => r.t >= since);
     const distinct = new Set(xs.map((r) => r.x || r.t)).size;
@@ -279,6 +283,13 @@ export function startStageOf(key, profile = readProfile()) {
   const p = Number.isInteger(profile.startPoint) ? profile.startPoint : 3;
   return START_STAGE[Math.max(0, Math.min(4, p))];
 }
+/** 새로 시작한 사람에게 '왜 이 단계부터인지' 한 줄(오늘 탭). 시작 단계 계산(startStageOf)은 그대로 */
+export function startReason(profile = readProfile()) {
+  const n = startStageOf('listen', profile); const row = ROWS6[n - 1]?.name || '';
+  if (hearingTier(profile) === 'severe') return `청력 정보에 맞춰 ${n}단계 ${row}부터 골랐어요`;
+  if (Number.isInteger(profile.startPoint)) return `소리 확인에서 고른 답을 보고 ${n}단계 ${row}부터 골랐어요`;
+  return `소리 확인 전이라 기본으로 ${n}단계 ${row}부터 골랐어요`;
+}
 function startWhy(key, profile, start) {
   if (key === 'listen') {
     if (hearingTier(profile) === 'severe') return '청력 정보에 맞춰 소리 알아차리기부터 천천히 해요.';
@@ -348,7 +359,7 @@ export function stageHref(key, n, { pair = null, place = '', variant = 0, events
   const def = defOf(key); const st = def?.stages[n - 1];
   if (!st || !isReady(st)) return '';
   if (key === 'listen') { const p = listenPairOf(n, pair, events); return p ? `#/practice/listen?unit=${p.unit}&pair=${p.id}` : '#/practice/listen/units'; }
-  if (key === 'talk') return place ? `#/practice/situation?place=${encodeURIComponent(place)}&len=${st.len}&v=${variant}${st.noise ? '&noise=1' : ''}` : '#/practice/situation';
+  if (key === 'talk') return place ? `#/practice/situation?place=${encodeURIComponent(place)}&len=${st.len}&v=${variant}${st.noise ? '&noise=1' : ''}` : '#/practice/stages?t=talk';
   if (st.href) return st.href();
   if (GAMES[key]) {
     return `${def.href}?${def.param}=${n}${place ? `&shop=${encodeURIComponent(place)}` : ''}`;
@@ -475,7 +486,7 @@ const CELL_DEFS = {
   's5.speak': { src: [{ from: 'speak', stages: [5] }], enough: 6, word: '문장', href: '#/practice/speak', line: '문장 읽고 높낮이 선 보기' },
   's6.distinguish': { src: [LS(6, 'pair')], line: '소음 속·전화 음질로 비교' },
   's6.lips': { status: 'na' },
-  's6.listen-only': { src: [{ from: 'talk', stages: [1, 2, 3] }], extra: ['order'], enough: 2, word: '번', href: '#/practice/situation', line: '장소 대화를 듣고 주고받기' },
+  's6.listen-only': { src: [{ from: 'talk', stages: [1, 2, 3] }], extra: ['order'], enough: 2, word: '번', href: '#/practice/stages?t=talk', line: '장소 대화를 듣고 주고받기' }, // 넘김 없이 바로 단계 화면(QAFLOW: 두 번 넘김이 나갈 길을 막았다)
   's6.speak': { src: [{ from: 'talk', mine: true }], enough: 2, word: '번', href: '#/practice/my-situation', line: '내 상황 대화에서 내 차례 말하기' },
 };
 export const cellId = (n, c) => `s${n}.${COLS6[c - 1].key}`;
@@ -604,6 +615,26 @@ export function mapOf(state = {}) {
   for (const r of rows) r.passed = r.cells.every((x) => x.status !== 'open' || x.state === 'passed');
   return { rows, cells, cur: cur?.id || null, curRow: cur?.n || 6, learning, start };
 }
+/**
+ * 기록으로 통과 칸을 다시 센다(FIXA: 다른 기기에서 받은 기록·기기를 바꾼 뒤). 기록이 있는 날마다 그날 끝 기준으로 규칙(RULE)을 돌려
+ * 한 번이라도 통과했던 칸을 그날 날짜로 저장한다(30일 창에서 빠진 옛 통과도 남게). 이미 저장된 칸은 건드리지 않는다.
+ * 돌려주는 값: 새로 저장한 칸 id 목록. 서버에 남은 기록(최근 90일)보다 오래된 통과는 되살리지 못한다
+ */
+export function replayPasses({ events = readEvents(), rounds = readRounds(), now = Date.now() } = {}) {
+  const have = passedStore(); const add = {};
+  const ends = [...new Set([...events, ...rounds].filter((x) => Number.isFinite(x?.t) && x.t <= now).map((x) => Math.min(nextMidnight(x.t), now + 1)))].sort((a, b) => a - b);
+  for (const end of ends) {
+    const evs = events.filter((e) => e.t < end); const rs = rounds.filter((r) => r.t < end);
+    for (const x of CELLS6) {
+      if (x.status !== 'open' || have[x.id] || add[x.id]) continue;
+      if (cellStat(x, cellRecords(x, { events: evs, rounds: rs }), end - 1)?.passed) add[x.id] = { t: end - 1, by: 'sync' };
+    }
+  }
+  savePasses(add); return Object.keys(add);
+}
+/** 통과 칸·판 기록·고른 것 모두 지우기(계정 화면 '기록 지우기') */
+export function clearCurr() { try { ls()?.removeItem(KEY); } catch { /* 저장소 없음 */ } }
+
 /** 새로 통과한 칸을 날짜와 함께 저장(화면이 지도를 그릴 때 부른다) */
 export function notePasses(map = mapOf(), now = Date.now()) {
   const add = {}; for (const x of map.cells) if (x.newPass) add[x.id] = { t: now, by: 'rule' };
@@ -663,11 +694,11 @@ export function roParticle(w) {
   return jong === 0 || jong === 8 ? '로' : '으로';
 }
 /** 자주 헷갈린 짝(그 단계 듣기 기록에서 틀린 답). 돌려주는 값: [{ heard:'ㅅ', as:'ㅈ', n:3, pid }] 많은 것부터 */
-export function confusedOf(stage, { events = readEvents(), now = Date.now(), max = 3 } = {}) {
+export function confusedOf(stage, { events = readEvents(), now = Date.now(), max = 3, pid = '' } = {}) {
   const since = now - RULE.recentDays * DAY;
   const m = new Map();
   for (const e of events) {
-    if (!isListenEv(e) || e.ok || e.t < since || listenStageOfEvent(e) !== stage) continue;
+    if (!isListenEv(e) || e.ok || e.t < since || listenStageOfEvent(e) !== stage || (pid && e.pid !== pid)) continue;
     const a = Array.isArray(e.pair) ? e.pair[0] : e.item; const b = Array.isArray(e.pair) ? e.pair[1] : e.chosen;
     if (!a || !b) continue;
     const k = `${a}|${b}`; const cur = m.get(k) || { heard: a, as: b, n: 0, pid: e.pid };
@@ -684,6 +715,19 @@ function worstPair(stage, events, now) {
   return best;
 }
 
+/** 단계와 상관없이 최근 days 일에 가장 많이 틀린 짝 { pid, stage } (없으면 null). 같으면 최근에 틀린 것 */
+export function worstPairAny(events = readEvents(), now = Date.now(), days = 7) {
+  const since = now - days * DAY; const cnt = new Map();
+  for (const e of events) {
+    if (!isListenEv(e) || e.ok || e.t < since) continue;
+    const c = cnt.get(e.pid) || { n: 0, t: 0 }; c.n += 1; c.t = Math.max(c.t, e.t); cnt.set(e.pid, c);
+  }
+  let best = null;
+  for (const [pid, c] of cnt) if (!best || c.n > best.n || (c.n === best.n && c.t > best.t)) best = { pid, ...c };
+  const stage = best ? listenStageOfEvent({ pid: best.pid }) : 0;
+  return best && stage ? { pid: best.pid, stage } : null;
+}
+
 /**
  * 오늘 할 3개(규칙 기반). 틀린 짝이 있으면 그 짝 연습을 맨 앞에, 그다음 지금 칸, 그 단계의 ①→②→③→④ 중 아직 안 통과한 칸, 다음 단계.
  * state: mapOf 와 같음(map 을 주면 그대로 쓴다). 돌려주는 값: [{ id, stage, col, title, name, href, label, why:'wrong'|'now'|'next', pid? }] 3개(칸이 모자라면 더 적게)
@@ -693,12 +737,14 @@ export function todayPlan(state = {}) {
   const events = state.events ?? readEvents();
   const map = state.map ?? mapOf({ ...state, events, now });
   const curRow = map.curRow;
-  const bad = worstPair(curRow, events, now);
+  // 틀린 짝: 지금 단계에서 먼저 찾고, 없으면 최근 7일 다른 단계에서(QADATA: 4단계가 기본인데 3단계에서 틀린 짝이 추천에 안 떴다)
+  let bad = worstPair(curRow, events, now); let badRow = curRow;
+  if (!bad) { const any = worstPairAny(events, now, 7); if (any) { bad = any.pid; badRow = any.stage; } }
   // 3단계 ④는 틀린 짝이 있으면 그 짝 낱말 판으로(주소만, why 는 그대로)
-  const item = (x, why, pid = '') => ({ id: x.id, stage: x.n, col: x.c, title: `${x.n}단계 ${x.row} · ${x.mark} ${x.name}`, name: `${x.mark} ${x.name}`, href: cellHref(x, { pid: pid || (x.id === 's3.speak' ? bad : ''), events }), label: cellLabel(x), why, ...(pid ? { pid } : {}) });
+  const item = (x, why, pid = '') => ({ id: x.id, stage: x.n, col: x.c, title: `${x.n}단계 ${x.row} · ${x.mark} ${x.name}`, name: `${x.mark} ${x.name}`, href: cellHref(x, { pid: pid || (x.id === 's3.speak' && badRow === 3 ? bad : ''), events }), label: cellLabel(x), why, ...(pid ? { pid } : {}) });
   const out = []; const used = new Set();
   const push = (x, why, pid) => { if (!x || used.has(x.id) || x.status !== 'open' || out.length >= 3) return; used.add(x.id); out.push(item(x, why, pid)); };
-  if (bad) push(map.cells.find((x) => x.n === curRow && x.c === 1), 'wrong', bad);
+  if (bad) push(map.cells.find((x) => x.n === badRow && x.c === 1), 'wrong', bad);
   if (map.cur) push(map.cells.find((x) => x.id === map.cur), 'now');
   for (const r of [curRow, curRow + 1, curRow + 2]) for (const x of map.cells.filter((y) => y.n === r)) if (x.state !== 'passed') push(x, 'next');
   for (const x of map.cells.filter((y) => y.n === curRow)) push(x, 'next'); // 다 통과했으면 지금 단계 복습
@@ -739,5 +785,5 @@ export function passLine(cell) {
   if (st.kind === 'rounds') return `${head} 통과까지 ${Math.max(0, cell.enough - st.tries)}${unit} 더 남았어요`;
   const q = Math.max(0, RULE.passN - st.n); const d = Math.max(0, RULE.passDays - st.days);
   if (q || d) return `${head} 통과까지 ${[q ? `${q}문제` : '', d ? `${d}일` : ''].filter(Boolean).join('·')} 더 남았어요`;
-  return `맞힌 비율이 ${Math.round(RULE.passAcc * 100)}%를 넘으면 ${head} 통과예요`;
+  return `맞힌 비율이 ${Math.round(RULE.passAcc * 100)}% 이상이면 ${head} 통과예요`;
 }
