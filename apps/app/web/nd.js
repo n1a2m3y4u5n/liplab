@@ -107,6 +107,45 @@ export function markAnswer(el, state, text) {
   if (el.classList.contains('n-answer')) el.insertAdjacentHTML('afterbegin', answerFx(state)); // 지도 건물 같은 다른 칸은 테두리만
   el.insertAdjacentHTML('beforeend', nResult(state, text));
 }
+/* ───────── 독화 피드백: 틀린 문항 직후 한 줄 · 끝 결과의 틀린 목록과 헷갈린 짝 ───────── */
+/** 틀린 직후 '정답 X · 내 답 Y' 한 줄 + 다시 보기 단추(얼굴을 처음부터 한 번 더). 처음엔 숨겨 두고 showMiss 로 보인다 */
+export const nMiss = ({ id = 'n-miss' } = {}) => `<div class="n-miss" id="${esc(id)}" hidden><p class="n-miss__t n-t-body-b"></p>${nButton({ label: '다시 보기', kind: 'white', cls: 'n-miss__again', attrs: { 'data-miss-again': '' } })}</div>`;
+export function showMiss(el, answer, picked) {
+  if (!el) return;
+  const t = el.querySelector('.n-miss__t'); if (t) t.textContent = picked ? `정답 ${answer} · 내 답 ${picked}` : `정답 ${answer}`;
+  el.hidden = false;
+}
+export const hideMiss = (el) => { if (el) el.hidden = true; };
+export const MISS_MAX = 5;
+/** 틀린 것들 [{answer, picked}] → 헷갈린 짝이 몇 번이었는지 [{a, b, n, both}], 많은 순(같으면 먼저 틀린 순).
+    우유를 오이로, 오이를 우유로 고른 것은 같은 짝으로 센다(both: 두 방향 다 있었음 → '우유 ↔ 오이') */
+export function missTally(wrongs) {
+  const m = new Map();
+  (wrongs || []).forEach((w) => {
+    if (!w || !w.answer || !w.picked || w.picked === w.answer) return;
+    const k = [w.answer, w.picked].sort().join('\u0000'); const cur = m.get(k);
+    if (cur) { cur.n += 1; if (cur.a !== w.answer) cur.both = true; } else m.set(k, { a: w.answer, b: w.picked, n: 1, both: false });
+  });
+  return [...m.values()].map((v, i) => ({ v, i })).sort((x, y) => y.v.n - x.v.n || x.i - y.i).map(({ v }) => v);
+}
+const missPlay = (label, data) => `<button type="button" class="n-playbtn" aria-label="${esc(label)}" ${data}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button>`;
+/** 틀린 문항 목록(최대 max 줄 + 나머지 n개). 낱말(6글자까지)은 입 모양 비교 화면으로, 문장은 data-miss 단추(화면이 소리로 짝지어 들려준다) */
+export function nMissRows(misses, { max = MISS_MAX } = {}) {
+  const list = misses || []; const rest = list.length - max;
+  const rows = list.slice(0, max).map((m, i) => {
+    const long = m.answer.length > 6 || m.picked.length > 6;
+    const act = long ? missPlay(`정답 ${m.answer}, 내 답 ${m.picked} 비교해 듣기`, `data-miss="${i}"`)
+      : `<a class="n-playbtn" href="#/practice/lipread/compare?a=${encodeURIComponent(m.answer)}&b=${encodeURIComponent(m.picked)}" aria-label="${esc(`정답 ${m.answer}, 내 답 ${m.picked} 입 모양 다시 보기`)}">${nIcon('start')}</a>`;
+    return `<li class="n-playline nmiss-row"><span class="nmiss-row__t n-t-card${long ? ' is-long' : ''}"><span>정답 ${esc(m.answer)}</span><span class="nmiss-row__dot" aria-hidden="true"> · </span><span>내 답 ${esc(m.picked)}</span></span>${act}</li>`;
+  }).join('');
+  return `<ul class="nfin-list nmiss-list">${rows}</ul>${rest > 0 ? `<p class="nmiss-rest n-t-sub n-c-sub">나머지 ${rest}개</p>` : ''}`;
+}
+/** 헷갈린 짝 요약: 밥 → 맘 2번 (최대 max 줄 + 나머지 n개) */
+export function nMissTally(tally, { max = MISS_MAX, title = '헷갈린 짝' } = {}) {
+  const list = tally || []; if (!list.length) return '';
+  const rest = list.length - max;
+  return `<h2 class="n-t-card nmiss-h">${esc(title)}</h2><ul class="nmiss-tally">${list.slice(0, max).map((t) => `<li class="n-t-body-b">${esc(t.a)} ${t.both ? '↔' : '→'} ${esc(t.b)} <span class="n-num">${t.n}번</span></li>`).join('')}</ul>${rest > 0 ? `<p class="nmiss-rest n-t-sub n-c-sub">나머지 ${rest}개</p>` : ''}`;
+}
 /** 답을 고른 뒤 다음 문제로 (2026-12-15 페르소나 평가: 1.1초라 정답을 놓침)
  *  맞으면 RIGHT_HOLD_MS(1.6초) 보여 주고 저절로 넘어간다.
  *  틀리면 정답을 보여 준 채 멈추고, 재생 줄 자리에 바뀌어 나오는 '다음 문제' 단추·빈 곳 누르기·Enter 로 넘어간다(답 칸을 덮지 않음).

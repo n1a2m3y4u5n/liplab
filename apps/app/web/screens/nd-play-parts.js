@@ -1,6 +1,6 @@
 // 새 디자인 · 놀이에서 같이 쓰는 부품 (입모양 퀴즈 · 목소리 공 · 손님 응대 · 랭킹전)
 // 피그마 '놀이' 페이지(16:392). 모양은 nd-play.css 의 npl- 이름이 정한다.
-import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, afterAnswer, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
+import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, afterAnswer, nMiss, showMiss, hideMiss, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
 import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer, bindFace } from '../nd-face.js';
 import { setSavedCam } from '../components.js';
 import { haptic } from '../motion.js';
@@ -300,7 +300,7 @@ export async function needLogin() {
 export function runLipQuiz(slot, { items, calm = false, loop = false, startSec = 60, bonus = false, no3d = false, exit, rate = 1, best, isLong = () => false, settings, hint, onDone }) {
   const OK_MS = 700; const MISS_MS = 2400; const QA = /[?&]qa=1/.test(location.search + location.hash);
   let idx = 0; let score = 0; let combo = 0; let sec = startSec; let locked = false; let review = false; let inSettings = false; let over = false;
-  let timer = 0; let hold = () => {}; const missed = []; const hits = [];
+  let timer = 0; let hold = () => {}; const missed = []; const hits = []; const wrongs = [];
   let trans = false; let qTok = 0; let step = () => {}; // trans: 전환 화면이 덮는 중(시간·답 누르기 멈춤). qTok: 문제 번호 토큰(늦게 온 것이 새 문제를 덮지 못하게)
   const item = () => items[idx % items.length];
   const answers = () => item().o.map((o) => nAnswer({ label: o, size: 'title' })).join('');
@@ -312,6 +312,7 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
       <div class="npl-clock npl-small"><span class="npl-clock__sec" data-sec>${sec}초</span>${nTicks(sec)}</div>
       ${nFacePlayer({ id: 'npl-face' })}
       ${hint ? '<p class="npl-hint n-t-sub" data-hint hidden></p>' : ''}
+      ${calm ? nMiss({ id: 'npl-miss' }) : ''}
     </section>
     <section class="n-choose">
       <div class="npl-clock npl-big"><span class="npl-clock__sec" data-sec>${sec}초</span><span class="npl-clock__score n-t-card" data-score>0개 맞혔어요</span>${nTicks(sec)}</div>
@@ -333,14 +334,14 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
     const long = isLong(item());
     locked = false; review = false;
     box.classList.toggle('is-rows', long);
-    box.innerHTML = answers(); fit(); paintHint(); status.textContent = '';
+    box.innerHTML = answers(); fit(); paintHint(); status.textContent = ''; hideMiss($('#npl-miss'));
     $('[data-q]').textContent = long ? '무슨 말일까요?' : '어떤 낱말일까요?';
     if (QA) { slot.firstElementChild.dataset.qaN = String(idx + 1); slot.firstElementChild.dataset.qaWord = item().w; } // 시험용(?qa=1 일 때만): 지금 문제 번호와 얼굴이 보여 줘야 할 말
   };
   show();
   slot.firstElementChild.focus({ preventScroll: true });
   const face = playFace($('#npl-face'), { text: () => item().w, rate, no3d, hold: () => trans });
-  const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits }); };
+  const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits, wrongs }); };
   const next = () => {
     clearTimeout(timer); hold(); if (over) return;
     idx += 1;
@@ -382,7 +383,9 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
     } else {
       combo = 0; review = true;
       if (!missed.some((m) => m.w === it.w)) missed.push({ w: it.w, picked });
+      wrongs.push({ answer: it.w, picked });
       markAnswer(tiles().find((t) => t.dataset.answer === it.w), 'reveal');
+      if (calm) showMiss($('#npl-miss'), it.w, picked);
     }
     if (calm) {
       review = true; // 정답을 보는 동안은 시간이 가지 않는다
@@ -401,6 +404,7 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
   const onClick = (e) => {
     const gear = e.target.closest('.n-gear');
     if (gear) { settings(gear, { onCam: (v) => face.setCamera(v), onHint: paintHint, onOpen: () => { inSettings = true; }, onClose: () => { inSettings = false; } }); return; }
+    if (e.target.closest('[data-miss-again]')) { if (!trans && !over) face.play(); return; } // 틀린 뒤 '다시 보기'
     judge(e.target.closest('#npl-opts .n-answer'));
   };
   const onKey = (e) => {

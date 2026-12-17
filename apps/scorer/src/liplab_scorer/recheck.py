@@ -123,18 +123,19 @@ def candidate_scores(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: 
 
 
 def recheck(aligner_lp: torch.Tensor, scorer_lp: torch.Tensor, tokens: list[str], text: str, phones: list[dict], params: Params) -> list[dict]:
-    """점수 없이 '다시 들어 볼 소리' 후보(최대 MAX_OUT개): {"syllable": 글자 순서(0부터), "token": "o:ㅂ", "t0", "t1"}.
+    """점수 없이 '다시 들어 볼 소리' 후보(최대 MAX_OUT개): {"syllable": 글자 순서(0부터), "token": "o:ㅂ", "alt": "o:ㅁ", "t0", "t1"}.
+    alt: 그 자리에서 목표 소리 대신 더 잘 맞은 소리(같은 종류). 화면은 '앱에는 ㅂ이 ㅁ처럼 들렸어요'로만 쓴다(점수·확률 없음).
     phones: score_log_probs 가 낸 소리별 구간(채점 가능한 토큰 순서). 문턱을 못 넘으면 빈 목록."""
     z, cand = candidate_scores(aligner_lp, scorer_lp, tokens, params)
     if not len(z) or float(z.max()) <= params.tau:
         return []
-    i, _alt = cand[int(z.argmax())]
+    i, alt = cand[int(z.argmax())]
     syl = jamo.token_syllable_index(text)
     if i >= len(syl) or syl[i] < 0:
         return []
     scorable_before = sum(1 for t in tokens[:i] if jamo.is_scorable(t))
     ph = phones[scorable_before] if scorable_before < len(phones) else None
-    return [{"syllable": syl[i], "token": tokens[i], "t0": ph["t0"] if ph else None, "t1": ph["t1"] if ph else None}][:MAX_OUT]
+    return [{"syllable": syl[i], "token": tokens[i], "alt": alt, "t0": ph["t0"] if ph else None, "t1": ph["t1"] if ph else None}][:MAX_OUT]
 
 
 def enabled() -> bool:

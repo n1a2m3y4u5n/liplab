@@ -64,10 +64,12 @@ class ScoreTimingOut(_FromScorer):
 
 class RecheckOut(_FromScorer):
     """'다시 들어 볼 소리' (decision 0030): one letter of the sentence to listen to once more. No score, no probability.
-    ``syllable`` counts the sentence's Hangul syllables from 0, ``token`` is the sound's position-tagged jamo (o:ㅂ = onset)."""
+    ``syllable`` counts the sentence's Hangul syllables from 0, ``token`` is the sound's position-tagged jamo (o:ㅂ = onset),
+    ``alt`` the same-kind sound that fit the recording better there (shown as 'ㅂ이 ㅁ처럼 들렸어요'; absent from older scorers)."""
 
     syllable: int = Field(ge=0, le=200)
     token: str = Field(max_length=8)
+    alt: str | None = Field(default=None, max_length=8)
     t0: float | None = None
     t1: float | None = None
 

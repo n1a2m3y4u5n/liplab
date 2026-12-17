@@ -218,8 +218,11 @@ export async function checkSentence(wav, text) {
   const level = { loud: !!d.clipped, quiet: typeof d.activeLevelDbfs === 'number' && d.activeLevelDbfs < -38 };
   if (!sc) return { kind: 'off', level, text: ABSTAIN_TEXT.unavailable };
   // '다시 들어 볼 소리'(결정 0030): 점수 없이 글자 하나. 서버가 안 주면 빈 목록
-  const recheck = Array.isArray(sc.recheck) ? sc.recheck.filter((x) => Number.isInteger(x?.syllable)).slice(0, 1) : [];
-  if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, level, recheck, ...BAND_TEXT[sc.band] };
+  // alt: 그 자리에서 대신 들린 같은 종류의 소리(예: o:ㅅ 대신 o:ㄷ). 예전 채점기는 안 준다
+  const recheck = Array.isArray(sc.recheck) ? sc.recheck.filter((x) => Number.isInteger(x?.syllable) && typeof x.token === 'string').slice(0, 1)
+    .map((x) => ({ syllable: x.syllable, token: x.token, alt: typeof x.alt === 'string' && x.alt[0] === x.token[0] && x.alt !== x.token ? x.alt : null, t0: typeof x.t0 === 'number' ? x.t0 : null, t1: typeof x.t1 === 'number' ? x.t1 : null })) : [];
+  const noisy = sc.quality?.noisy === true;
+  if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, level, recheck, noisy, ...BAND_TEXT[sc.band] };
   const reason = sc.abstain || 'unavailable';
   // 채점기가 바쁘거나 막 켜지는 중이면 잠시 뒤 같은 녹음으로 다시 물어볼 수 있다(화면이 이어서 시도)
   return { kind: 'abstain', reason, level, retry: reason === 'busy' || reason === 'unavailable', text: ABSTAIN_TEXT[reason] || ABSTAIN_TEXT.unavailable };

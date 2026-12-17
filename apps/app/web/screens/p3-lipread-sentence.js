@@ -4,7 +4,7 @@
 // - 문제가 바뀔 때는 재생을 바로 멈추고 문제 사이 전환 화면(nd-step.js, '2 / 8')으로 덮은 뒤, 걷히면 새 문장을 처음부터 보여 준다
 //   (이전 문장의 입 움직임이 남아 재생되지 않게. 늦게 뜬 3D 얼굴도 전환 화면이 덮는 동안에는 시작하지 않는다)
 // - 기록: learn-store 회차(kind 'lips', sent:1) → 기록 탭 회차·커리큘럼 입 모양 3단계
-import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer, nRound, nGear, nButton, nTime, esc } from '../nd.js';
+import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer, nMiss, showMiss, hideMiss, nRound, nGear, nButton, nTime, esc } from '../nd.js';
 import { nFaceBox, bindFace, faceCam, getHint, faceSpeed } from '../nd-face.js';
 import { getAutoplayEnabled, getSavedSoundOn } from '../components.js';
 import { haptic } from '../motion.js';
@@ -37,6 +37,7 @@ export function render() {
       <div class="n-topbar">${nQuit({ href: '#/practice?t=lips' })}${nProgress({ value: 1, max: ITEMS.length, id: 'nps-progress' })}</div>
       <h1 class="n-stage__q n-t-title">무슨 말일까요?</h1>
       <p class="np-hint n-t-body n-c-sub" id="nps-hint"${getHint() ? '' : ' hidden'}>${esc(hintOf(it))}</p>
+      ${nMiss({ id: 'nps-miss' })}
       <div class="n-stage__mid">${player()}</div>
     </section>
     <section class="n-choose">${answers(it)}</section>
@@ -51,6 +52,7 @@ export function mount(root, ctx) {
   const screen = root.querySelector('.nps');
   const gear = root.querySelector('.n-gear');
   const hint = root.querySelector('#nps-hint');
+  const miss = root.querySelector('#nps-miss');
   const slowBtn = root.querySelector('#nps-slow');
   const say = root.querySelector('#nps-say');
   let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let trans = false; let tok = 0; let dead = false; let hold = () => {}; let step = () => {};
@@ -71,7 +73,7 @@ export function mount(root, ctx) {
   const show = () => {
     judged = false; slowUsed = false; plays = 0;
     setNProgress(root.querySelector('#nps-progress'), idx + 1, ITEMS.length);
-    hint.textContent = hintOf(it());
+    hint.textContent = hintOf(it()); hideMiss(miss);
     box().outerHTML = answers(it());
     mark();
   };
@@ -117,13 +119,14 @@ export function mount(root, ctx) {
     });
     tiles().forEach((x) => { x.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');
-    if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === cur.answer), 'reveal');
+    if (!ok) { markAnswer(tiles().find((x) => x.dataset.answer === cur.answer), 'reveal'); showMiss(miss, cur.answer, picked); }
     haptic(ok ? 'ok' : 'err');
     say.textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${cur.answer}. 다음 문제 단추를 누르면 넘어가요`;
     hold = afterAnswer({ ok, host: root.querySelector('.n-choose'), next });
   };
   const onClick = (e) => {
     if (e.target.closest('#nps-slow')) { playSlow(); return; }
+    if (e.target.closest('[data-miss-again]')) { play(); return; } // 틀린 뒤 '다시 보기': 이 문장 얼굴을 처음부터 한 번 더
     if (e.target.closest('[data-n-play]')) { if (face.isPlaying()) plays += 1; return; } // 다시 보기(재생은 bindFace 가 한다)
     judge(e.target.closest('.n-answer'));
   };
