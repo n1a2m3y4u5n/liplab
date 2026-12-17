@@ -61,13 +61,13 @@ ok('화면: 기록 없음이면 소리 20칸 모두 아직, ㅅ 을 고르고 �
   const html = render({ query: new URLSearchParams('state=empty') });
   assert.equal((html.match(/class="sm-cell is-todo/g) || []).length, 20);
   assert.match(html, /data-j="ㅅ" aria-pressed="true"/);
-  assert.match(html, /아직 기록이 없어요/); assert.match(html, /아직 <span class="n-num">20<\/span>/);
+  assert.match(html, /아직 기록이 없어요/); assert.match(html, /href="#\/practice\/listen"[^>]*>.*이 소리 연습/s); assert.match(html, /아직 <span class="n-num">20<\/span>/);
 });
 
 ok('화면: 입 모양은 입 모양 여섯 묶음, 말하기 범례는 말해 봤어요·짚혔어요·아직', () => {
   const lips = render({ query: new URLSearchParams('state=empty&type=lips') });
   for (const g of ['다문 입', '둥근 입', '편 입', '벌린 입', '이가 보이는 입', '입 안에서 나는 소리']) assert.ok(lips.includes(`aria-label="${g}"`), g);
   const sp = render({ query: new URLSearchParams('state=empty&type=speak') });
-  assert.match(sp, /말해 봤어요 <span/); assert.match(sp, /짚혔어요 <span/);
+  assert.match(sp, /말해 봤어요 <span/); assert.match(sp, /#\/practice\/speak/); assert.match(lips, /#\/practice\/lipread/); assert.match(sp, /짚혔어요 <span/);
 });
 console.log('\n모두 통과');

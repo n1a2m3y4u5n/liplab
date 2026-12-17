@@ -91,6 +91,8 @@
 .sm-dots > i.is-ok { background: var(--n-blue); box-shadow: none; color: var(--n-ink-on); }
 .sm-dots > i.is-none { box-shadow: inset 0 0 0 1.5px var(--n-edge); }
 .sm-dots .n-ico { width: 15px; height: 15px; }
+.sm-detail__go { min-width: 0; }
+.sm-detail__go .n-btn { width: 100%; }
 
 /* 폰: 아래에서 올라오는 창(가장자리에 붙고 위만 둥글게). 제목은 읽기 프로그램용으로만 */
 .n-over.is-panel.sm-sheet { padding: 0; }
@@ -122,16 +124,17 @@
   .sm-groups.is-lips .sm-group__name { font-size: calc(17px * var(--n-ts)); white-space: nowrap; }
   .sm-group__mouth { display: block; width: 80px; max-width: 100%; height: 64px; margin-bottom: 20px; }
   .sm-panel { display: block; }
-  .sm-detail { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "top sound" "stats stats"; align-items: center; padding: 36px 32px; }
+  .sm-detail { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "top sound" "stats stats" "go go"; align-items: center; padding: 36px 32px; }
   .sm-detail__top { grid-area: top; justify-content: flex-start; }
   .sm-detail__sound { grid-area: sound; }
   .sm-detail__stats { grid-area: stats; }
+  .sm-detail__go { grid-area: go; justify-self: end; width: 280px; max-width: 100%; }
   .sm-play { background: var(--n-screen); color: var(--n-ink); }
   .sm-detail__j { font-size: calc(64px * var(--n-ts)); }
 }
 @media (min-width: 1024px) {
   .sm-cell { min-height: 104px; }
-  .sm-detail { grid-template-columns: auto minmax(0, 1fr) minmax(0, 340px); grid-template-areas: "top sound stats"; padding: 36px 44px; gap: 24px 48px; }
+  .sm-detail { grid-template-columns: auto minmax(0, 1fr) minmax(0, 340px); grid-template-areas: "top sound stats" "go go go"; padding: 36px 44px; gap: 24px 48px; }
 }
 /* 글자를 크게 하면(150·200%) 묶음을 위아래로 쌓고, 칸은 다섯 줄로 */
 html[data-text-scale="150"] .sm-groups, html[data-text-scale="200"] .sm-groups { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
@@ -143,7 +146,7 @@ html[data-text-scale="150"] .sm-groups.is-lips .sm-group__mini, html[data-text-s
 html[data-text-scale="150"] .sm-groups.is-lips .sm-group__name, html[data-text-scale="200"] .sm-groups.is-lips .sm-group__name { flex-direction: row; align-items: center; white-space: normal; }
 html[data-text-scale="150"] .sm-top, html[data-text-scale="200"] .sm-top { flex-direction: column; align-items: stretch; }
 html[data-text-scale="150"] .sm-modes, html[data-text-scale="200"] .sm-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-html[data-text-scale="150"] .sm-detail, html[data-text-scale="200"] .sm-detail { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "sound" "stats"; }
+html[data-text-scale="150"] .sm-detail, html[data-text-scale="200"] .sm-detail { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "sound" "stats" "go"; }
 html[data-text-scale="200"] .sm-cell { min-height: 72px; }
 @media (prefers-reduced-motion: reduce) {
   .sm-detail.is-in { animation: none; }

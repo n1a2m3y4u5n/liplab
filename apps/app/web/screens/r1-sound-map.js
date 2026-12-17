@@ -8,7 +8,7 @@
 //  - 입 모양: 같은 문턱을 독화 기록에만 쓴다
 //  - 말하기: 그 소리가 든 최근 10문장 중 채점기가 그 소리를 짚은(tok) 적이 있으면 '짚혔어요', 없으면 '말해 봤어요', 말한 적 없으면 '아직'
 // 주소: ?type=listen|lips|speak · ?j=ㅅ(고른 소리) · ?state=empty(기록 없음 보기)
-import { nHead, nIcon, nSoundWave, openPanel, at, esc } from '../nd.js';
+import { nHead, nIcon, nButton, nSoundWave, openPanel, at, esc } from '../nd.js';
 import { PHONEMES } from '../data.js';
 import { applyLearning } from '../learn-store.js';
 import { say, stop as stopSay } from '../tts-play.js';
@@ -37,6 +37,8 @@ const STATE_WORD = {
   speak: { familiar: '말해 봤어요', practicing: '짚혔어요', todo: '아직' },
 };
 const LAST = 10;
+/** 판 맨 아래 '이 소리 연습'이 가는 곳(옛 소리 지도의 '줄 누르면 연습' 규칙 그대로) */
+const GO = { listen: '#/practice/listen', lips: '#/practice/lipread', speak: '#/practice/speak' };
 
 /* ───────── 소리 모양 ───────── */
 const VOWELS = new Set(['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ']);
@@ -196,6 +198,7 @@ function detailHtml(mode, j, v, empty, { sheet = false } = {}) {
     <button type="button" class="sm-play"${at({ 'data-play': sylOf(j), 'aria-label': `${j} 소리 듣기` })}>${nIcon('start', { cls: 'sm-play__go' })}${nIcon('stop', { cls: 'sm-play__stop' })}</button></div>
     <div class="sm-detail__sound">${d.look}</div>
     <div class="sm-detail__stats"><p class="sm-detail__title">${esc(d.title)}</p>${dotsHtml(d.dots)}<p class="sm-detail__line">${esc(d.line)}</p></div>
+    <div class="sm-detail__go">${nButton({ label: '이 소리 연습', kind: 'main', href: GO[mode], block: true })}</div>
   </div>`;
 }
 
