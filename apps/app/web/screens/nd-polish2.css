@@ -23,3 +23,32 @@
 
 /* 손님 응대 판 끝: 놓친 손님은 흰 사람 + 테두리(0명 판도 위 판이 비지 않게) */
 .npl-order-done .npl-people > span:not(.is-on) { color: var(--n-screen); filter: drop-shadow(1.5px 0 0 var(--n-edge)) drop-shadow(-1.5px 0 0 var(--n-edge)) drop-shadow(0 1.5px 0 var(--n-edge)) drop-shadow(0 -1.5px 0 var(--n-edge)); }
+
+/* 두 열 판 끝(MERGE-result4 추가 지시): 오른쪽 열에 남는 높이는 빈 띠 대신 위 카드(헷갈린 짝·틀린 문항·분석 카드)가 늘어나 채운다.
+   카드 안 내용은 위 정렬, '어땠어요'는 카드 바로 아래, 단추는 열 아래 고정. 듣기·독화·말하기(p8)·놀이·대화 같은 규칙 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .n-done .n-choose { display: flex; flex-direction: column; }
+  .n-done .n-done__side { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .n-done .n-done__side > :is(.nr-card, .rr-card),
+  .n-done .n-done__side:not(:has(> .nr-card, > .rr-card)) > h2:first-of-type + * { flex: 1 0 auto; justify-content: flex-start; align-content: flex-start; }
+  .n-done .n-done__acts { margin-top: 0; }
+}
+
+/* 상황 대화 판 끝 PC 왼쪽 판: 파형 줄이 남은 높이를 나눠 채운다(주고받은 줄이 적으면 왼쪽 아래 절반이 비던 것). 아래 여백은 다른 판과 같은 56px */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nk-done .n-stage { display: flex; flex-direction: column; }
+  .nk-done .n-done__sum { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 32px; }
+  .nk-done .nk-saids { flex: 1 1 auto; max-height: none; min-height: 0; }
+  .nk-done .nk-saids__row { flex: 1 1 0; min-height: 44px; max-height: 240px; align-items: stretch; }
+  .nk-done .nk-saids:not(:has(> .nk-saids__row:nth-of-type(4))) { justify-content: center; }
+}
+
+/* 말하기 직후 낮은 PC(1024×768 등, 높이 800 이하): '기계 생성 음성' 줄까지 들어가면 '다시 말하기'가 화면 아래로 밀리던 것(FIXB 남은 것).
+   오른쪽 판 위 여백·카드 안쪽 여백·카드 사이를 조금씩 줄여 두 단추가 첫 화면 안에 */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 800px) {
+  .nspk.is-after .n-choose { padding-top: 24px; }
+  .nspk.is-after .nspk-c { gap: 8px; padding: 12px 16px 14px; }
+  .nspk.is-after .nspk-chip { min-height: 44px; }
+  .nspk.is-after .nspk-sent { min-height: 52px; }
+  .nspk.is-after .nspk-tts { margin-top: -2px; }
+}

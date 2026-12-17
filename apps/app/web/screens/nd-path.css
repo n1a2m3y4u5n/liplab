@@ -21,7 +21,7 @@
 .npa-body { display: flex; flex-direction: column; }
 .npa-tile { position: relative; padding: 16px; text-decoration: none; }
 .npa-tile .npl-cell__pic > svg.np-art { max-width: none; max-height: none; }
-.npa-tile.is-now { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue), 0 3px 0 var(--np-edge, #C9DCFF); }
+/* 지금 칸 흰 바탕·파란 테두리는 뺌(사장님 결정 12-17): 모든 타일 같은 연파랑 */
 .npa-tile.is-soon { background: var(--np-soon, #E4E7EC); box-shadow: none; }
 .npa-tile.is-soon .npl-cell__pic, .npa-tile.is-na .npl-cell__pic { opacity: 0.35; filter: grayscale(1); }
 .npa-tile.is-na { background: transparent; box-shadow: none; border: 1.5px dashed var(--n-dash); }

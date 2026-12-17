@@ -137,7 +137,7 @@ function rankRow(state) {
   const act = ready ? '한 판 하기' : '전체 순위';
   const said = `${sample ? '예시 순위. 아직 함께 겨룬 사람이 없어요. ' : ''}이번 주 ${league}. ${list.filter((r) => !r.blank).map((r) => `${r.rank ? `${r.rank}위` : ''} ${r.name} ${r.score ?? ''}`).join(', ')}. ${act}`;
   return `<a class="nt-board${sample ? ' is-sample' : ''}" data-kind="${b.kind}" href="${href}" aria-label="${esc(said)}">`
-    + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(league)}${sample ? '<span class="nt-board__eg">예시</span>' : ''}</span><span class="nt-board__all n-t-sub-b">${act}${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
+    + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b"><span class="nt-board__lname">이번 주 ${esc(league)}</span>${sample ? '<span class="nt-board__eg">예시</span>' : ''}</span><span class="nt-board__all n-t-sub-b">${act}${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
     + `<span class="nt-board__rows" aria-hidden="true">${list.map(line).join('')}</span></a>`;
 }
 /* TODAY3 리그 한 줄(폰·한 열): '새싹 리그 · 나 N위 · 1위 OO 42개 ›'. 누르면 위 순위판(rankRow)이 아래 시트로 펼쳐진다.
@@ -241,8 +241,9 @@ function weekHtml(state) {
 function body(state) {
   return `<div class="n-page nt-page nt2" data-state="${state}">
     <div class="nt-top">
-      ${nHead({ title: '오늘', me: true }).replace('class="n-head__me"', `class="n-head__me${hasAnswer() ? ' has-answer' : ''}"`).replace('aria-label="프로필">', `aria-label="프로필">${hasAnswer() ? ACCT_DOT : ''}`)}
-      ${state === 'offline' ? `<div class="nt-notice" role="status">${nIcon('alert')}<span>인터넷이 끊겼어요</span><button type="button" id="nt-retry">다시 연결</button></div>` : ''}
+      ${nHead({ title: '오늘', me: true }).replace('class="n-head__me"', `class="n-head__me${hasAnswer() ? ' has-answer' : ''}"`).replace('aria-label="프로필">', `aria-label="프로필">${hasAnswer() ? ACCT_DOT : ''}`)
+        // 인터넷 끊김: 코치 카드 위 띠 대신 제목 줄 오른쪽 칩(POLISH2: 띠 때문에 390 에서 56px 넘쳐 한 화면이 깨지던 것). 누르면 다시 연결
+        .replace('</h1>', `</h1>${state === 'offline' ? `<button type="button" class="nt-offchip" id="nt-retry" aria-label="인터넷이 끊겼어요. 다시 연결">${nIcon('alert')}<span>오프라인</span></button><span class="sr-only" role="status">인터넷이 끊겼어요</span>` : ''}`)}
     </div>
     <div class="nt2-cols">
       <div class="nt2-col nt2-col--a">

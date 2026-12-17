@@ -207,3 +207,13 @@ html.nt-sheet-on { overflow: hidden; }
   .nrev-wrap.has-hear > .nrev-main { grid-column: 2; grid-row: 2; }
   .nrev-hear__word { font-size: calc(40px * var(--n-ts)); }
 }
+
+/* POLISH2(사장님 지적 12-17): 두 열(PC)에서는 왼쪽 메뉴(보기·유형·정렬·옮기기)는 제자리, 오른쪽 목록만 스크롤.
+   왼쪽이 화면보다 길면(1024×768) 왼쪽도 자기 칸 안에서만 스크롤. 글자 150·200%·폰은 예전처럼 한꺼번에 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nrev > .nrev-wrap:has(> .nrev-ctrl) { overflow: hidden; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nrev > .nrev-wrap.has-hear:has(> .nrev-ctrl) { grid-template-rows: auto minmax(0, 1fr); }
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nrev > .nrev-wrap:has(> .nrev-ctrl) > .nrev-ctrl,
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nrev > .nrev-wrap:has(> .nrev-ctrl) > .nrev-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px; padding: 4px; }
+  html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nrev > .nrev-wrap:has(> .nrev-ctrl) > .nrev-main { padding-bottom: 24px; }
+}
