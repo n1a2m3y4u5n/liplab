@@ -339,7 +339,7 @@ export function mount(root, ctx) {
       return;
     }
     let entry = speakLog.find((x) => x.text === text);
-    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; delete entry.re; delete entry.note; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
+    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; delete entry.re; delete entry.note; delete entry.tok; delete entry.alt; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
     const avgLevel = levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : null;
     // 목소리 카드(speak-voice.js): 크기는 지금, 높낮이·빠르기는 녹음을 풀어 본 뒤에 채운다
     const mine = { entry, ms: got.durationMs, result: { kind: 'checking' }, logged: false, samples: null, view: null, voice: { loud: loudBar(avgLevel) } };
@@ -360,7 +360,7 @@ export function mount(root, ctx) {
       const shownView = view && markRecheck(res) ? view : null;
       const note = shownView ? '' : (noMarkLine(res) || res.text || '');
       mine.view = shownView;
-      if (take === mine || entry.url === got.url) { entry.re = shownView ? shownView.line : ''; entry.note = note; }
+      if (take === mine || entry.url === got.url) { entry.re = shownView ? shownView.line : ''; entry.note = note; entry.tok = shownView ? res.recheck[0].token : ''; entry.alt = shownView && typeof res.recheck[0].alt === 'string' ? res.recheck[0].alt : ''; } // tok·alt: 판 끝 계열 카드(RESULT3)
       $('#nspk-glyphs').innerHTML = glyphsHTML(text, shownView ? res.recheck[0].syllable : -1);
       $('#nspk-glyphs').classList.add('is-still'); // 글자 칸은 처음 한 번만 뒤집히듯 등장, 짚은 글자는 빨강 번짐만
       if (res.level) { mine.voice.loud = loudBar(avgLevel, res.level); }

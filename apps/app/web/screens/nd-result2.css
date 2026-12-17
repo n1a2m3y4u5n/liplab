@@ -129,3 +129,52 @@
   html:not([data-reduce-motion="true"]) .nspk.is-after .nspk-glyphs:not(.is-still) .nspk-glyph { animation: nr-flip 320ms var(--mo-ease-out, ease-out) both; animation-delay: calc(var(--k, 0) * 30ms); }
   html:not([data-reduce-motion="true"]) .nspk.is-after .nspk-glyph.is-re::after { animation: nr-bloom 400ms var(--mo-ease-out, ease-out) 120ms both; }
 }
+
+/* ───────── 소리 계열별(RESULT3 12-17, 피그마 '12 AI 코치·분석 안' 35:2·35:91) ─────────
+   '어떤 소리가 어려웠나' 카드: 흰 바탕 + 윤곽 + 아래 3px. 줄마다 이름·자모 | 막대 | 맞힘/전체. 약한 계열(최대 2개)은 빨강(#FC4C5C).
+   같은 카드가 두 곳에 있다: PC 가로는 왼쪽 판 막대 아래(--stage), 그 밖에는 위 판 바로 아래(--side) */
+.nr-cls { display: flex; flex-direction: column; gap: 14px; padding: 18px 18px 21px; border-radius: var(--n-r-card); background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line), inset 0 -3px 0 var(--n-card-edge), 0 6px 14px rgba(0, 0, 0, 0.06); }
+.nr-cls > h2 { margin: 0; font-size: var(--n-fs-body); line-height: 1.4; }
+.nr-cls__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.nr-cls__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name n" "bar bar"; align-items: center; column-gap: 12px; row-gap: 8px; }
+.nr-cls__name { grid-area: name; min-width: 0; overflow-wrap: anywhere; color: var(--n-ink); }
+.nr-cls__jamo { margin-left: 4px; color: var(--n-blue); font-weight: 800; white-space: nowrap; }
+.nr-cls__bar { grid-area: bar; position: relative; height: 10px; border-radius: var(--n-r-full); background: var(--n-line); overflow: hidden; }
+.nr-cls__bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: var(--n-r-full); background: var(--n-blue); }
+.nr-cls__n { grid-area: n; text-align: right; white-space: nowrap; color: var(--n-ink); }
+.nr-cls__n > b { display: inline-block; font-weight: inherit; }
+.nr-cls__row.is-weak .nr-cls__jamo, .nr-cls__row.is-weak .nr-cls__n { color: var(--n-point); }
+.nr-cls__row.is-weak .nr-cls__bar > i { background: var(--n-point); }
+.nr-cls__tip { margin: 2px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--n-card); color: var(--n-ink); word-break: keep-all; overflow-wrap: break-word; }
+.nr-cls--stage { display: none; }
+.nr-cls--side + * { margin-top: 16px; }
+.nfin-list__h { margin: 0; }
+.nfin-list__h + .nfin-list { margin-top: 8px; }
+.has-cls .n-done__side { display: flex; flex-direction: column; }
+@media (max-width: 599.98px) {
+  .has-cls .n-bars { height: 36px; gap: 4px; }
+  .has-cls .n-done__acts { flex-direction: column; } /* 주 단추(약한 계열 연습)를 위에, 폭 가득 */
+  .nr-cls { padding: 16px 16px 19px; gap: 12px; }
+}
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
+  .has-cls .n-bars { height: 96px; }
+}
+/* PC 가로: 왼쪽 판에 카드. 막대는 남는 높이를 먹어 왼쪽 아래 빈자리를 없앤다(최대 220px) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nr-cls--stage { display: flex; }
+  .nr-cls--side { display: none; }
+  .nr-cls--side + * { margin-top: 0; }
+  .has-cls .n-done__sum { justify-content: flex-start; gap: 20px; padding-top: 24px; }
+  .has-cls .n-done__big strong { font-size: calc(var(--n-fs-practice) * 1.35); }
+  /* 막대가 남는 높이를 먹어 카드 아래 빈자리를 없앤다(계열 줄이 적은 판에서도). 아주 큰 화면에서는 360px 까지만 */
+  .has-cls .n-bars { flex: 1 1 48px; height: auto; min-height: 48px; max-height: 360px; }
+  .has-cls .nr-cls--stage { flex: none; }
+  .nr-cls__row { grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 4.2em; grid-template-areas: "name bar n"; }
+  .nr-cls { padding: 20px 22px 23px; }
+}
+/* 모션: 계열 막대 0→값 차오름(RESULT2 막대와 같은 scaleX 400ms, 줄마다 60ms), 약한 계열 숫자 한 번 강조(막대가 찬 뒤 320ms) */
+@keyframes nr-cls-pop { 0% { transform: none; } 45% { transform: scale(1.22); } 100% { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion="true"]) .nr-cls__bar > i { transform-origin: 0 50%; animation: nr-grow-x 400ms var(--mo-ease-out, ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  html:not([data-reduce-motion="true"]) .nr-cls__row.is-weak .nr-cls__n > b { animation: nr-cls-pop 320ms var(--mo-ease-out, ease-out) both; animation-delay: calc(420ms + var(--i, 0) * 60ms); }
+}
