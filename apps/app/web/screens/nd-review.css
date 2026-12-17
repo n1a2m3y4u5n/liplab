@@ -217,3 +217,16 @@ html.nt-sheet-on { overflow: hidden; }
   html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nrev > .nrev-wrap:has(> .nrev-ctrl) > .nrev-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px; padding: 4px; }
   html:not([data-text-scale="150"]):not([data-text-scale="200"]) .nrev > .nrev-wrap:has(> .nrev-ctrl) > .nrev-main { padding-bottom: 24px; }
 }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  /* 칸 높이가 정해져 스크롤되면 안쪽 묶음이 줄어들어 겹치지 않게 */
+  .nrev > .nrev-wrap > .nrev-ctrl > *, .nrev > .nrev-wrap > .nrev-main > * { flex-shrink: 0; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  /* 세로로 쌓는 묶음에서 묶음 이름이 'flex-basis 100%' 때문에 판 높이만큼 늘어나 칩과 겹치던 것 */
+  .nrev-ctrl .nrev-group:not([aria-label="정렬"]) > .nrev-group__t { flex: none; }
+}
+/* 듣기 판이 위에 있는 두 열(1024~1365): 오른쪽 열이 좁아 줄 글자가 58px 로 눌려 한 단어씩 꺾이던 것 → 단추를 글자 아래로 */
+@media (min-width: 1024px) and (max-width: 1365.98px) and (orientation: landscape) {
+  .nrev-wrap.has-hear .nrev-row:not(:has(.nrev-row__check)) { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .nrev-wrap.has-hear .nrev-row__acts { flex-wrap: wrap; }
+}

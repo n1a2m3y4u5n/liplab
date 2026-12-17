@@ -52,3 +52,11 @@
   .nspk.is-after .nspk-sent { min-height: 52px; }
   .nspk.is-after .nspk-tts { margin-top: -2px; }
 }
+/* 고름 칩은 한 줄(좁은 두 열 1024 에서 '냉장고 / 고름'으로 꺾이던 것) */
+.nw-pick { white-space: nowrap; flex: none; }
+/* 낱말 칸은 칩 폭만큼 확보, 좁은 두 열(1024~1279)에서는 '카드에 담기' 최소 폭을 풀어 자리를 나눔 */
+.np2-word__t.has-pick, .npl-word__txt.has-pick { flex: 1 1 auto; min-width: min-content; }
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+  .np2-word .np2-save { min-width: 0; padding-inline: 12px; }
+  .np2-word { gap: 8px; }
+}
