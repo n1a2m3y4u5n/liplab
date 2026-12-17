@@ -113,6 +113,39 @@ html:is([data-text-scale], [data-big-text]) .np-pair__set { flex-wrap: wrap; whi
 .np-pair__soon { font-weight: 500; }
 .lq-tag { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
 
+/* ---------- 듣기 힌트 흐름(LISTENHINT): ① 소리만 ② 입 모양 힌트 ③ 소리만 다시 ---------- */
+.lq-steps { display: flex; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.lq-steps[hidden] { display: none; }
+.lq-step { flex: 1 1 0; min-width: 0; height: 36px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 2px; border-radius: 16px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF; color: var(--n-ink-sub); font-size: calc(14px * var(--n-ts)); font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+.lq-step > span { overflow: hidden; text-overflow: ellipsis; }
+.lq-step.is-now { background: var(--n-blue); color: var(--n-ink-on); box-shadow: inset 0 -3px 0 var(--n-raise-blue-edge); }
+.lq-step.is-done { background: var(--n-blue-soft); color: var(--n-blue-press); box-shadow: none; }
+.lq-step__ok { display: none; flex: 0 0 auto; width: 18px; height: 18px; }
+.lq-step.is-done .lq-step__ok { display: block; }
+@media (min-width: 600px) { .lq-steps { gap: 10px; margin-top: 20px; } .lq-step { height: 40px; font-size: calc(16px * var(--n-ts)); } }
+html:is([data-text-scale], [data-big-text]) .lq-step { height: auto; min-height: 36px; padding: 6px; white-space: normal; text-align: center; }
+html:is([data-text-scale], [data-big-text]) .lq-step > span { overflow: visible; }
+/* ② 얼굴: 소리 물결 자리에 그대로. 재생 줄은 그림처럼 단추 · 이름 · '느리게' */
+.lq-face .n-facebox { border-radius: 16px; }
+.lq-face__row { display: flex; align-items: center; gap: 14px; }
+.lq-face__name { color: var(--n-ink); min-width: 0; }
+.lq-slow { margin-left: auto; flex: 0 0 auto; height: 40px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF, inset 0 -3px 0 #C9DCFF; color: var(--n-blue); font-weight: 700; cursor: pointer; }
+.lq-slow:active { box-shadow: inset 0 0 0 1.5px #C9DCFF; transform: translateY(1px); }
+/* 얼굴을 못 띄우면 빈 얼굴 그림·빈 판 대신 짧은 안내 칸 하나(빈자리 없이) */
+.lq-face.is-noface { flex: 0 0 auto; }
+.lq-face.is-noface .n-facebox { flex: 0 0 auto; min-height: 88px; background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF; }
+.lq-face.is-noface .n-face, .lq-face.is-noface .n-facebox__cv { display: none; }
+.lq-face.is-noface .n-facebox__fail { top: 50%; transform: translateY(-50%); color: var(--n-ink); font-weight: 700; }
+/* ②에서 앞서 틀린 보기: 흐리게(다시 고를 수는 있다) */
+.lq .n-answer.is-dim:not(.is-wrong) { opacity: 0.45; }
+/* 고른 뒤 안내 한 줄 + 주 단추 */
+.lq-act { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.lq-act[hidden] { display: none; }
+.lq-note { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--n-card); color: var(--n-blue-press); }
+.lq-act[data-tone='wrong'] .lq-note { background: color-mix(in srgb, var(--n-point) 9%, var(--n-screen)); color: color-mix(in srgb, var(--n-point) 72%, var(--n-ink)); }
+.lq-act[data-tone='right'] .lq-note { background: color-mix(in srgb, var(--n-right-bg) 60%, var(--n-screen)); color: color-mix(in srgb, var(--n-right) 70%, var(--n-ink)); }
+@media (min-width: 600px) { .lq-act { margin-top: 20px; gap: 16px; } }
+
 /* ---------- 한 화면 맞추기: 태블릿·PC·폰 가로만(폰 세로는 내려서 본다). 글자 200%는 글자가 먼저라 넘치면 스크롤 ---------- */
 @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
   .np-menu { min-height: 100dvh; }

@@ -161,7 +161,7 @@ export function beginSession(kind) {
 }
 
 /** 한 문제(또는 한 문장)를 풀었을 때 부른다. ok: 맞음/해냄, chosen: 고른 답(틀렸을 때 헷갈림 짝 계산) */
-export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {}, where = '', step = '', shown = '', answer = '', heard = '', turns = null }) {
+export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {}, where = '', step = '', shown = '', answer = '', heard = '', turns = null, trace = false }) {
   const s = load();
   migrateReview();
   if (!cur || cur.kind !== kind) beginSession(kind);
@@ -178,6 +178,7 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
   let work = null;
   try { work = usage.question({ kind, item, ok, ms, hinted: hinted || !!extra?.hint, speed: extra?.speed, pid: extra?.pid, options: options?.length, pair: ev.pair, band: extra?.band, slow: !!(extra?.speed && extra.speed < 1) }); } catch { /* 사용 기록이 안 돼도 연습은 계속 */ }
   const rec = makeAttempt({ kind, item, chosen, ok, ms, options, hinted: hinted || !!extra?.hint, extra, where, step, shown, answer, heard, turns, t: now, sid: cur?.sid, work });
+  if (trace) { rec.firstTry = !!ok; rec.hintUsed = false; } // 듣기 '소리만 → 입 모양 힌트 → 소리만 다시'(p1-listen.js): 첫 시도 결과. 힌트·재시험은 아래 두 함수가 채운다
   (s.attempts || (s.attempts = [])).push(rec);
   cur.n += 1;
   if (ok) cur.ok += 1;
@@ -195,6 +196,39 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
   // 복습 목록(review-store.js): 같은 문항 기록(attempt record v1)으로 틀린 것을 모으고, 다시 맞히면 '맞힌 것'으로 옮긴다
   try { reviewStore().record(rec); } catch { /* 복습 목록이 안 돼도 연습은 계속 */ }
   applyLearning();
+  return { t: now, id: rec.id };
+}
+
+/* ───────── 듣기 힌트·재시험(p1-listen.js) ─────────
+   ① 소리만으로 틀리면 ② 입 모양 힌트(3D 얼굴과 함께 듣기) → ③ 소리만 다시.
+   통과 계산(curriculum.js recordsOf)은 지금처럼 ① 첫 시도만 센다: 재시험 이벤트는 retest:true 라 거기서 빠지고,
+   학습자 모델(learner.js)은 0.5 무게로, 서버(practice-log)는 retest 시도로 받는다(서버 기준: 재시험은 통과의 보조 조건).
+   ② 힌트 단계에서 고른 답은 소리만이 아니라서 맞음·틀림 어디에도 세지 않는다. */
+const findAttempt = (s, ref) => (ref?.id ? (s.attempts || []).find((a) => a.id === ref.id) : null);
+/** ② 입 모양 힌트를 열었다. face: 3D 얼굴이 실제로 떴는지(못 띄우면 false) */
+export function logHintUsed(ref, { face = true } = {}) {
+  const s = load(); const a = findAttempt(s, ref);
+  if (!a) return false;
+  a.hintUsed = true; a.hinted = true;
+  if (!face) a.hintFace = false;
+  save();
+  return true;
+}
+/** ③ 소리만 다시의 결과. ref: 첫 시도 logAttempt 가 돌려준 값. ok: 소리만으로 맞힘 */
+export function logRetest(ref, { kind, item, chosen = '', ok, options = null, ms = 0, extra = {} }) {
+  const s = load();
+  const now = Date.now();
+  const a = findAttempt(s, ref);
+  if (a) { a.retest = !!ok; a.hintUsed = true; a.hinted = true; if (chosen) a.retestPicked = cut(chosen); }
+  const ev = { t: now, kind, item: String(item || '').slice(0, 60), ok: !!ok, retest: true, hint: 1, of: ref?.t || 0, ...extra };
+  if (options && options.length >= 2) ev.opts = options.slice(0, 4).map((o) => String(o).slice(0, 20));
+  ev.jamo = jamoOf(item).slice(0, 2);
+  if (!ok && chosen) { ev.pair = diffPair(item, chosen); ev.chosen = String(chosen).slice(0, 20); }
+  s.events.push(ev);
+  if (cur && cur.kind === kind && options && options.length >= 2) cur.trials.push({ at: now, answer: item, picked: chosen || item, options, correct: !!ok, ms, hinted: true, retest: true });
+  save();
+  applyLearning();
+  return ev;
 }
 
 /** 회차 마무리(완료 화면에서). 요약을 돌려준다. 이미 끝낸 회차면 같은 요약을 다시 돌려준다. */
@@ -347,7 +381,7 @@ async function syncPractice(item) {
         endedAt: Math.max(endedAt, valid[valid.length - 1].at),
         trials: valid.map((t, i) => ({
           at: t.at, contrast: `${t.answer}-${t.options.find((o) => o !== t.answer) || t.answer}`.slice(0, 40), options: t.options, answer: t.answer, picked: t.picked,
-          correct: t.correct, retest: false, hinted: !!t.hinted, ms: Math.min(Math.max(0, Math.round(t.ms || 0)), 600000), voice: 'synth',
+          correct: t.correct, retest: !!t.retest, hinted: !!t.hinted, ms: Math.min(Math.max(0, Math.round(t.ms || 0)), 600000), voice: 'synth',
         })),
       }],
     };
