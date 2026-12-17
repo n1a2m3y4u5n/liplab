@@ -3744,8 +3744,20 @@
     "type": "object"
    },
    "RecheckOut": {
-    "description": "'다시 들어 볼 소리' (decision 0030): one letter of the sentence to listen to once more. No score, no probability.\n``syllable`` counts the sentence's Hangul syllables from 0, ``token`` is the sound's position-tagged jamo (o:ㅂ = onset).",
+    "description": "'다시 들어 볼 소리' (decision 0030): one letter of the sentence to listen to once more. No score, no probability.\n``syllable`` counts the sentence's Hangul syllables from 0, ``token`` is the sound's position-tagged jamo (o:ㅂ = onset),\n``alt`` the same-kind sound that fit the recording better there (shown as 'ㅂ이 ㅁ처럼 들렸어요'; absent from older scorers).",
     "properties": {
+     "alt": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alt"
+     },
      "syllable": {
       "maximum": 200.0,
       "minimum": 0.0,
