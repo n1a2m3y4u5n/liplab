@@ -308,7 +308,11 @@ export function tipOf(res, mode = 'listen', trend = '') {
   const tail = trend ? ` ${trend}` : '';
   if (!w) {
     const best = res.rows.map((r) => r.name).slice(0, 2).join('·');
-    return mode === 'speak' ? `앱이 짚은 소리가 고르게 나뉘었어요.${tail}` : `${best}까지 고르게 잘 ${verb}.${tail}`;
+    if (mode === 'speak') return `앱이 짚은 소리가 고르게 나뉘었어요.${tail}`;
+    // 약한 계열이 없는 건 '모두 같은 비율'이라서일 수도 있다(0/4·0/2·0/2). 모든 계열이 85% 이상일 때만 칭찬하고,
+    // 아니면 고르게 어려웠다고 말한다(1/8 판에 '고르게 잘 봤어요'가 나오던 것, MERGE 12-17)
+    if (res.rows.every((r) => r.pct >= 85)) return `${best}까지 고르게 잘 ${verb}.${tail}`;
+    return `${best} 모두 비슷하게 어려웠어요. 한 번 더 하면 익숙해져요.${tail}`;
   }
   const clue = (CLUE[mode] || CLUE.listen)[w.id] || '';
   let ex = '';

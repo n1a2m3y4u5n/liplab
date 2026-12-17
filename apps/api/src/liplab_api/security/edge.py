@@ -37,6 +37,18 @@ SECURITY_HEADERS = [
 ]
 
 
+# 서버가 그리는 HTML 폼 화면(문의·계정 삭제·개발용 시험 로그인). 이 화면은 Referrer-Policy 가 no-referrer 이면 크롬이 폼 POST 에
+# `Origin: null` 을 보내 check_origin_if_present 가 403 CSRF_FAILED 로 막는다(Google Play 용 /account/delete 가 실제로 막혔음).
+# 이 경로의 응답만 same-origin 으로 낮춘다: 같은 출처로 보낼 때만 Referer·Origin 이 실리고 다른 사이트로는 아무것도 새지 않는다.
+# Origin 검사는 느슨하게 하지 않는다. 새 폼 화면을 만들면 여기에 경로를 더할 것.
+FORM_PAGE_PREFIXES = ("/account/", "/api/v1/auth/oauth/dev/")
+FORM_PAGE_PATHS = frozenset({"/contact"})
+
+
+def is_form_page(path: str) -> bool:
+    return path in FORM_PAGE_PATHS or path.startswith(FORM_PAGE_PREFIXES)
+
+
 class BodyTimeout(HTTPException):
     """408 ``REQUEST_TIMEOUT``: the body stalled (slowloris) or took too long overall (Settings.body_idle_s/body_total_s)."""
 
@@ -116,6 +128,8 @@ class EdgeMiddleware:
         if frame_self:
             csp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
 
+        form_page = is_form_page(scope["path"])
+
         def add_headers(message: Message) -> None:
             headers = list(message.get("headers", []))
             present = {k.lower() for k, _ in headers}
@@ -123,6 +137,8 @@ class EdgeMiddleware:
                 if k not in present:
                     if frame_self and k == b"x-frame-options":
                         v = b"SAMEORIGIN"
+                    if form_page and k == b"referrer-policy":
+                        v = b"same-origin"
                     headers.append((k, v))
             # 공개 HTML 화면(/terms·/privacy·/contact·/account/*): Cloudflare 가 분석 비컨·봇 검사 스크립트를 끼워 넣지 않게
             # no-transform 을 붙인다(끼워 넣은 스크립트는 CSP 에 막혀 콘솔 오류만 낸다. 앱 화면은 serve.py 가 같은 일을 함).

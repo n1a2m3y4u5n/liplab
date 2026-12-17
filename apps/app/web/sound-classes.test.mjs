@@ -121,3 +121,13 @@ assert.equal(pickPair(pairs, { id: 'asp', jamo: ['ㅋ'], wrong: [] }, { axis: MA
 assert.equal(pickPair(pairs, { id: 'diph', jamo: ['ㅘ'], wrong: [] }, { axis: MANNER }), null);
 assert.equal(jamoLabel(L.weak[0]), 'ㅜ·ㅠ');
 console.log('sound-classes ok');
+
+// 합친 뒤(MERGE 12-17): 모두 같은 비율이라 약한 계열이 없을 때, 낮은 판(0/4·0/2·0/2)에는 칭찬하지 않는다
+{
+  const tie = { rows: [{ id: 'a', name: '둥근 입 모음', pct: 0, n: 4, ok: 0 }, { id: 'b', name: '입술 닫는 소리', pct: 0, n: 2, ok: 0 }], weak: [] };
+  const line = tipOf(tie, 'lips');
+  assert.doesNotMatch(line, /잘 봤어요/); assert.match(line, /비슷하게 어려웠어요/);
+  const good = { rows: [{ id: 'a', name: '둥근 입 모음', pct: 100, n: 4, ok: 4 }, { id: 'b', name: '입술 닫는 소리', pct: 100, n: 2, ok: 2 }], weak: [] };
+  assert.match(tipOf(good, 'lips'), /고르게 잘 봤어요/);
+}
+console.log('sound-classes 칭찬 문턱 ok');

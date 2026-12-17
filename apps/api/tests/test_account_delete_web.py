@@ -106,3 +106,20 @@ def test_signup_sends_no_mail(h: Harness) -> None:
     assert h.client.post(API + "/auth/token/signup", json={"email": "app@example.com", "password": "pw-long-enough-123", "acceptTerms": True, "client": "android"}, headers={"Origin": "capacitor://localhost"}).status_code in (201, 422)
     assert sent == []
     assert h.client.post(API + "/auth/email/verify/request").status_code == 404
+
+
+def test_form_pages_send_same_origin_referrer_policy_so_chrome_posts_a_real_origin(h: Harness, user: User) -> None:
+    """Regression (Google Play 계정 삭제 화면): with ``Referrer-Policy: no-referrer`` Chrome sends ``Origin: null`` on a form
+    POST and check_origin_if_present refused it (403 CSRF_FAILED), so nobody could delete their account on the web. The form
+    pages now say same-origin; the Origin check itself stays strict (null / foreign origins are still refused)."""
+    page = _page(h, user)
+    assert page.headers["referrer-policy"] == "same-origin"
+    assert _page(h, None).headers["referrer-policy"] == "same-origin"
+    token = _token(page.text)
+    wrong = _page(h, user, "POST", f"token={token}&confirm=%EC%82%AD")  # error page re-renders the form
+    assert wrong.status_code == 422 and wrong.headers["referrer-policy"] == "same-origin"
+    assert h.client.get("/account/page.css").headers["referrer-policy"] == "same-origin"
+    assert h.client.get("/api/v1/health").headers["referrer-policy"] == "no-referrer"  # the JSON API keeps the strict one
+    null_origin = {"Content-Type": "application/x-www-form-urlencoded", "Origin": "null"}
+    assert _page(h, user, "POST", f"token={token}&confirm=%EC%82%AD%EC%A0%9C", null_origin).status_code == 403
+    assert h.sql("SELECT status FROM users") == [("active",)]
