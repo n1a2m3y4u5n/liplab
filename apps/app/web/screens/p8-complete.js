@@ -76,7 +76,7 @@ function result(want, from = '') {
   const live = cur && cur.n > 0 ? { kind: cur.kind, n: cur.n, ok: cur.ok, trials: firstTries(cur.trials), sid: cur.sid } : null;
   if (live && live.kind !== 'speak') cur.key = keyOf(live.trials, from); // 회차 기록에 같은 판 열쇠를 같이 남긴다(다음 판의 '지난번')
   // 말하기 정량 요약(SPEAKQ): 회차 기록에 같은 판 열쇠와 평균 점수를 남긴다(다음 판의 '지난번보다 +N점')
-  const q = live?.kind === 'speak' ? roundSummary(speakLog.map((x) => ({ text: x.text, score: typeof x.score === 'number' ? x.score : null, tok: x.tok || '', alt: x.alt || '', voice: x.voice || {} }))) : null;
+  const q = live?.kind === 'speak' ? roundSummary(speakLog.map((x) => ({ text: x.text, score: typeof x.score === 'number' ? x.score : null, tok: x.tok || '', alt: x.alt || '', hold: !!x.hold, voice: x.voice || {} }))) : null;
   if (q && speakRound.key) { cur.key = speakRound.key; if (q.avg != null) cur.avg = q.avg; }
   finishSession(want);
   if (live) {
@@ -241,16 +241,17 @@ function scoreBars(scores) {
 const qRow = (name, p, val, { weak = false, aria = '', i = 0 } = {}) => `<li class="nr-cls__row${weak ? ' is-weak' : ''}" style="--i:${i}"><span class="nr-cls__name n-t-body-b">${esc(name)}</span><span class="nr-cls__bar" role="img" aria-label="${esc(aria)}"><i style="--p:${p == null ? 0 : p.toFixed(3)}"></i></span><span class="nr-cls__n n-t-body-b n-num">${val}</span></li>`;
 function quantCard(q, where) {
   // 짚힌 소리: %는 빼고 횟수만(메인 검수 12-17 — 채점기가 문장마다 최대 1개만 짚어 %가 늘 90%대라 오해를 준다)
-  const hits = q.scored ? `<p class="nq-hits n-t-card n-num">${esc(hitsLine(q.hits))}</p>` : '<p class="n-t-body-b nq-none">점수가 나온 문장이 없어 셀 수 없어요</p>';
-  // 목소리 평균: 크기는 dB 값 대신 기준 범위와의 차이 말('알맞아요' · '기준보다 3dB 작아요')
+  // 짚힌 소리: 머리글 없이 한 줄(메인 운영 검수 — '짚힌 소리' 머리글 + '짚힌 소리 없어요' 가 겹쳐 보였다). %는 없음
+  const hits = q.scored ? `<p class="nq-hits n-t-card n-num">${esc(q.hits?.length ? `짚힌 소리 ${hitsLine(q.hits)}` : hitsLine(q.hits))}</p>` : '<p class="n-t-body-b nq-none">점수가 나온 문장이 없어 짚힌 소리를 셀 수 없어요</p>';
+  // 목소리 평균: 값 + 판정 말만(범위 안 문장 수 'N/4'는 뺌). 크기는 dB 대신 기준과의 차이 말. 범위 밖이면 글자·막대 모두 빨강(is-weak)
   const v = [
     ['크기', q.loud, q.loud && q.loud.word],
-    ['높낮이', q.pitch, q.pitch && `반음 ${q.pitch.value.toFixed(1)}`],
-    ['빠르기', q.pace, q.pace && `${q.pace.value.toFixed(1)}자/초`],
+    ['높낮이', q.pitch, q.pitch && `반음 ${q.pitch.value.toFixed(1)} · ${q.pitch.word}`],
+    ['빠르기', q.pace, q.pace && `${q.pace.value.toFixed(1)}자/초 · ${q.pace.word}`],
   ].map(([name, x, val], i) => (x
-    ? qRow(name, x.inside / x.n, `${esc(val)} · <b>${x.inside}</b>/${x.n}`, { i, aria: `${name} 평균 ${val}, ${x.n}문장 중 ${x.inside}문장이 알맞은 범위 안` })
+    ? qRow(name, x.fill, esc(val), { i, weak: x.key !== 'ok', aria: `${name} 평균 ${val}` })
     : qRow(name, null, '–', { i, aria: `${name} 잴 수 없었어요` }))).join('');
-  return `<section class="nr-cls nq-card nr-cls--${where}" aria-label="말하기 정량 분석"><h2 class="n-t-card">짚힌 소리</h2>${hits}<h2 class="n-t-card">목소리 평균 · 범위 안 문장</h2><ul class="nr-cls__rows">${v}</ul></section>`;
+  return `<section class="nr-cls nq-card nr-cls--${where}" aria-label="말하기 정량 분석">${hits}<h2 class="n-t-card">목소리 평균</h2><ul class="nr-cls__rows">${v}</ul></section>`;
 }
 function speakDone(r, rows, from, c) {
   const q = r.q;

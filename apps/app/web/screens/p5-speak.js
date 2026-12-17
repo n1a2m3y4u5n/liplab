@@ -324,6 +324,7 @@ export function mount(root, ctx) {
     if (t.voice?.loud) q.db = t.voice.loud.db;
     if (t.voice?.pitch) q.semi = t.voice.pitch.semi;
     if (t.voice?.pace) q.sps = t.voice.pace.sps;
+    if (t.result?.kind === 'abstain') q.hold = 1; // 보류(다른 문장·무음 등): 기록 탭 '문장 N개를 말했어요' 셈에서 뺀다
     logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: { ...(band ? { band } : {}), ...wx, ...q }, heard: typeof t.result?.heard === 'string' ? t.result.heard : '' });
   };
 
@@ -370,7 +371,7 @@ export function mount(root, ctx) {
       return;
     }
     let entry = speakLog.find((x) => x.text === text);
-    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; delete entry.re; delete entry.note; delete entry.tok; delete entry.alt; delete entry.voice; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
+    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; delete entry.re; delete entry.note; delete entry.tok; delete entry.alt; delete entry.voice; delete entry.hold; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
     // 목소리 카드(speak-quant.js): 크기 dB·높낮이 반음·빠르기 자/초는 녹음을 풀어 본 뒤에 채운다. 서버가 잰 dB 가 오면 그 값으로 바꾼다
     const mine = { entry, ms: got.durationMs, result: { kind: 'checking' }, logged: false, samples: null, view: null, voice: {}, localDb: null };
     entry.voice = mine.voice; // 판 끝 목소리 평균(SPEAKQ)
@@ -379,7 +380,7 @@ export function mount(root, ctx) {
     setAct('after', mine.result); tell('녹음을 마쳤어요');
     const put = (res) => {
       mine.result = res;
-      if (take === mine || entry.url === got.url) { if (res.band) entry.band = res.band; if (typeof res.score === 'number') entry.score = res.score; }
+      if (take === mine || entry.url === got.url) { if (res.band) entry.band = res.band; if (typeof res.score === 'number') entry.score = res.score; entry.hold = res.kind === 'abstain'; } // 보류 문장은 목소리 평균에서 뺀다
       if (gone) return;
       commit(mine);
       if (take === mine) said[idx] = { score: typeof res.score === 'number' ? res.score : null, band: BAND_LABEL[res.band] ? res.band : null };

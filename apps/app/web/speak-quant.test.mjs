@@ -99,7 +99,17 @@ assert.equal(sum.loud.value, -35); assert.equal(sum.loud.word, '알맞아요'); 
 assert.equal(sum.pitch.value, 4.5); assert.equal(sum.pitch.inside, 1);
 assert.equal(sum.pace.value, 6.5); assert.equal(sum.pace.inside, 1);
 assert.equal(sum.weak.tok, 'o:ㅊ');
-assert.equal(roundSummary([{ text: '가', score: null }]).avg, null); // 점수 없으면 평균도 없다
+assert.equal(roundSummary([{ text: '가', score: null }]).avg, null);
+/* 보류 문장은 목소리 평균에서 뺀다, 평균마다 판정 말(key·word) */
+const hs = roundSummary([
+  { text: '천천히', score: 84, tok: '', voice: { loud: loudQ(-12), pitch: pitchQ(6, 6), pace: paceQ(2, 2, 10) } },
+  { text: '천천히', score: null, tok: '', hold: true, voice: { loud: loudQ(-50), pitch: pitchQ(1, 6), pace: paceQ(4, 2, 10) } },
+]);
+assert.equal(hs.loud.n, 1); assert.equal(hs.loud.value, -12); assert.equal(hs.loud.key, 'loud'); assert.equal(hs.loud.word, '기준보다 10dB 커요');
+assert.equal(hs.pitch.key, 'ok'); assert.equal(hs.pitch.word, '알맞아요');
+assert.equal(hs.pace.key, 'ok');
+assert.equal(sum.pitch.word, '알맞아요'); // 배율 평균 (0.5+1)/2 = 0.75 → 범위 안
+assert.equal(roundSummary([{ text: '가', score: null, hold: true, voice: { loud: loudQ(-30) } }]).loud, null); // 보류뿐이면 잴 수 없음 // 점수 없으면 평균도 없다
 
 /* 지난번 대비: 같은 열쇠의 바로 전 회차 평균만 */
 const ss = [
