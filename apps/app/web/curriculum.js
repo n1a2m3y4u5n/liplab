@@ -505,7 +505,7 @@ export const cellOf = (id) => CELL_MAP.get(id) || null;
 /** 오늘 탭 추천·AI 코치용 칸 목록(정의만, 기록 없이). 해당 없음 칸은 빼고, 곧 열려요는 status 로 알린다 */
 export function catalog() {
   return CELLS6.filter((x) => x.status !== 'na').map((x) => ({
-    id: x.id, stage: x.n, stageName: x.row, col: x.c, colKey: x.col, name: `${x.mark} ${x.name}`, title: `${x.n}단계 ${x.row} · ${x.mark} ${x.name}`,
+    id: x.id, stage: x.n, stageName: x.row, col: x.c, colKey: x.col, name: `${x.name}`, title: `${x.n}단계 ${x.row} · ${x.name}`,
     status: x.status, line: x.line, kind: x.kind, href: x.status === 'open' ? cellHref(x, { events: [] }) : '',
   }));
 }
@@ -656,7 +656,7 @@ export function cellHref(cell, { pid = '', events } = {}) {
   return cell.href;
 }
 /** 시작 단추 글: "③ 소리만 듣기 시작" */
-export const cellLabel = (cell) => (cell?.status === 'open' ? `${cell.mark} ${cell.name} 시작` : cell?.status === 'soon' ? '곧 열려요' : '');
+export const cellLabel = (cell) => (cell?.status === 'open' ? `${cell.name} 시작` : cell?.status === 'soon' ? '곧 열려요' : '');
 
 /** 칸에서 나오는 말(칩 3개까지): 듣기는 짝의 낱말, 그 밖은 짧은 예 */
 const CELL_WORDS = { 's1.speak': ['아—', '높게·낮게', '짧게·길게'], 's2.lips': ['오·우', '우·유', '아·어'], 's3.lips': ['바·마', '바·파', '사·자'], 's2.speak': ['아', '이', '우'], 's3.speak': ['사자', '주사', '치마'], 's4.speak': ['엄마', '김치', '약국'], 's4.lips': ['사과', '시계', '우유'], 's5.lips': ['안녕하세요', '천천히 말해 주세요'], 's5.speak': ['물 주세요', '어디예요?'], 's6.listen-only': ['병원', '카페', '은행'], 's6.speak': ['내 상황', '내 차례'] };
@@ -741,7 +741,7 @@ export function todayPlan(state = {}) {
   let bad = worstPair(curRow, events, now); let badRow = curRow;
   if (!bad) { const any = worstPairAny(events, now, 7); if (any) { bad = any.pid; badRow = any.stage; } }
   // 3단계 ④는 틀린 짝이 있으면 그 짝 낱말 판으로(주소만, why 는 그대로)
-  const item = (x, why, pid = '') => ({ id: x.id, stage: x.n, col: x.c, title: `${x.n}단계 ${x.row} · ${x.mark} ${x.name}`, name: `${x.mark} ${x.name}`, href: cellHref(x, { pid: pid || (x.id === 's3.speak' && badRow === 3 ? bad : ''), events }), label: cellLabel(x), why, ...(pid ? { pid } : {}) });
+  const item = (x, why, pid = '') => ({ id: x.id, stage: x.n, col: x.c, title: `${x.n}단계 ${x.row} · ${x.name}`, name: `${x.name}`, href: cellHref(x, { pid: pid || (x.id === 's3.speak' && badRow === 3 ? bad : ''), events }), label: cellLabel(x), why, ...(pid ? { pid } : {}) });
   const out = []; const used = new Set();
   const push = (x, why, pid) => { if (!x || used.has(x.id) || x.status !== 'open' || out.length >= 3) return; used.add(x.id); out.push(item(x, why, pid)); };
   if (bad) push(map.cells.find((x) => x.n === badRow && x.c === 1), 'wrong', bad);
@@ -754,7 +754,7 @@ export function todayPlan(state = {}) {
 /* ───── 듣기 단계 화면(stage-*): 과 번호 · 틀린 것만 · 통과까지 ───── */
 /** 듣기 n단계의 과(소리 짝) 목록과 번호: [{ p, no:'3-1', label:'3-1 ㅂ·ㅍ' }] — 번호는 자료 순서 */
 export function listenLessons(n) {
-  return STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === n).map((p, i) => ({ p, no: `${n}-${i + 1}`, label: `${n}-${i + 1} ${p.set.slice(0, 3).join('·')}` }));
+  return STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === n).map((p, i) => ({ p, no: `${n}-${i + 1}`, label: p.set.slice(0, 3).join('·') }));
 }
 /**
  * 듣기 n단계 '틀린 것만' 문항: 최근 30일 그 단계에서 틀렸고 그 뒤로 다시 맞히지 않은 문항(③ 소리만 다시에서 맞힌 것도 맞힘으로 침)(짝 자료의 실제 문항만, 지어내지 않음).
@@ -778,7 +778,7 @@ export function wrongItems(n, { events = readEvents(), now = Date.now(), max = 8
 /** 칸 하나의 통과까지 한 줄(실제 규칙 RULE 숫자로). cell: mapOf 의 칸 */
 export function passLine(cell) {
   if (!cell || cell.status !== 'open') return '';
-  const head = `${cell.n}단계 ${cell.mark} ${cell.name}`;
+  const head = `${cell.n}단계 ${cell.name}`;
   if (cell.state === 'passed') { const ch = cell.name.slice(-1).charCodeAt(0) - 0xac00; return `${head}${ch >= 0 && ch < 11172 && ch % 28 ? '은' : '는'} 통과했어요`; } // 보기는·구별은
   const st = cell.stat; if (!st) return '';
   const unit = { 판: '판', 짝: '짝', 문장: '문장' }[cell.word] || '번';

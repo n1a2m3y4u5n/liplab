@@ -221,7 +221,7 @@ check('3·4단계 ④ 낱말 말하기: 판 수(3판)로 통과, 낱말 답(sk)�
   assert.equal(c3.stat.tries, 2); assert.notEqual(c3.state, 'passed'); assert.equal(c4.stat.tries, 1); assert.equal(c5.stat.ever, 0);
   const m2 = C.mapOf({ events: [], rounds: [r(6, 'L3-4', 0), r(6, 'L3-5', 1), r(6, 'L3-4', 2)], profile: {}, now: NOW, passes: {} });
   assert.equal(m2.cells.find((x) => x.id === 's3.speak').state, 'passed');
-  assert.equal(C.cellProgress(c3).enough, 3); assert.match(C.passLine(c3), /3단계 ④ 말해 보기 통과까지 1판 더 남았어요/);
+  assert.equal(C.cellProgress(c3).enough, 3); assert.match(C.passLine(c3), /3단계 말해 보기 통과까지 1판 더 남았어요/);
 });
 check('3단계 ④ 주소: 기본 ?w=3, 3단계 자음 짝을 주면 그 짝 판, 다른 단계 짝은 무시', () => {
   const c = C.cellOf('s3.speak');
@@ -331,9 +331,9 @@ check('통과까지 숫자: 문제 칸은 푼 문제·맞힌 비율·연습한 �
   assert.equal(p.acc, 78);
 });
 
-check('듣기 과 번호: 자료 순서대로 3-1, 3-2 …, 이름은 실제 짝', () => {
+check('듣기 과: 번호(no)는 자료 순서대로 3-1, 3-2 …(코드용), 화면 이름(label)은 번호 없이 실제 짝(PRACT4)', () => {
   const ls = C.listenLessons(3);
-  assert.ok(ls.length >= 2); assert.equal(ls[0].no, '3-1'); assert.match(ls[0].label, /^3-1 /);
+  assert.ok(ls.length >= 2); assert.equal(ls[0].no, '3-1'); assert.ok(!/\d-\d/.test(ls[0].label)); assert.equal(ls[0].label, ls[0].p.set.slice(0, 3).join('·'));
   for (const l of ls) assert.equal(C.stageOfUnit(l.p.unit), 3);
 });
 check('틀린 것만: 최근 틀렸고 그 뒤 다시 맞히지 않은 실제 문항만', () => {
@@ -363,9 +363,9 @@ check('틀린 것만: ③ 소리만 다시에서 맞힌 문항은 빠지고, 통
 });
 check('통과까지 한 줄은 지도 칸 기준·실제 규칙 숫자', () => {
   const m = M(ev('L3-4', 9, 1, { mix: true, days: 1 }));
-  assert.equal(C.passLine(m.cells.find((x) => x.id === 's3.listen-only')), '3단계 ③ 소리만 듣기 통과까지 3문제·1일 더 남았어요');
+  assert.equal(C.passLine(m.cells.find((x) => x.id === 's3.listen-only')), '3단계 소리만 듣기 통과까지 3문제·1일 더 남았어요');
   const m2 = M([], { passes: { 's3.distinguish': { t: NOW } } });
-  assert.equal(C.passLine(m2.cells.find((x) => x.id === 's3.distinguish')), '3단계 ① 소리 구별은 통과했어요');
+  assert.equal(C.passLine(m2.cells.find((x) => x.id === 's3.distinguish')), '3단계 소리 구별은 통과했어요');
 });
 
 if (failed) { console.log(`${failed}개 실패`); process.exit(1); }

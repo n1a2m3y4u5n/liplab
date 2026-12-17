@@ -51,7 +51,7 @@ export function cellChoices(cell, { rounds = readRounds() } = {}) {
     } else if (n === 2) list = [{ id: 'vowel', label: '모음 만들기', href: '#/practice/speak/vowel' }];
     else if (n === 3 || n === 4) {
       const s = n === 3 ? 6 : 7; const did = new Set(rounds.filter((r) => r.k === 'speak' && r.s === s).map((r) => r.x));
-      list = (BOARDS[n] || []).map((b) => ({ id: b.id, label: n === 3 ? `${b.no} ${b.set.join('·')}` : `${b.no} ${b.name}`, href: `#/practice/speak?w=${n}&${n === 3 ? 'pair' : 'b'}=${b.id}`, done: did.has(b.id) }));
+      list = (BOARDS[n] || []).map((b) => ({ id: b.id, label: n === 3 ? b.set.join('·') : b.name, href: `#/practice/speak?w=${n}&${n === 3 ? 'pair' : 'b'}=${b.id}`, done: did.has(b.id) }));
       let worst = ''; if (n === 3) { try { worst = worstListenPair(3) || ''; } catch { worst = ''; } }
       def = pickBoard(n, { worst, rounds })?.id || list[0]?.id || '';
     } else if (n === 5) list = [{ id: 'sent', label: '문장 읽기', href: '#/practice/speak' }];
@@ -77,7 +77,15 @@ function stairs(map, c, on) {
   }).join('')}</div>`;
 }
 
-const chip = (v, label, on, { done = false, dis = false } = {}) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${esc(v)}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''}<span>${esc(label)}</span></button>`;
+/** 낱자모(ㅅ·ㅈ)는 글꼴에서 완성 글자의 60% 높이라 작아 보인다 — 자모 덩어리만 감싸 CSS(.n-jamo)로 키운다. s 는 이미 esc 된 글 */
+export const jamo = (s) => s.replace(/[ㄱ-ㆎ]+/g, (m) => `<span class="n-jamo">${m}</span>`);
+/** 단추 html 안 글자에도 같은 처리 */
+export const jamoBtn = (html) => html.replace(/<span>([^<]*)<\/span>/, (m, t) => `<span>${jamo(t)}</span>`);
+
+/** '틀린 것만 다시': 과 칩 아래 따로 한 줄(피그마 40:2). 틀린 문제가 없으면 아예 그리지 않는다 */
+export const wrongRow = (n, on) => (n ? `<button type="button" class="nst-wrong" data-lesson="wrong" aria-pressed="${on}" aria-label="틀린 것만 다시, ${n}문제"><span>틀린 것만 다시</span><span class="nst-wrong__n n-num" aria-hidden="true">${n}개</span></button>` : '');
+
+const chip = (v, label, on, { done = false, dis = false } = {}) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${esc(v)}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''}<span>${jamo(esc(label))}</span></button>`;
 
 /**
  * 화면 html. st: { col, open, pick, back }. 돌려주는 값과 함께 st.on(보이는 단계)을 채운다.
@@ -111,14 +119,14 @@ export function cellStageHtml(st) {
       pick = lessons.some((l) => l.p.id === pid) ? pid : (listenPairOf(on)?.id || lessons[0]?.p.id || '');
     }
     st.pick = pick;
-    mid = `<div><h2 class="npl-label">${PICK_H[1]}</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="${PICK_H[1]}">${lessons.map((l) => chip(l.p.id, l.label, pick === l.p.id, { done: pairDone(l.p.id) })).join('')}${chip('wrong', wrongN ? `틀린 것만 ${wrongN}` : '틀린 것만', pick === 'wrong', { dis: !wrongN })}</div></div>`;
+    mid = `<div><h2 class="npl-label">${PICK_H[1]}</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="${PICK_H[1]}">${lessons.map((l) => chip(l.p.id, l.label, pick === l.p.id, { done: pairDone(l.p.id) })).join('')}</div>${wrongRow(wrongN, pick === 'wrong')}</div>`;
     if (pick === 'wrong') go = nButton({ label: `틀린 것만 ${wrongN}문제 시작`, kind: 'main', href: `#/practice/listen?wrong=${on}`, attrs: { 'data-go': on } });
     else {
       const l = lessons.find((x) => x.p.id === pick);
       go = l ? nButton({ label: `${l.label} 시작`, kind: 'main', href: `#/practice/listen?unit=${l.p.unit}&pair=${l.p.id}`, attrs: { 'data-go': on, 'data-pin': l.p.id } }) : '';
       goPin = l ? l.p.id : '';
     }
-    rules = [passLine(cell), '어느 단계든 눌러서 바로 할 수 있어요'];
+    rules = [passLine(cell)];
   } else {
     const { list, def } = cellChoices(cell);
     const pick = list.some((x) => x.id === st.pick) ? st.pick : def;
@@ -126,22 +134,22 @@ export function cellStageHtml(st) {
     const cur = list.find((x) => x.id === pick) || list[0];
     mid = list.length ? `<div><h2 class="npl-label">${PICK_H[c]}</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="${PICK_H[c]}">${list.map((x) => chip(x.id, x.label, x.id === pick, { done: !!x.done })).join('')}</div></div>` : '';
     go = cur ? nButton({ label: `${cur.label} 시작`, kind: 'main', href: cur.href, attrs: { 'data-go': on } }) : '';
-    rules = [passLine(cell), '어느 단계든 눌러서 바로 할 수 있어요'];
+    rules = [passLine(cell)];
   }
   rules = rules.filter(Boolean).slice(0, 2);
   const second = '<a class="n-btn" href="#/records">기록 보기</a>';
   return {
     pin: goPin,
     html: playStart({
-      title: `${col.mark} ${col.short === '구별' ? '소리 구별' : col.short === '말하기' ? '말해 보기' : col.short === '소리만' ? '소리만 듣기' : '입 모양 보기'}`,
+      title: `${col.short === '구별' ? '소리 구별' : col.short === '말하기' ? '말해 보기' : col.short === '소리만' ? '소리만 듣기' : '입 모양 보기'}`,
       exit: st.back, h: 374, ht: 660, cls: 'npl-rankin nst-rk nst-cell',
-      topSide: `<span class="npl-onlyphone n-t-body-b">${esc(pos)}</span>`,
-      under: `<p class="npl-days npl-notphone n-t-body">${esc(pos)}</p>`,
+      topSide: `<span class="nst-pos npl-onlyphone">${esc(pos)}</span>`,
+      under: `<p class="nst-pos-row npl-notphone"><span class="nst-pos">${esc(pos)}</span></p>`,
       art: stairs(map, c, on),
       parts: [
         `<h2 class="npl-first nst-title n-t-title">${esc(title)}</h2>`,
         mid,
-        `<div class="npl-go">${nRules(rules)}<div class="npl-acts is-lean">${go}${second}</div></div>`,
+        `<div class="npl-go">${nRules(rules)}<div class="npl-acts is-lean">${jamoBtn(go)}${second}</div></div>`,
       ],
     }),
   };
