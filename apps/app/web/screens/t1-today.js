@@ -147,7 +147,8 @@ function leagueLine(state) {
   const { list, sample, myRow, league } = rankData(state);
   const me = list.find((r) => r.me) || myRow;
   const top = list.find((r) => r.rank === 1 && !r.blank);
-  const mine = `나 ${me.rank ? `${me.rank}위` : '–위'}`;
+  // 순위가 없으면 '–위' 대신: 아직 안 했으면 '나 · 아직 안 했어요', 혼자 겨뤘으면 '나 · 최고 N개'(myRow 의 기록 글 그대로)
+  const mine = me.rank ? `나 ${me.rank}위` : `나 · ${typeof me.score === 'number' ? score(me.score) : me.score || '아직 안 했어요'}`;
   const first = top && !top.me ? ` · 1위 ${top.name} ${typeof top.score === 'number' ? score(top.score) : top.score ?? ''}` : '';
   const said = `이번 주 ${league}${sample ? ', 예시 순위' : ''}. ${mine}${first}. 순위 펼치기`;
   return `<button type="button" class="nt3-line nt3-league" data-sheet="league" aria-haspopup="dialog" aria-label="${esc(said)}"><span class="nt3-line__h" aria-hidden="true">${esc(league)}</span><span class="nt3-line__t num" aria-hidden="true">${sample ? '<span class="nt-board__eg">예시</span>' : ''}${esc(`${mine}${first}`)}</span>${LINE_GO}</button>`;
